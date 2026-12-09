@@ -1943,7 +1943,24 @@
 
     // Per halaman: elemen di dalam root (#main-content setelah navigasi SPA, atau document saat dimuat).
     // Setiap fungsi aman dipanggil berulang (penanda data-*-ready / data-enhanced per elemen).
+    // Halaman hasil pindai QR (scan.room): form[data-auto-confirm] (POST auto=1) dikirim sendiri saat dimuat,
+    // sehingga check-in / check-out tercatat tanpa klik tambahan. GET halaman itu sendiri tidak mengubah data.
+    function initAutoConfirm(root) {
+        root.querySelectorAll('form[data-auto-confirm]').forEach(function (form) {
+            if (form.dataset.autoConfirmReady === 'true') {
+                return;
+            }
+            form.dataset.autoConfirmReady = 'true';
+            window.setTimeout(function () {
+                if (form.isConnected) {
+                    form.submit();
+                }
+            }, 300);
+        });
+    }
+
     function initPage(root) {
+        initAutoConfirm(root);
         initPhotoPreview(root);
         initPrint(root);
         initDismiss(root);

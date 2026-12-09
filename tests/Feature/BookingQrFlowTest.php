@@ -134,13 +134,15 @@ class BookingQrFlowTest extends TestCase
         $booking = $this->booking(Booking::STATUS_APPROVED);
         $this->at('13:50');
 
+        // Halaman hasil (GET) mengirim POST otomatis; tombol konfirmasi hanya di <noscript>.
         $this->actingAs($this->owner)->get(route('scan.room', $this->room))
             ->assertOk()
+            ->assertSee('data-auto-confirm', false)
             ->assertSee('Konfirmasi Check-in');
 
-        $this->post(route('scan.confirm', $this->room))
-            ->assertRedirect(route('bookings.show', $booking))
-            ->assertSessionHas('success');
+        $this->post(route('scan.confirm', $this->room), ['auto' => 1])
+            ->assertRedirect(route('scan.room', $this->room))
+            ->assertSessionHas('scan_done');
 
         $booking->refresh();
         $this->assertSame(Booking::STATUS_CHECKED_IN, $booking->status);
@@ -210,10 +212,11 @@ class BookingQrFlowTest extends TestCase
         $this->at('15:30');
 
         $this->actingAs($this->owner)->get(route('scan.room', $this->room))
+            ->assertSee('data-auto-confirm', false)
             ->assertSee('Konfirmasi Check-out');
 
-        $this->post(route('scan.confirm', $this->room))
-            ->assertRedirect(route('bookings.show', $booking));
+        $this->post(route('scan.confirm', $this->room), ['auto' => 1])
+            ->assertRedirect(route('scan.room', $this->room));
 
         $booking->refresh();
         $this->assertSame(Booking::STATUS_COMPLETED, $booking->status);

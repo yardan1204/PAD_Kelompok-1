@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Token CSRF untuk POST dari JavaScript (pemindai QR mengirim check-in/out langsung). --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · Campus Space</title>
 
     {{-- Slot tambahan untuk <head>, misalnya auto-refresh di dashboard --}}

@@ -335,9 +335,19 @@ class BookingService
             ->first();
 
         if ($checkedIn) {
+            // Scan ulang tepat setelah check-in (mis. QR terbaca dua kali): jangan langsung check-out.
+            if ($checkedIn->checked_in_at && $checkedIn->checked_in_at->gt($now->copy()->subSeconds(ScanResult::RECENT_CHECK_IN_SECONDS))) {
+                return ScanResult::checkOut(
+                    $checkedIn,
+                    "Anda baru saja check-in di ruang {$roomName} pukul {$checkedIn->checked_in_at->format('H.i')}. "
+                    . 'Tekan tombol di bawah hanya bila ingin check-out sekarang.',
+                    autoConfirm: false
+                );
+            }
+
             return ScanResult::checkOut(
                 $checkedIn,
-                "Anda sedang memakai ruang {$roomName}. Konfirmasi check-out bila sudah selesai."
+                "Anda sedang memakai ruang {$roomName}. Pindai untuk check-out bila sudah selesai."
             );
         }
 
@@ -395,18 +405,25 @@ class BookingService
 
     /**
      * Jalankan check-in / check-out hasil scan QR ruangan.
+     * $automatic = dikirim otomatis oleh pemindai / halaman hasil (bukan tombol): aksi yang tidak boleh
+     * otomatis (scan ulang < 60 detik setelah check-in) TIDAK dijalankan dan hasil evaluasi dikembalikan
+     * apa adanya (performed = false), sehingga peminjam memilih lewat tombol manual.
      *
      * @throws BookingException bila tidak ada aksi yang boleh dilakukan
      */
-    public function scanRoom(User $user, Room $room, ?CarbonInterface $now = null): ScanResult
+    public function scanRoom(User $user, Room $room, ?CarbonInterface $now = null, bool $automatic = false): ScanResult
     {
         $now ??= now();
 
-        return DB::transaction(function () use ($user, $room, $now) {
+        return DB::transaction(function () use ($user, $room, $now, $automatic) {
             $result = $this->evaluateScan($user, $room, $now);
 
             if (! $result->isAllowed()) {
                 throw new BookingException($result->message);
+            }
+
+            if ($automatic && ! $result->autoConfirm) {
+                return $result;
             }
 
             $booking = Booking::query()->lockForUpdate()->findOrFail($result->booking->id);
@@ -418,8 +435,8 @@ class BookingService
             }
 
             return $result->action === ScanResult::ACTION_CHECK_OUT
-                ? ScanResult::checkOut($booking, "Check-out ruang {$room->name} berhasil. Ruangan kembali tersedia.")
-                : ScanResult::checkIn($booking, "Check-in ruang {$room->name} berhasil. Selamat menggunakan ruangan.");
+                ? ScanResult::checkOut($booking, "Check-out ruang {$room->name} berhasil. Ruangan kembali tersedia.", performed: true)
+                : ScanResult::checkIn($booking, "Check-in ruang {$room->name} berhasil. Selamat menggunakan ruangan.", performed: true);
         });
     }
 
