@@ -85,7 +85,7 @@
                             data-label="{{ $room->code }} — {{ $room->name }}"
                             @selected($selectedRoom == $room->id)
                             @disabled($room->getStatus() === 'maintenance' && $selectedRoom != $room->id)>
-                        {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }}){{ $room->getStatus() === 'maintenance' ? ' · sedang perawatan' : '' }}
+                        {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }}){{ $room->getStatus() === \App\Models\Room::LIVE_MAINTENANCE ? ' · ' . \App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_MAINTENANCE] : '' }}
                     </option>
                 @endforeach
             </select>

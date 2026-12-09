@@ -50,7 +50,7 @@
                     @if ($nextBookingScannable)
                         <a href="{{ route('scan.index') }}" class="cs-btn cs-btn-primary"><x-icon name="qr" class="h-4 w-4" /> Pindai QR</a>
                     @else
-                        <span class="self-center text-sm text-ink-muted">Check-in dibuka {{ DateFormat::time($nextBooking->checkInOpensAt()) }} WIB</span>
+                        <span class="self-center text-sm text-ink-muted">Check-in dibuka {{ DateFormat::time($nextBooking->checkInOpensAt()) }} {{ $nextBooking->checkInOpensAt()->format('T') }}</span>
                     @endif
                 </div>
             </div>

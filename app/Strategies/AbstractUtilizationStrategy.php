@@ -19,8 +19,9 @@ abstract class AbstractUtilizationStrategy implements UtilizationStrategyInterfa
 
     // Ambang kategori (persen), mengacu contoh Project Report 1:
     // 12% = underutilized, 44% = normal, 88% = overutilized.
-    protected const UNDERUTILIZED_BELOW = 30.0;
-    protected const OVERUTILIZED_FROM = 80.0;
+    // Public agar teks ambang di Laporan Utilisasi diambil dari sini (bukan ditulis manual di view).
+    public const UNDERUTILIZED_BELOW = 30.0;
+    public const OVERUTILIZED_FROM = 80.0;
 
     /**
      * Booking disetujui (approved/checked_in/completed/no_show) yang

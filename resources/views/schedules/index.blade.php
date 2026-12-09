@@ -241,7 +241,7 @@
                                 <td data-label="Waktu" class="cs-cell-nowrap tabular-nums">
                                     <time datetime="{{ $schedule->start_time->toIso8601String() }}">{{ DateFormat::time($schedule->start_time) }}</time>
                                     –
-                                    <time datetime="{{ $schedule->end_time->toIso8601String() }}">{{ DateFormat::time($schedule->end_time) }}</time> WIB
+                                    <time datetime="{{ $schedule->end_time->toIso8601String() }}">{{ DateFormat::time($schedule->end_time) }}</time> {{ $schedule->end_time->format('T') }}
                                     @unless ($schedule->start_time->isSameDay($schedule->end_time))
                                         <span class="block text-xs text-ink-muted">s/d {{ DateFormat::date($schedule->end_time) }}</span>
                                     @endunless

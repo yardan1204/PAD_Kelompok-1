@@ -101,7 +101,7 @@
             <x-field-error for="end" />
         </div>
         <p class="text-sm text-ink-soft md:self-center">
-            Diperbarui saat halaman dibuka · WIB<br>
+            Diperbarui saat halaman dibuka · {{ now()->format('T') }}<br>
             <span class="text-xs text-ink-muted">Jam tersedia per ruang: {{ round($period['available_hours'], 1) }} jam</span>
         </p>
     </x-filter-bar>
@@ -166,7 +166,7 @@
     <div class="mb-8 grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="under-heading" class="cs-card cs-card-body">
             <h2 id="under-heading" class="cs-section-title">Ruang kurang dimanfaatkan</h2>
-            <p class="cs-section-description">Utilisasi aktual di bawah 30% pada periode terpilih.</p>
+            <p class="cs-section-description">Utilisasi aktual di bawah {{ \App\Strategies\AbstractUtilizationStrategy::UNDERUTILIZED_BELOW }}% pada periode terpilih.</p>
             @if ($underRooms->isEmpty())
                 <p class="cs-caption mt-4">Tidak ada ruang yang kurang dimanfaatkan pada periode ini.</p>
             @else
@@ -189,7 +189,7 @@
 
         <section aria-labelledby="over-heading" class="cs-card cs-card-body">
             <h2 id="over-heading" class="cs-section-title">Ruang sangat padat</h2>
-            <p class="cs-section-description">Utilisasi aktual 80% atau lebih pada periode terpilih.</p>
+            <p class="cs-section-description">Utilisasi aktual {{ \App\Strategies\AbstractUtilizationStrategy::OVERUTILIZED_FROM }}% atau lebih pada periode terpilih.</p>
             @if ($overRooms->isEmpty())
                 <p class="cs-caption mt-4">Tidak ada ruang yang sangat padat pada periode ini.</p>
             @else

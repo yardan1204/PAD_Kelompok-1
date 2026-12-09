@@ -124,8 +124,9 @@
             <select id="status" name="status" required class="cs-form-control"
                     aria-describedby="status-hint @error('status') status-error @enderror"
                     @error('status') aria-invalid="true" @enderror>
-                <option value="available" @selected($currentStatus === 'available')>Tersedia</option>
-                <option value="maintenance" @selected($currentStatus === 'maintenance')>Perawatan</option>
+                @foreach (\App\Models\Room::STATUSES as $statusValue)
+                    <option value="{{ $statusValue }}" @selected($currentStatus === $statusValue)>{{ \App\Models\Room::LIVE_STATUS_SHORT_LABELS[$statusValue] ?? $statusValue }}</option>
+                @endforeach
             </select>
             <p id="status-hint" class="cs-form-hint">Ruang berstatus Perawatan tidak dapat dipinjam. Status "Sedang digunakan" dihitung otomatis dari check-in QR.</p>
             <x-field-error for="status" />

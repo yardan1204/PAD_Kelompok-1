@@ -59,7 +59,12 @@
     <section aria-labelledby="rooms-heading">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite">{{ $rooms->total() }} ruangan ditemukan</h2>
-            <span class="cs-badge" data-status="completed">FRI · Telkom University</span>
+            @php
+                $unitCodes = $rooms->getCollection()->pluck('academicUnit.code')->filter()->unique()->sort()->values();
+            @endphp
+            @if ($unitCodes->isNotEmpty())
+                <span class="cs-badge" data-status="completed">{{ $unitCodes->implode(' · ') }}</span>
+            @endif
         </div>
 
         @if ($rooms->isEmpty())
