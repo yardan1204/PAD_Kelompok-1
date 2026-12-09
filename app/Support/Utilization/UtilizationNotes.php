@@ -8,8 +8,8 @@ use App\Strategies\AbstractUtilizationStrategy;
 use App\Strategies\LaboratoryUtilizationStrategy;
 
 /**
- * Satu sumber teks metodologi utilisasi, dibentuk dari konstanta backend: dipakai bagian
- * "Cara membaca angka" di Laporan Utilisasi dan sheet "Keterangan" pada ekspor XLSX.
+ * Satu sumber teks metodologi utilisasi, dibentuk dari konstanta backend: dipakai sheet "Keterangan" pada ekspor
+ * XLSX (bagian "Cara membaca angka" di halaman Laporan Utilisasi dihapus pada R6).
  */
 final class UtilizationNotes
 {

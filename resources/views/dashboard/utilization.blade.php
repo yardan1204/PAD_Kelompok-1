@@ -3,8 +3,7 @@
        $period         ['start', 'end', 'available_hours']
        $summary        ['total_rooms', 'underutilized', 'overutilized', 'occupied_now', 'booked_now', 'available_now',
                         'maintenance_now', 'total_scheduled_hours', 'total_actual_hours', 'total_ghost_bookings',
-                        'total_ghost_booking_hours', 'total_ghost_opportunity_loss_seat_hours',
-                        'average_utilization_rate', 'average_scheduled_rate', 'average_seat_occupancy_efficiency', 'open_sessions']
+                        'average_utilization_rate', 'average_scheduled_rate']
        $rooms          array per ruang (room_code, room_name, room_type, scheduled_rate, utilization_rate, scheduled_hours,
                        actual_hours, approved_bookings, ghost_bookings, ghost_rate, category, metrics, live_status, ...)
        $underutilized  daftar kode ruang underutilized;  $overutilized  daftar kode ruang overutilized
@@ -12,7 +11,9 @@
      (skill dataviz): terjadwal #2a78d6, aktual #1baf7a; label persen selalu tampil + tabel rincian sebagai tampilan teks.
      Tombol utama "Unduh Excel (.xlsx)" -> dashboard.utilization.export (periode sama; angka dari Strategy yang sama).
      Halaman tetap bisa dicetak lewat Ctrl+P: gaya @media print menyembunyikan sidebar/topbar/filter.
-     "Cara membaca angka" = UtilizationNotes::methodology() (sama dengan sheet Keterangan di XLSX). --}}
+     Bagian yang ditampilkan (R6): kartu Jam terjadwal / Jam aktual / Tidak digunakan (ghost), grafik Terjadwal vs aktual,
+     Ruang kurang dimanfaatkan & sangat padat, Rincian Utilisasi per Ruang. Penjelasan metodologi (UtilizationNotes)
+     hanya di sheet "Keterangan" XLSX. --}}
 @extends('layouts.app')
 
 @use('App\Support\DateFormat')
@@ -26,18 +27,8 @@
     $hasRooms = $roomList->isNotEmpty();
     $avgUtilRate = $summary['average_utilization_rate'];
     $avgScheduledRate = $summary['average_scheduled_rate'];
-    $totalGhosts = $summary['total_ghost_bookings'];
-    $totalApproved = $roomList->sum('approved_bookings');
     $underRooms = $roomList->where('category', 'underutilized')->values();
     $overRooms = $roomList->where('category', 'overutilized')->values();
-    $ghostRooms = $roomList->where('ghost_bookings', '>', 0)->sortByDesc('ghost_bookings')->values();
-    $maintenanceRooms = $roomList->where('live_status', 'maintenance')->values();
-    $capacityReviewRooms = $roomList->filter(fn ($room) => in_array(
-        $room['metrics']['capacity_recommendation'] ?? null,
-        ['consider_smaller_room', 'review_larger_room'],
-        true
-    ))->values();
-    $roomRates = fn ($list) => $list->map(fn ($room) => $room['room_code'] . ' (' . $room['utilization_rate'] . '%)')->join(', ');
     $metricLabels = [
         'realization_ratio' => 'Realisasi jadwal',
         'raw_actual_rate' => 'Utilisasi aktual sebelum penyesuaian',
@@ -59,9 +50,6 @@
         'consider_smaller_room' => 'Evaluasi ruang lebih kecil',
         'review_larger_room' => 'Tinjau ruang lebih besar',
     ];
-
-    // Konstanta aturan dari backend, agar teks penjelasan selalu sesuai kode.
-    $ghostTolerance = \App\Models\Booking::GHOST_TOLERANCE_MINUTES;
 
     $periodStart = \Carbon\CarbonImmutable::parse($period['start']);
     $periodEnd = \Carbon\CarbonImmutable::parse($period['end']);
@@ -101,28 +89,18 @@
                    @error('end') aria-invalid="true" aria-describedby="end-error" @enderror>
             <x-field-error for="end" />
         </div>
-        <p class="text-sm text-ink-soft md:self-center">
-            Diperbarui saat halaman dibuka · {{ now()->format('T') }}<br>
-            <span class="text-xs text-ink-muted">Jam tersedia per ruang: {{ round($period['available_hours'], 1) }} jam</span>
-        </p>
     </x-filter-bar>
 
     {{-- ===================== RINGKASAN (BE-09, dari summary) ===================== --}}
     <section aria-labelledby="kpi-heading" class="mb-8">
         <h2 id="kpi-heading" class="sr-only">Ringkasan periode {{ DateFormat::date($periodStart) }} s/d {{ DateFormat::date($periodEnd) }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        <dl class="grid gap-4 sm:grid-cols-3">
             <x-stat-card label="Jam terjadwal" :value="number_format($summary['total_scheduled_hours'], 1, ',', '.')"
                          caption="Dalam jam operasional yang sudah berlalu" icon="calendar" tone="scheduled" />
             <x-stat-card label="Jam aktual" :value="number_format($summary['total_actual_hours'], 1, ',', '.')"
                          caption="Dari check-in sampai check-out" icon="activity" tone="completed" />
             <x-stat-card label="Tidak digunakan" :value="$summary['total_ghost_bookings']"
                          caption="Peminjaman disetujui tanpa check-in (ghost)" icon="alert" tone="no_show" />
-            <x-stat-card label="Jam slot tertahan" :value="number_format($summary['total_ghost_booking_hours'], 1, ',', '.')"
-                         caption="{{ number_format($summary['total_ghost_opportunity_loss_seat_hours'], 0, ',', '.') }} kursi-jam estimasi" icon="clock" tone="no_show" />
-            <x-stat-card label="Efisiensi okupansi kursi" :value="$summary['average_seat_occupancy_efficiency'] . '%'"
-                         caption="Rata-rata estimasi per ruang" icon="activity" tone="completed" />
-            <x-stat-card label="Sesi belum lengkap" :value="$summary['open_sessions']"
-                         caption="Sudah check-in, belum check-out" icon="clock" tone="pending" />
         </dl>
     </section>
 
@@ -211,134 +189,6 @@
             @endif
         </section>
     </div>
-
-    {{-- ===================== REKOMENDASI KEPUTUSAN ===================== --}}
-    <section aria-labelledby="recommendation-heading" class="mb-8">
-        <h2 id="recommendation-heading" class="cs-section-title">Rekomendasi Keputusan</h2>
-        <p class="cs-section-description">
-            Disusun dari kategori utilisasi, peminjaman tidak hadir, dan status ruang pada periode terpilih.
-            Bersifat pendukung keputusan; keputusan akhir tetap pada pimpinan fakultas. Keputusan permanen
-            (mis. alih fungsi ruang) sebaiknya didasarkan pada perbandingan beberapa periode, bukan satu periode.
-        </p>
-
-        @if (! $hasRooms)
-            <div class="cs-card mt-4">
-                <div class="cs-empty-state">
-                    <p class="cs-empty-state-title">Belum ada data ruang untuk dianalisis.</p>
-                    <p class="mt-1">Rekomendasi muncul setelah ruang, jadwal, dan peminjaman tercatat.
-                        <a href="{{ route('rooms.create') }}" class="cs-link">Tambah ruang</a>.</p>
-                </div>
-            </div>
-        @else
-            <ol class="mt-4 grid gap-4 md:grid-cols-2">
-                @if ($overRooms->isNotEmpty() && $underRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Redistribusi beban ruang (load balancing)</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                Pemakaian tidak merata: {{ $roomRates($overRooms) }} berada di atas 80%, sementara
-                                {{ $roomRates($underRooms) }} di bawah 30%. Evaluasi pemindahan sebagian jadwal/peminjaman dari ruang
-                                padat ke ruang yang kurang dimanfaatkan dengan kapasitas dan tipe ruang yang sesuai.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: utilisasi aktual per ruang &amp; kategori sangat padat / kurang dimanfaatkan.</p>
-                        </article>
-                    </li>
-                @elseif ($overRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Pemerataan jadwal &amp; kapasitas</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                {{ $roomRates($overRooms) }} berada pada utilisasi 80% atau lebih. Evaluasi pemerataan jadwal ke
-                                jam/hari yang lebih longgar dan kecukupan kapasitas ruang sejenis sebagai alternatif.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: utilisasi aktual per ruang &amp; kategori sangat padat.</p>
-                        </article>
-                    </li>
-                @elseif ($underRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Redistribusi pemakaian ruang</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                {{ $roomRates($underRooms) }} berada di bawah 30%. Evaluasi redistribusi pemakaian: alihkan kegiatan
-                                dari ruang lain, buka untuk peminjaman unit akademik lain, atau tinjau alih fungsi bila rendah berulang.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: utilisasi aktual per ruang &amp; kategori kurang dimanfaatkan.</p>
-                        </article>
-                    </li>
-                @endif
-
-                @if ($ghostRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Evaluasi prosedur peminjaman &amp; check-in</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                {{ $totalGhosts }} dari {{ $totalApproved }} peminjaman disetujui berakhir tidak hadir:
-                                {{ $ghostRooms->map(fn ($room) => $room['room_code'] . ' (' . $room['ghost_bookings'] . ')')->join(', ') }}.
-                                Evaluasi konfirmasi ulang menjelang jadwal, pelepasan slot setelah toleransi {{ $ghostTolerance }} menit,
-                                dan aturan bagi peminjam yang berulang kali tidak hadir.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: peminjaman tidak hadir &amp; peminjaman disetujui per ruang.</p>
-                        </article>
-                    </li>
-                @endif
-
-                @if ($maintenanceRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Pemulihan kapasitas ruang</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                {{ $maintenanceRooms->pluck('room_code')->join(', ') }} sedang dalam perawatan dan tidak dapat dipinjam.
-                                Prioritaskan perbaikan agar kapasitas kembali tersedia.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: status ruang dalam perawatan.</p>
-                        </article>
-                    </li>
-                @endif
-
-                @if ($capacityReviewRooms->isNotEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Evaluasi rekomendasi kapasitas</h3>
-                            <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-soft">
-                                @foreach ($capacityReviewRooms as $room)
-                                    <li>
-                                        {{ $room['room_code'] }}:
-                                        {{ $room['metrics']['capacity_recommendation'] === 'consider_smaller_room' ? 'evaluasi ruang lebih kecil' : 'tinjau kebutuhan ruang lebih besar' }}
-                                        (kapasitas indikatif {{ $room['metrics']['recommended_capacity'] }} kursi; saat ini {{ $room['capacity'] }}).
-                                    </li>
-                                @endforeach
-                            </ul>
-                            <p class="cs-caption mt-2">Indikasi dari persentil ke-90 peserta terdaftar pada sesi check-in (minimal 5 sesi) ditambah buffer 10%; bukan pengukuran jumlah hadir aktual.</p>
-                        </article>
-                    </li>
-                @endif
-
-                @if ($overRooms->isEmpty() && $underRooms->isEmpty() && $ghostRooms->isEmpty() && $maintenanceRooms->isEmpty() && $capacityReviewRooms->isEmpty())
-                    <li class="cs-card cs-card-body">
-                        <article>
-                            <h3 class="font-semibold text-ink">Pertahankan pola jadwal</h3>
-                            <p class="mt-1 text-sm text-ink-soft">
-                                Semua ruang berada pada kategori normal, tanpa peminjaman tidak hadir dan tanpa ruang dalam perawatan.
-                            </p>
-                            <p class="cs-caption mt-2">Dasar data: kategori utilisasi, peminjaman tidak hadir, status ruang saat ini.</p>
-                        </article>
-                    </li>
-                @endif
-
-                {{-- Konflik jadwal: datanya tidak tersedia, jadi tidak ada kesimpulan yang ditarik (usulan BE-12) --}}
-                <li class="cs-card cs-card-body">
-                    <article>
-                        <h3 class="font-semibold text-ink">Pengaturan jadwal (konflik): belum dapat dinilai</h3>
-                        <p class="mt-1 text-sm text-ink-soft">
-                            Pengajuan yang bentrok ditolak sistem tetapi jumlahnya tidak dicatat, sehingga tekanan permintaan
-                            pada slot tertentu belum terukur. Evaluasi pengaturan jadwal memerlukan pencatatan penolakan karena bentrok.
-                        </p>
-                        <p class="cs-caption mt-2">Dasar data: tidak tersedia.</p>
-                    </article>
-                </li>
-            </ol>
-        @endif
-    </section>
 
     {{-- ===================== RINCIAN PER RUANG ===================== --}}
     <section aria-labelledby="detail-heading" class="cs-print-break-before mb-8">
@@ -468,17 +318,4 @@
             </table>
         </div>
     </section>
-
-    {{-- ===================== CATATAN METODOLOGI ===================== --}}
-    <aside aria-labelledby="method-heading" class="cs-alert cs-alert-info">
-        <span class="cs-alert-icon" aria-hidden="true">i</span>
-        <div>
-            <h2 id="method-heading" class="cs-alert-title">Cara membaca angka</h2>
-            <ul class="mt-1 list-disc space-y-0.5 pl-5">
-                @foreach (\App\Support\Utilization\UtilizationNotes::methodology() as $note)
-                    <li>{{ $note }}</li>
-                @endforeach
-            </ul>
-        </div>
-    </aside>
 @endsection
