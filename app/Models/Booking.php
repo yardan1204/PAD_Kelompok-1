@@ -87,6 +87,30 @@ class Booking extends BaseCampusEntity
         return $this->belongsTo(Room::class);
     }
 
+    /**
+     * Filter daftar peminjaman dari query string (meniru Room::filter()):
+     * q (nama peminjam, keperluan, kode/nama ruang), status, room_id, from/to (tanggal mulai, Y-m-d).
+     *
+     * @param array{q?:?string,status?:?string,room_id?:?int,from?:?string,to?:?string} $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['q'] ?? null, function (Builder $q, string $term) {
+                $like = "%{$term}%";
+
+                $q->where(fn (Builder $w) => $w
+                    ->where('requester_name', 'like', $like)
+                    ->orWhere('purpose', 'like', $like)
+                    ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', $like))
+                    ->orWhereHas('room', fn (Builder $r) => $r->where('code', 'like', $like)->orWhere('name', 'like', $like)));
+            })
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['room_id'] ?? null, fn (Builder $q, $roomId) => $q->where('room_id', (int) $roomId))
+            ->when($filters['from'] ?? null, fn (Builder $q, string $from) => $q->where('start_time', '>=', $from . ' 00:00:00'))
+            ->when($filters['to'] ?? null, fn (Builder $q, string $to) => $q->where('start_time', '<=', $to . ' 23:59:59'));
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
