@@ -62,7 +62,7 @@
         <x-slot:actions>
             <a href="{{ route('dashboard.utilization.export', ['start' => $period['start'], 'end' => $period['end']]) }}"
                class="cs-btn cs-btn-primary" download>
-                <x-icon name="printer" class="h-4 w-4" /> Unduh Excel (.xlsx)
+                <x-icon name="download" class="h-4 w-4" /> Unduh Excel (.xlsx)
             </a>
         </x-slot:actions>
     </x-page-header>

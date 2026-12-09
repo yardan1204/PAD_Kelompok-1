@@ -12,6 +12,7 @@
         'chart' => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
         'building' => '<path d="M4 21V5l8-2v18M12 7l8 2v12M2 21h20"/><path d="M7 9h2M7 13h2M7 17h2M15 12h2M15 16h2"/>',
         'monitor' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+        'download' => '<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
         'printer' => '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
         'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/>',
         'academic' => '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/>',

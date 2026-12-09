@@ -60,6 +60,8 @@ class ManagerPagesTest extends TestCase
             ->assertSee('Ruang sangat padat')
             ->assertSee('Rincian Utilisasi per Ruang')
             ->assertSee('Unduh Excel (.xlsx)')
+            // Ikon unduh (bukan printer) pada tombol Unduh Excel.
+            ->assertSee('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>', false)
             ->assertSee(e(route('dashboard.utilization.export', ['start' => now()->startOfWeek()->toDateString(), 'end' => now()->endOfWeek()->toDateString()])), false)
             ->assertDontSee('data-print', false)
             ->assertDontSee('Unduh CSV')
