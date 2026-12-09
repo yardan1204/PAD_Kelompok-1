@@ -27,6 +27,7 @@ use Illuminate\Support\Str;
  *
  * Akun & data demo (password semua akun: password) hanya dibuat saat APP_ENV=local/testing.
  * Ruang TULT (R1 TULT-0805 dst.) beserta data minggu berjalan ada di DemoCampusSeeder.
+ * Data volume (≥30 ruang, ≥200 booking selama 3 bulan) ada di DemoVolumeSeeder, hanya di APP_ENV=local.
  *
  * Catatan: trait WithoutModelEvents sengaja tidak dipakai, karena event `creating`
  * pada Room mengisi qr_token setiap ruang.
@@ -193,5 +194,14 @@ class DatabaseSeeder extends Seeder
         // 8. Ruang TULT + data minggu berjalan untuk demo
         // ------------------------------------------------------------------
         $this->call(DemoCampusSeeder::class);
+
+        // ------------------------------------------------------------------
+        // 9. Data volume untuk demo kalender bulanan, pencarian ruang, dan filter peminjaman.
+        //    Tidak dijalankan saat testing agar angka QA di atas tetap pasti
+        //    (DemoVolumeSeeder diuji terpisah di DemoVolumeSeederTest).
+        // ------------------------------------------------------------------
+        if (! app()->environment('testing')) {
+            $this->call(DemoVolumeSeeder::class);
+        }
     }
 }
