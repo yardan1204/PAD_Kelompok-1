@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Room;
 use App\Models\Schedule;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,6 +34,16 @@ class CalendarService
         Booking::STATUS_COMPLETED,
     ];
 
+    // Jumlah per sel kalender bulanan: disetujui = jadwal kuliah + booking yang terlihat di atas,
+    // menunggu = booking pending (hanya angka, tanpa nama/keperluan peminjam).
+    public const COUNT_APPROVED = 'approved';
+    public const COUNT_PENDING = 'pending';
+
+    public const COUNT_LABELS = [
+        self::COUNT_APPROVED => 'Disetujui',
+        self::COUNT_PENDING => 'Menunggu',
+    ];
+
     /** Kegiatan terdekat sebuah ruang yang belum selesai (untuk detail ruang). */
     public function upcomingForRoom(Room $room, int $limit = 5, ?CarbonInterface $now = null): Collection
     {
@@ -49,14 +60,14 @@ class CalendarService
      * @return array{start: CarbonInterface, end: CarbonInterface, total: int,
      *               days: list<array{date: CarbonInterface, is_today: bool, events: Collection}>}
      */
-    public function week(?CarbonInterface $date = null): array
+    public function week(?CarbonInterface $date = null, ?int $roomId = null): array
     {
         $date ??= now();
         $start = $date->copy()->startOfWeek();
         $end = $date->copy()->endOfWeek();
 
         // Hanya kegiatan yang MULAI di minggu ini, dikelompokkan menurut tanggal mulai.
-        $events = $this->events($start, $end)
+        $events = $this->events($start, $end, $roomId)
             ->filter(fn (array $e) => $e['start']->between($start, $end))
             ->groupBy(fn (array $e) => $e['start']->toDateString());
 
@@ -75,6 +86,88 @@ class CalendarService
             'total' => $events->flatten(1)->count(),
             'days' => $days,
         ];
+    }
+
+    /**
+     * Kalender satu bulan dalam grid minggu penuh (Senin-Minggu, sama dengan week()).
+     * Jumlah dihitung dengan query agregat GROUP BY tanggal mulai dalam rentang grid
+     * (3 query, tanpa memuat model), opsional dibatasi satu ruang.
+     *
+     * @return array{month: CarbonInterface, start: CarbonInterface, end: CarbonInterface,
+     *               totals: array{approved: int, pending: int},
+     *               weeks: list<list<array{date: CarbonInterface, is_today: bool, in_month: bool,
+     *                                      is_past: bool, counts: array{approved: int, pending: int}}>>}
+     */
+    public function month(CarbonInterface $date, ?int $roomId = null): array
+    {
+        $month = $date->copy()->startOfMonth()->startOfDay();
+        $start = $month->copy()->startOfWeek();
+        $end = $month->copy()->endOfMonth()->endOfWeek();
+
+        $schedules = $this->countPerDay(
+            Schedule::query()->where('status', '!=', 'cancelled'),
+            $start, $end, $roomId
+        );
+        $approved = $this->countPerDay(
+            Booking::query()->whereIn('status', self::VISIBLE_BOOKING_STATUSES),
+            $start, $end, $roomId
+        );
+        $pending = $this->countPerDay(
+            Booking::query()->where('status', Booking::STATUS_PENDING),
+            $start, $end, $roomId
+        );
+
+        $today = now()->startOfDay();
+        $totals = [self::COUNT_APPROVED => 0, self::COUNT_PENDING => 0];
+        $weeks = [];
+        $index = 0;
+
+        for ($day = $start->copy(); $day->lte($end); $day = $day->copy()->addDay(), $index++) {
+            $key = $day->toDateString();
+            $inMonth = $day->isSameMonth($month);
+            $counts = [
+                self::COUNT_APPROVED => ($schedules[$key] ?? 0) + ($approved[$key] ?? 0),
+                self::COUNT_PENDING => $pending[$key] ?? 0,
+            ];
+
+            if ($inMonth) {
+                $totals[self::COUNT_APPROVED] += $counts[self::COUNT_APPROVED];
+                $totals[self::COUNT_PENDING] += $counts[self::COUNT_PENDING];
+            }
+
+            $weeks[intdiv($index, 7)][] = [
+                'date' => $day,
+                'is_today' => $day->isSameDay($today),
+                'in_month' => $inMonth,
+                'is_past' => $day->lt($today),
+                'counts' => $counts,
+            ];
+        }
+
+        return [
+            'month' => $month,
+            'start' => $start,
+            'end' => $end,
+            'totals' => $totals,
+            'weeks' => array_values($weeks),
+        ];
+    }
+
+    /**
+     * Jumlah baris per tanggal mulai (Y-m-d => int) dalam [$from, $to].
+     *
+     * @return array<string, int>
+     */
+    private function countPerDay(Builder $query, CarbonInterface $from, CarbonInterface $to, ?int $roomId): array
+    {
+        return $query
+            ->selectRaw('DATE(start_time) as day, COUNT(*) as total')
+            ->whereBetween('start_time', [$from, $to])
+            ->when($roomId, fn (Builder $q) => $q->where('room_id', $roomId))
+            ->groupByRaw('DATE(start_time)')
+            ->pluck('total', 'day')
+            ->map(fn ($total) => (int) $total)
+            ->all();
     }
 
     /**

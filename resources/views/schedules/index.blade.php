@@ -1,10 +1,18 @@
 {{-- Jadwal Ruangan (schedules.index) — referensi 04-mhs-jadwal / 12-pengelola-jadwal.
-     Variabel dari ScheduleController@index:
-       $week        CalendarService::week(): start, end, total, days[7] (date, is_today, events)
-       $eventTypes  CalendarService::TYPE_LABELS (legenda: Jadwal kuliah / Peminjaman disetujui)
-       $schedules   paginator Schedule (relasi room) — tabel "Kelola jadwal" khusus pengelola/admin
-       $rooms       collection Room untuk form tambah jadwal (pengelola/admin)
-     Kalender hanya minggu berjalan: filter tanggal/ruang & Sebelumnya/Berikutnya belum didukung controller.
+     Variabel dari ScheduleController@index (query ?month=YYYY-MM, ?date=YYYY-MM-DD, ?room_id= lewat ScheduleIndexRequest):
+       $month         CalendarService::month(): month, start, end, totals[approved|pending],
+                      weeks[][7] (date, is_today, in_month, is_past, counts[approved|pending])
+       $countLabels   CalendarService::COUNT_LABELS (Disetujui / Menunggu)
+       $selectedDate  tanggal detail (?date, atau hari ini di bulan berjalan, atau tanggal 1)
+       $dateInput     ?string nilai ?date yang valid (isi awal "Lompat ke tanggal")
+       $roomId        ?int filter ruang aktif; $calendarRooms daftar ruang (urut kode/nama) untuk filter
+       $week          CalendarService::week($selectedDate, $roomId): start, end, total, days[7] (date, is_today, events)
+       $eventTypes    CalendarService::TYPE_LABELS (legenda: Jadwal kuliah / Peminjaman disetujui)
+       $schedules     paginator Schedule (relasi room) — tabel "Kelola jadwal" khusus pengelola/admin
+       $rooms         collection Room untuk form tambah jadwal (pengelola/admin)
+     Navigasi bulan, lompat tanggal, dan filter ruang memakai link + form GET (tetap jalan tanpa JavaScript);
+     link bulan & tanggal mempertahankan room_id. Booking pending hanya tampil sebagai jumlah (tanpa nama/keperluan).
+     Di bawah 768px grid bulan menjadi daftar tanggal yang memiliki kegiatan.
      Form tambah & kolom Aksi (Ubah / Batalkan / Hapus) hanya untuk pengelola/admin (@can SchedulePolicy).
      Nama field form = key StoreScheduleRequest: room_id, title, start_time, end_time (status otomatis "scheduled"). --}}
 @extends('layouts.app')
@@ -31,10 +39,129 @@
 @endsection
 
 @section('content')
-    <section aria-labelledby="week-heading" class="mb-10">
+    @php
+        $roomQuery = array_filter(['room_id' => $roomId]);
+        $monthStart = $month['month'];
+        $monthUrl = fn ($at) => route('schedules.index', ['month' => $at->format('Y-m')] + $roomQuery);
+        $dayUrl = fn ($at) => route('schedules.index', ['date' => $at->toDateString()] + $roomQuery) . '#detail-heading';
+        $selectedRoom = $calendarRooms->firstWhere('id', $roomId);
+        $cells = collect($month['weeks'])->flatten(1);
+        $monthHasEvents = $cells->contains(fn ($cell) => $cell['in_month'] && array_sum($cell['counts']) > 0);
+        $selectedIsPast = $selectedDate->lt(now()->startOfDay());
+    @endphp
+
+    <section aria-labelledby="month-heading" class="mb-10">
+        {{-- Toolbar: Hari ini, bulan sebelumnya/berikutnya, judul bulan, lompat tanggal, filter ruang, muat ulang --}}
+        <div class="cs-month-toolbar cs-no-print">
+            <nav class="cs-month-nav" aria-label="Navigasi bulan">
+                <a href="{{ $monthUrl(now()) }}" class="cs-btn cs-btn-secondary cs-btn-sm">Hari ini</a>
+                <a href="{{ $monthUrl($monthStart->copy()->subMonthNoOverflow()) }}" class="cs-btn cs-btn-ghost cs-btn-sm cs-month-arrow"
+                   aria-label="Bulan sebelumnya, {{ DateFormat::monthYearLong($monthStart->copy()->subMonthNoOverflow()) }}">
+                    <span aria-hidden="true">‹</span>
+                </a>
+                <a href="{{ $monthUrl($monthStart->copy()->addMonthNoOverflow()) }}" class="cs-btn cs-btn-ghost cs-btn-sm cs-month-arrow"
+                   aria-label="Bulan berikutnya, {{ DateFormat::monthYearLong($monthStart->copy()->addMonthNoOverflow()) }}">
+                    <span aria-hidden="true">›</span>
+                </a>
+                <h2 id="month-heading" class="cs-month-title">{{ DateFormat::monthYearLong($monthStart) }}</h2>
+            </nav>
+
+            <form method="GET" action="{{ route('schedules.index') }}" class="cs-month-filter" role="search" aria-label="Pilih tanggal dan ruang">
+                <input type="hidden" name="month" value="{{ $monthStart->format('Y-m') }}">
+                <div>
+                    <label for="calendar-date" class="cs-form-label">Lompat ke tanggal</label>
+                    <input id="calendar-date" name="date" type="date" value="{{ $dateInput }}" class="cs-form-control">
+                </div>
+                <div>
+                    <label for="calendar-room" class="cs-form-label">Filter ruang</label>
+                    <select id="calendar-room" name="room_id" class="cs-form-control">
+                        <option value="">Semua ruang</option>
+                        @foreach ($calendarRooms as $room)
+                            <option value="{{ $room->id }}" @selected($roomId === $room->id)>{{ $room->code }} — {{ $room->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="cs-btn cs-btn-primary">Muat ulang</button>
+            </form>
+        </div>
+
+        <p class="cs-month-summary" aria-live="polite">
+            <span class="cs-month-count" data-kind="approved">{{ $month['totals']['approved'] }} {{ strtolower($countLabels['approved']) }}</span>
+            <span class="cs-month-count" data-kind="pending">{{ $month['totals']['pending'] }} {{ strtolower($countLabels['pending']) }}</span>
+            <span class="text-ink-soft">
+                di {{ $selectedRoom ? $selectedRoom->code . ' — ' . $selectedRoom->name : 'semua ruang' }}
+                · {{ DateFormat::monthYearLong($monthStart) }}
+            </span>
+        </p>
+
+        {{-- Grid bulan: 7 kolom (desktop). Setiap sel = tautan ke detail tanggal tersebut. --}}
+        <div class="cs-month">
+            <div class="cs-month-weekdays" aria-hidden="true">
+                @foreach ($month['weeks'][0] as $cell)
+                    <span>{{ $cell['date']->locale('id')->isoFormat('ddd') }}</span>
+                @endforeach
+            </div>
+
+            <ol class="cs-month-grid" aria-labelledby="month-heading">
+                @foreach ($cells as $cell)
+                    @php
+                        $approved = $cell['counts']['approved'];
+                        $pending = $cell['counts']['pending'];
+                        $isSelected = $cell['date']->isSameDay($selectedDate);
+                        $label = DateFormat::fullDate($cell['date'])
+                            . ': ' . $countLabels['approved'] . ' ' . $approved
+                            . ', ' . $countLabels['pending'] . ' ' . $pending
+                            . ($cell['is_today'] ? ' (hari ini)' : '')
+                            . ($isSelected ? ' (dipilih)' : '');
+                    @endphp
+                    <li class="cs-month-cell" data-in-month="{{ $cell['in_month'] ? 'true' : 'false' }}"
+                        data-empty="{{ $approved + $pending > 0 ? 'false' : 'true' }}"
+                        @if ($cell['is_today']) data-today="true" @endif
+                        @if ($cell['is_past']) data-past="true" @endif
+                        @if ($isSelected) data-selected="true" @endif>
+                        <a href="{{ $dayUrl($cell['date']) }}" class="cs-month-link" aria-label="{{ $label }}"
+                           @if ($cell['is_today']) aria-current="date" @endif>
+                            <span class="cs-month-date">
+                                <span class="cs-month-dayname">{{ DateFormat::dayName($cell['date']) }}</span>
+                                <time datetime="{{ $cell['date']->toDateString() }}" class="cs-month-num">{{ $cell['date']->format('j') }}</time>
+                                <span class="cs-month-dayname">{{ DateFormat::monthYear($cell['date']) }}</span>
+                            </span>
+                            @if ($approved > 0)
+                                <span class="cs-month-count" data-kind="approved">{{ $countLabels['approved'] }}: {{ $approved }}</span>
+                            @endif
+                            @if ($pending > 0)
+                                <span class="cs-month-count" data-kind="pending">{{ $countLabels['pending'] }}: {{ $pending }}</span>
+                            @endif
+                        </a>
+                    </li>
+                @endforeach
+            </ol>
+
+            @unless ($monthHasEvents)
+                <p class="cs-month-empty">Belum ada kegiatan pada {{ DateFormat::monthYearLong($monthStart) }}.</p>
+            @endunless
+        </div>
+    </section>
+
+    {{-- Detail: minggu dari tanggal terpilih (jadwal kuliah + peminjaman disetujui). Pending tidak dirinci. --}}
+    <section aria-labelledby="detail-heading" class="mb-10">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <h2 id="week-heading" class="text-2xl font-extrabold text-ink">{{ DateFormat::weekRange($week['start'], $week['end']) }}</h2>
-            <p class="text-sm text-ink-soft">WIB · {{ $week['total'] }} kegiatan</p>
+            <div>
+                <h2 id="detail-heading" tabindex="-1" class="text-2xl font-extrabold text-ink focus:outline-none">
+                    Kegiatan {{ DateFormat::weekRange($week['start'], $week['end']) }}
+                </h2>
+                <p class="text-sm text-ink-soft">
+                    Tanggal terpilih: <time datetime="{{ $selectedDate->toDateString() }}">{{ DateFormat::longDate($selectedDate) }}</time>
+                    · {{ now()->format('T') }} · {{ $week['total'] }} kegiatan
+                </p>
+            </div>
+            @can('create', \App\Models\Booking::class)
+                @unless ($selectedIsPast)
+                    <a href="{{ route('bookings.create', ['date' => $selectedDate->toDateString()] + $roomQuery) }}" class="cs-btn cs-btn-primary">
+                        Ajukan peminjaman di tanggal ini
+                    </a>
+                @endunless
+            @endcan
         </div>
 
         <ul class="mb-4 flex flex-wrap gap-4 text-sm" aria-label="Keterangan warna">
@@ -45,8 +172,12 @@
 
         <ol class="cs-calendar">
             @foreach ($week['days'] as $day)
-                <li class="cs-calendar-day" @if ($day['is_today']) data-today="true" aria-current="date" @endif>
-                    <p class="cs-calendar-dayname">{{ DateFormat::dayName($day['date']) }}</p>
+                <li class="cs-calendar-day" @if ($day['is_today']) data-today="true" aria-current="date" @endif
+                    @if ($day['date']->isSameDay($selectedDate)) data-selected="true" @endif>
+                    <p class="cs-calendar-dayname">
+                        {{ DateFormat::dayName($day['date']) }}
+                        @if ($day['date']->isSameDay($selectedDate))<span class="sr-only"> (tanggal terpilih)</span>@endif
+                    </p>
                     <p class="cs-calendar-date">
                         <time datetime="{{ $day['date']->toDateString() }}">{{ $day['date']->format('d') }}</time>
                         <span class="text-sm font-semibold text-ink-muted lg:hidden">{{ DateFormat::monthYear($day['date']) }}</span>
@@ -67,8 +198,8 @@
         </ol>
 
         <p class="cs-alert cs-alert-info mt-6 mb-0">
-            Slot kosong pada kalender menunjukkan belum ada jadwal kuliah atau peminjaman yang disetujui.
-            Pengajuan baru tetap melalui pemeriksaan pengelola.
+            Kalender hanya merinci jadwal kuliah dan peminjaman yang disetujui; pengajuan yang menunggu persetujuan
+            hanya dihitung jumlahnya. Pengajuan baru tetap melalui pemeriksaan pengelola.
         </p>
     </section>
 

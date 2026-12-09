@@ -1626,6 +1626,211 @@
         background-color: var(--cs-event-soft);
     }
 
+    /* Hari terpilih di detail minggu (dari klik sel kalender bulanan) */
+    .cs-calendar-day[data-selected='true'] {
+        border-color: var(--cs-color-secondary);
+        box-shadow: inset 0 0 0 1px var(--cs-color-secondary);
+    }
+
+    /* ---------- Kalender bulanan (schedules.index) ----------
+       Toolbar (Hari ini, ‹ ›, judul, lompat tanggal, filter ruang, muat ulang) + grid 7 kolom.
+       < 768px: grid menjadi daftar tanggal yang memiliki kegiatan (sel kosong & di luar bulan disembunyikan).
+       Warna hanya dari token --cs-* agar mengikuti tema. */
+    .cs-month-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--cs-space-4);
+        margin-bottom: var(--cs-space-4);
+    }
+
+    .cs-month-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--cs-space-2);
+    }
+
+    .cs-month-arrow {
+        min-width: 2.25rem;
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .cs-month-title {
+        margin-left: var(--cs-space-2);
+        color: var(--cs-color-text-primary);
+        font-size: 1.5rem;
+        font-weight: var(--cs-font-weight-extrabold);
+    }
+
+    .cs-month-filter {
+        display: grid;
+        gap: var(--cs-space-3);
+        width: 100%;
+    }
+
+    @media (width >= 40rem) {
+        .cs-month-filter {
+            width: auto;
+            grid-template-columns: auto minmax(12rem, 16rem) auto;
+            align-items: end;
+        }
+    }
+
+    .cs-month-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--cs-space-2);
+        margin-bottom: var(--cs-space-4);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-month-count {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--cs-count-color);
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-count-soft);
+        padding: 0.1rem 0.5rem;
+        color: var(--cs-count-color);
+        font-size: 0.75rem;
+        font-weight: var(--cs-font-weight-bold);
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .cs-month-count[data-kind='approved'] {
+        --cs-count-color: var(--cs-color-success);
+        --cs-count-soft: var(--cs-color-success-soft);
+    }
+
+    .cs-month-count[data-kind='pending'] {
+        --cs-count-color: var(--cs-color-warning);
+        --cs-count-soft: var(--cs-color-warning-soft);
+    }
+
+    .cs-month-weekdays {
+        display: none;
+    }
+
+    .cs-month-grid {
+        display: grid;
+        gap: var(--cs-space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cs-month-cell {
+        min-width: 0;
+    }
+
+    .cs-month-link {
+        display: flex;
+        height: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--cs-space-2);
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-3);
+        color: var(--cs-color-text-body);
+        text-decoration: none;
+    }
+
+    .cs-month-link:hover {
+        border-color: var(--cs-color-primary);
+    }
+
+    .cs-month-date {
+        display: flex;
+        align-items: baseline;
+        gap: var(--cs-space-2);
+        width: 100%;
+        color: var(--cs-color-text-primary);
+    }
+
+    .cs-month-dayname {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-month-num {
+        display: inline-grid;
+        width: 2rem;
+        height: 2rem;
+        place-items: center;
+        border-radius: var(--cs-radius-full);
+        font-weight: var(--cs-font-weight-extrabold);
+    }
+
+    .cs-month-cell[data-today='true'] .cs-month-num {
+        background-color: var(--cs-color-primary);
+        color: var(--cs-color-surface);
+    }
+
+    .cs-month-cell[data-selected='true'] .cs-month-link {
+        border-color: var(--cs-color-secondary);
+        box-shadow: inset 0 0 0 1px var(--cs-color-secondary);
+    }
+
+    .cs-month-cell[data-in-month='false'] .cs-month-link {
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-month-cell[data-in-month='false'] :is(.cs-month-num, .cs-month-count) {
+        opacity: 0.6;
+    }
+
+    .cs-month-empty {
+        margin-top: var(--cs-space-3);
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* < 768px: daftar tanggal yang memiliki kegiatan di bulan aktif */
+    @media (width < 48rem) {
+        .cs-month-cell:is([data-empty='true'], [data-in-month='false']) {
+            display: none;
+        }
+    }
+
+    /* >= 768px: grid 7 kolom, nama hari di header kolom */
+    @media (width >= 48rem) {
+        .cs-month-weekdays,
+        .cs-month-grid {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        .cs-month-weekdays {
+            display: grid;
+            gap: var(--cs-space-2);
+            margin-bottom: var(--cs-space-2);
+            color: var(--cs-color-text-muted);
+            font-size: var(--cs-text-caption);
+            font-weight: var(--cs-font-weight-bold);
+            text-align: center;
+        }
+
+        .cs-month-link {
+            min-height: 6.5rem;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            gap: var(--cs-space-1);
+            padding: var(--cs-space-2);
+        }
+
+        .cs-month-dayname,
+        .cs-month-empty {
+            display: none;
+        }
+    }
+
     /* ---------- Grafik bar Terjadwal vs Aktual (Laporan Utilisasi) ----------
        Dua seri, satu sumbu (persen 0–100). Warna divalidasi skrip dataviz (lolos CVD & normal-vision;
        aqua 2.74:1 terhadap latar -> label persen selalu tampil + tabel rincian sebagai tampilan teks).

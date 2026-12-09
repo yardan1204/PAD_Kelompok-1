@@ -797,14 +797,24 @@
                     mainContent.innerHTML = newMain.innerHTML;
                 };
 
+                // Tautan ber-hash (mis. sel kalender -> #detail-heading): fokus ke target, bukan awal konten.
+                var focusTarget = function () {
+                    var hash = new URL(url, window.location.origin).hash;
+                    var target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+                    if (target && target.hasAttribute('tabindex')) {
+                        target.focus();
+                        target.scrollIntoView({ block: 'start' });
+                    } else {
+                        mainContent.focus();
+                    }
+                };
+
                 if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     var transition = document.startViewTransition(applyContent);
-                    transition.finished.finally(function () {
-                        mainContent.focus();
-                    });
+                    transition.finished.finally(focusTarget);
                 } else {
                     applyContent();
-                    mainContent.focus();
+                    focusTarget();
                 }
 
                 reinitializeUi();

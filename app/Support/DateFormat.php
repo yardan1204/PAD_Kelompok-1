@@ -57,6 +57,18 @@ final class DateFormat
         return $at->locale('id')->isoFormat('MMM YYYY');
     }
 
+    /** Desember 2026 (judul kalender bulanan) */
+    public static function monthYearLong(CarbonInterface $at): string
+    {
+        return $at->locale('id')->isoFormat('MMMM YYYY');
+    }
+
+    /** Senin, 7 Desember 2026 (label aksesibel sel kalender) */
+    public static function fullDate(CarbonInterface $at): string
+    {
+        return $at->locale('id')->isoFormat('dddd, D MMMM YYYY');
+    }
+
     /** Nilai untuk <input type="datetime-local">: 2026-11-08T10:36 */
     public static function inputValue(?CarbonInterface $at): ?string
     {

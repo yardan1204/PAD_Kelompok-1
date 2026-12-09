@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\BookingException;
+use App\Http\Requests\ScheduleIndexRequest;
 use App\Http\Requests\StoreScheduleRequest;
 use App\Http\Requests\UpdateScheduleRequest;
 use App\Models\Room;
@@ -29,18 +30,31 @@ class ScheduleController extends Controller
     /**
      * Menampilkan daftar jadwal perkuliahan/praktikum terurut berdasarkan waktu mulai,
      * beserta daftar ruang untuk form tambah jadwal (A5 / BE-03).
+     * Kalender bulanan: ?month=YYYY-MM, ?date=YYYY-MM-DD (detail minggu tanggal itu), ?room_id=.
      */
-    public function index(CalendarService $calendar): View
+    public function index(ScheduleIndexRequest $request, CalendarService $calendar): View
     {
         $schedules = Schedule::with('room')
             ->orderBy('start_time')
             ->paginate(10);
 
+        $roomId = $request->roomId();
+        $month = $request->month();
+        // Detail kegiatan: tanggal terpilih, atau hari ini bila bulan berjalan, atau tanggal 1.
+        $selectedDate = $request->selectedDate()
+            ?? ($month->isSameMonth(now()) ? now()->startOfDay() : $month);
+
         return view('schedules.index', [
             'schedules' => $schedules,
             'rooms' => Room::orderBy('name')->get(),
-            // Kalender minggu berjalan: jadwal kuliah + peminjaman disetujui per hari.
-            'week' => $calendar->week(),
+            'calendarRooms' => Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name']),
+            'month' => $calendar->month($month, $roomId),
+            'selectedDate' => $selectedDate,
+            'dateInput' => $request->selectedDate()?->toDateString(),
+            'roomId' => $roomId,
+            'countLabels' => CalendarService::COUNT_LABELS,
+            // Detail: minggu dari tanggal terpilih (jadwal kuliah + peminjaman disetujui per hari).
+            'week' => $calendar->week($selectedDate, $roomId),
             'eventTypes' => CalendarService::TYPE_LABELS,
         ]);
     }
