@@ -2493,3 +2493,29 @@ PAD_Kelompok-1/
 Untracked:
 PAD_Kelompok-1/
 ```
+
+---
+
+## Sesi AI-20261209-063448 — 2026-12-09 06:34:48 +00:00
+
+- **Identitas Git**: aldikarmdhn (`aldikarmdhn@gmail.com`)
+- **Provider AI**: Claude Code
+- **Tujuan**: Revisi UI Jadwal Ruangan dan Jelajahi Ruangan
+
+### Prompt Asli
+> Revisi 1 toolbar kalender (dropdown bulan/tahun, ruang wajib dipilih, terapkan otomatis) dan Revisi 2 pencarian & filter faset saling menyesuaikan di rooms.index beserta test
+
+### Output / Respons AI
+4 commit (7be50b2, 2 commit Revisi 2); 170 test lulus; npm run build sukses; diuji Chrome headless
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Toolbar kalender ramai dan default Semua ruang; dropdown Cari ruangan hanya muncul setelah 2 huruf; filter tidak saling menyesuaikan
+- **Pekerjaan AI**: ScheduleIndexRequest month/m/y, CalendarService::yearRange/monthEvents, empty state tanpa ruang, detail tanggal via :target, navigasi SPA untuk form GET + aria-live; Room::scopeSearch toleran + orderByRelevance, rooms.suggest mode semua ruangan berhalaman, RoomFacetService + rooms.facets, facets klien & server
+- **After (Kondisi Akhir)**: Kalender per ruang dengan dropdown bulan/tahun yang langsung diterapkan; Jelajahi Ruangan menampilkan semua ruangan saat fokus, saran toleran, dan filter faset dengan jumlah
+- **Pengujian**: php artisan test: 170 passed (2105 assertions); npm run build sukses; uji Chrome headless kalender & pencarian
+
+### File Terdampak
+```text
+Untracked:
+PAD_Kelompok-1/
+```

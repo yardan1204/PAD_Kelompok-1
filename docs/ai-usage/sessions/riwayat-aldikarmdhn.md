@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: aldikarmdhn
 - **Email Git (`user.email`)**: aldikarmdhn@gmail.com
-- **Pembaruan Terakhir**: 2026-12-09 06:06:34 +00:00
+- **Pembaruan Terakhir**: 2026-12-09 06:34:48 +00:00
 
 ---
 
@@ -1323,6 +1323,32 @@ PAD_Kelompok-1/
 - **Pekerjaan AI**: Komponen x-search-combobox + inti JS generik (sumber rooms, select, booking-rooms); GET rooms.suggest (throttle, RoomStatusService); Room::scopeSearch escape % _ dipakai filter/suggest/availability; filter unit, sort, jumlah per fasilitas, chip, judul dengan kata kunci; form booking memakai komponen yang sama
 - **After (Kondisi Akhir)**: Jelajahi Ruangan punya saran berkelompok dengan highlight, pencarian terakhir, filter fasilitas yang bisa dicari, filter unit, urutan, dan chip filter; satu implementasi combobox untuk seluruh aplikasi
 - **Pengujian**: php artisan test: 163 passed (1954 assertions); npm run build sukses; uji Chrome headless saran, fasilitas, urutan, chip, dan regresi combobox booking
+
+### File Terdampak
+```text
+Untracked:
+PAD_Kelompok-1/
+```
+
+---
+
+## Sesi AI-20261209-063448 — 2026-12-09 06:34:48 +00:00
+
+- **Identitas Git**: aldikarmdhn (`aldikarmdhn@gmail.com`)
+- **Provider AI**: Claude Code
+- **Tujuan**: Revisi UI Jadwal Ruangan dan Jelajahi Ruangan
+
+### Prompt Asli
+> Revisi 1 toolbar kalender (dropdown bulan/tahun, ruang wajib dipilih, terapkan otomatis) dan Revisi 2 pencarian & filter faset saling menyesuaikan di rooms.index beserta test
+
+### Output / Respons AI
+4 commit (7be50b2, 2 commit Revisi 2); 170 test lulus; npm run build sukses; diuji Chrome headless
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Toolbar kalender ramai dan default Semua ruang; dropdown Cari ruangan hanya muncul setelah 2 huruf; filter tidak saling menyesuaikan
+- **Pekerjaan AI**: ScheduleIndexRequest month/m/y, CalendarService::yearRange/monthEvents, empty state tanpa ruang, detail tanggal via :target, navigasi SPA untuk form GET + aria-live; Room::scopeSearch toleran + orderByRelevance, rooms.suggest mode semua ruangan berhalaman, RoomFacetService + rooms.facets, facets klien & server
+- **After (Kondisi Akhir)**: Kalender per ruang dengan dropdown bulan/tahun yang langsung diterapkan; Jelajahi Ruangan menampilkan semua ruangan saat fokus, saran toleran, dan filter faset dengan jumlah
+- **Pengujian**: php artisan test: 170 passed (2105 assertions); npm run build sukses; uji Chrome headless kalender & pencarian
 
 ### File Terdampak
 ```text
