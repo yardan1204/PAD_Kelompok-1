@@ -1598,17 +1598,38 @@
             '</div>';
         }
 
+        // Umpan balik instan saat memuat: hanya tautan dengan path paling spesifik yang cocok (bukan semua
+        // awalan, mis. /rooms untuk /rooms/manage). Status akhir disalin dari sidebar hasil render server.
         function updateActiveSidebar(targetUrl) {
             var currentPath = new URL(targetUrl, window.location.origin).pathname;
-            document.querySelectorAll('.cs-sidebar-link').forEach(function (link) {
-                try {
-                    var linkPath = new URL(link.href, window.location.origin).pathname;
-                    if (linkPath === currentPath || (currentPath.indexOf(linkPath) === 0 && linkPath !== '/')) {
-                        link.setAttribute('aria-current', 'page');
-                    } else {
-                        link.removeAttribute('aria-current');
-                    }
-                } catch (e) {}
+            var best = '';
+            var links = Array.prototype.slice.call(document.querySelectorAll('.cs-sidebar-link'));
+            links.forEach(function (link) {
+                var linkPath = new URL(link.href, window.location.origin).pathname;
+                var matches = linkPath === currentPath || (linkPath !== '/' && currentPath.indexOf(linkPath + '/') === 0);
+                if (matches && linkPath.length > best.length) {
+                    best = linkPath;
+                }
+            });
+            links.forEach(function (link) {
+                if (best && new URL(link.href, window.location.origin).pathname === best) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        // Menu aktif mengikuti render server (x-sidebar-link memakai pola routeIs), urutan tautan sama.
+        function syncActiveSidebar(doc) {
+            var serverLinks = doc.querySelectorAll('.cs-sidebar-link');
+            document.querySelectorAll('.cs-sidebar-link').forEach(function (link, i) {
+                var current = serverLinks[i] ? serverLinks[i].getAttribute('aria-current') : null;
+                if (current) {
+                    link.setAttribute('aria-current', current);
+                } else {
+                    link.removeAttribute('aria-current');
+                }
             });
         }
 
@@ -1717,6 +1738,7 @@
                     window.location.href = url;
                     return;
                 }
+                syncActiveSidebar(doc);
 
                 // Inisialisasi elemen halaman baru tepat setelah konten diganti (di dalam callback View Transition,
                 // yang berjalan asinkron), lalu beri tahu modul lain (app.js memuat qr.js bila perlu).
