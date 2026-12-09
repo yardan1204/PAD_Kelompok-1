@@ -1760,7 +1760,9 @@
                         target.focus();
                         target.scrollIntoView({ block: 'start' });
                     } else {
-                        mainContent.focus();
+                        // Fokus untuk pembaca layar tanpa menggulir: di ponsel focus() biasa menggeser halaman
+                        // sehingga breadcrumb tertutup topbar.
+                        mainContent.focus({ preventScroll: true });
                     }
                 };
 
