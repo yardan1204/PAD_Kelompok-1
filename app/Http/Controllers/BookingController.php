@@ -33,7 +33,8 @@ class BookingController extends Controller
     }
 
     /**
-     * Menampilkan daftar semua peminjaman (pengelola, admin, pimpinan), pengajuan terbaru lebih dulu.
+     * Kelola Peminjaman (pengelola, admin, pimpinan): board "Sedang berlangsung" semua ruang, lalu riwayat
+     * pengajuan terbaru lebih dulu (tanpa booking yang sudah di board).
      * Peminjam diarahkan ke "Peminjaman Saya" agar tidak melihat data orang lain.
      */
     public function index(Request $request): View|RedirectResponse
@@ -42,19 +43,25 @@ class BookingController extends Controller
             return redirect()->route('bookings.mine');
         }
 
+        $ongoing = $this->bookingService->ongoingBookings();
+
         return view('bookings.index', [
-            'bookings' => $this->bookingService->paginateBookings(),
+            'ongoing' => $ongoing,
+            'bookings' => $this->bookingService->paginateBookings(10, $ongoing->modelKeys()),
             'scope' => 'all',
         ]);
     }
 
     /**
-     * Riwayat peminjaman milik user yang login, pengajuan terbaru lebih dulu.
+     * Peminjaman Saya: board "Sedang berlangsung" milik user, lalu riwayat pengajuan terbaru lebih dulu.
      */
     public function mine(Request $request): View
     {
+        $ongoing = $this->bookingService->ongoingBookings($request->user());
+
         return view('bookings.index', [
-            'bookings' => $this->bookingService->paginateBookingsOf($request->user()),
+            'ongoing' => $ongoing,
+            'bookings' => $this->bookingService->paginateBookingsOf($request->user(), 10, $ongoing->modelKeys()),
             'scope' => 'mine',
         ]);
     }

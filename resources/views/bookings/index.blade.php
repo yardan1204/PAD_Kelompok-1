@@ -3,9 +3,13 @@
        $scope = 'all'  (bookings.index) : Kelola Peminjaman pengelola/admin/pimpinan (ref 08) — Peminjam, Ruang, Waktu,
                                           Peserta, Status, Tindakan (Setujui/Tolak/Hapus lewat x-confirm-dialog)
      Variabel dari BookingController@index / @mine:
-       $bookings  paginator Booking 10/halaman (relasi room & user), urut pengajuan terbaru (created_at, id desc)
+       $ongoing   collection Booking untuk board "Sedang berlangsung" (BookingService::ongoingBookings):
+                  checked_in yang belum selesai + approved yang jendela check-in-nya terbuka sekarang
+       $bookings  paginator Booking 10/halaman (relasi room & user), urut pengajuan terbaru (created_at, id desc),
+                  tanpa booking yang sudah tampil di board
        $scope     'all' | 'mine'
-     Tanpa bar filter/pencarian: daftar langsung urut pengajuan terbaru, berhalaman.
+     Board berupa kartu (ruang, jam, berakhir pukul, status, Detail; pemilik: Pindai QR). Kelola: + nama peminjam.
+     Di bawahnya "Riwayat pengajuan" tanpa bar filter/pencarian: urut pengajuan terbaru, berhalaman.
      Tombol aksi status dipilih dari bookings/partials/actions/{status}.blade.php (ber-@can).
      Di bawah 768px tabel tampil sebagai kartu. --}}
 @extends('layouts.app')
@@ -31,8 +35,66 @@
 @endsection
 
 @section('content')
+    @php
+        $ongoing = $ongoing ?? collect();
+        $ongoingLabels = \App\Services\BookingService::ONGOING_LABELS;
+    @endphp
+
+    <section aria-labelledby="ongoing-heading" class="mb-10">
+        <h2 id="ongoing-heading" class="cs-section-title mb-4">Sedang berlangsung</h2>
+
+        @if ($ongoing->isEmpty())
+            <p class="cs-card cs-card-body text-ink-soft">Tidak ada peminjaman yang sedang berlangsung.</p>
+        @else
+            <ul class="cs-ongoing-grid" aria-labelledby="ongoing-heading">
+                @foreach ($ongoing as $booking)
+                    @php
+                        $status = $booking->getStatus();
+                        $isOwner = (int) $booking->user_id === (int) auth()->id();
+                    @endphp
+                    <li class="cs-ongoing-card" data-status="{{ $status }}">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="cs-code">{{ $booking->room?->code }}</p>
+                                <h3 class="font-bold text-ink">{{ $booking->room?->name }}</h3>
+                            </div>
+                            <span class="cs-badge" data-status="{{ $status }}">{{ $ongoingLabels[$status] ?? \App\Models\Booking::STATUS_LABELS[$status] }}</span>
+                        </div>
+                        @unless ($isMine)
+                            <p class="text-sm text-ink">
+                                <span class="text-ink-muted">Peminjam:</span>
+                                {{ $booking->requester_name ?? $booking->user?->name }}
+                            </p>
+                        @endunless
+                        <p class="text-sm text-ink">
+                            <time datetime="{{ $booking->start_time->toIso8601String() }}">{{ DateFormat::range($booking->start_time, $booking->end_time) }}</time>
+                        </p>
+                        <p class="text-sm font-semibold text-ink">
+                            Berakhir pukul <time datetime="{{ $booking->end_time->toIso8601String() }}">{{ DateFormat::time($booking->end_time) }}</time>
+                            @if ($status === \App\Models\Booking::STATUS_APPROVED)
+                                <span class="block text-xs font-normal text-ink-muted">Check-in paling lambat {{ DateFormat::time($booking->checkInClosesAt()) }} {{ $booking->start_time->format('T') }}</span>
+                            @endif
+                        </p>
+                        <p class="text-xs text-ink-muted">{{ $booking->purpose }}</p>
+                        <div class="cs-actions mt-auto">
+                            <a href="{{ route('bookings.show', $booking) }}" class="cs-btn cs-btn-secondary cs-btn-sm">
+                                Detail<span class="sr-only"> peminjaman {{ $booking->purpose }}</span>
+                            </a>
+                            @if ($isOwner && Route::has('scan.index'))
+                                <a href="{{ route('scan.index') }}" class="cs-btn cs-btn-primary cs-btn-sm">
+                                    Pindai QR untuk {{ $status === \App\Models\Booking::STATUS_CHECKED_IN ? 'check-out' : 'check-in' }}
+                                </a>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
     <section aria-labelledby="bookings-heading">
-        <h2 id="bookings-heading" class="mb-4 text-ink-soft">{{ $bookings->total() }} pengajuan</h2>
+        <h2 id="bookings-heading" class="cs-section-title mb-1">Riwayat pengajuan</h2>
+        <p class="mb-4 text-ink-soft">{{ $bookings->total() }} pengajuan</p>
 
         @if ($bookings->total() === 0)
             <div class="cs-card">

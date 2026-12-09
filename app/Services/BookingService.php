@@ -33,20 +33,58 @@ class BookingService
         self::AVAILABILITY_MAINTENANCE => 'Sedang perawatan',
     ];
 
-    /** Daftar peminjaman untuk Kelola Peminjaman: pengajuan terbaru lebih dulu (id sebagai pemecah seri). */
-    public function paginateBookings(int $perPage = 10): LengthAwarePaginator
+    // Label status di board "Sedang berlangsung".
+    public const ONGOING_LABELS = [
+        Booking::STATUS_CHECKED_IN => 'Sedang dipakai',
+        Booking::STATUS_APPROVED => 'Siap check-in',
+    ];
+
+    /**
+     * Board "Sedang berlangsung" (Peminjaman Saya / Kelola Peminjaman): booking yang sedang dipakai (checked_in,
+     * belum lewat waktu selesai) dan booking disetujui yang jendela check-in-nya terbuka sekarang
+     * (mulai - CHECK_IN_OPENS_BEFORE_MINUTES s.d. mulai + GHOST_TOLERANCE_MINUTES). Satu query + eager load.
+     * Status berbasis waktu sudah disapu middleware `sweep` (BookingStatusSweeper) sebelum halaman dibaca.
+     *
+     * @param User|null $owner null = semua peminjam (Kelola Peminjaman)
+     */
+    public function ongoingBookings(?User $owner = null, ?CarbonInterface $now = null): EloquentCollection
+    {
+        $now ??= now();
+
+        return Booking::with(['room', 'user'])
+            ->when($owner, fn ($q) => $q->where('user_id', $owner->id))
+            ->where(function ($q) use ($now) {
+                $q->where(fn ($w) => $w->where('status', Booking::STATUS_CHECKED_IN)->where('end_time', '>', $now))
+                    ->orWhere(fn ($w) => $w->where('status', Booking::STATUS_APPROVED)
+                        ->whereBetween('start_time', [
+                            $now->copy()->subMinutes(Booking::GHOST_TOLERANCE_MINUTES),
+                            $now->copy()->addMinutes(Booking::CHECK_IN_OPENS_BEFORE_MINUTES),
+                        ]));
+            })
+            ->orderBy('start_time')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Daftar peminjaman untuk Kelola Peminjaman: pengajuan terbaru lebih dulu (id sebagai pemecah seri).
+     * $exceptIds = booking yang sudah tampil di board "Sedang berlangsung" (tidak diulang di riwayat).
+     */
+    public function paginateBookings(int $perPage = 10, array $exceptIds = []): LengthAwarePaginator
     {
         return Booking::with(['room', 'user'])
+            ->when($exceptIds !== [], fn ($q) => $q->whereNotIn('id', $exceptIds))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage);
     }
 
-    /** Riwayat peminjaman milik satu user (Peminjaman Saya): pengajuan terbaru lebih dulu. */
-    public function paginateBookingsOf(User $owner, int $perPage = 10): LengthAwarePaginator
+    /** Riwayat peminjaman milik satu user (Peminjaman Saya): pengajuan terbaru lebih dulu, tanpa booking board. */
+    public function paginateBookingsOf(User $owner, int $perPage = 10, array $exceptIds = []): LengthAwarePaginator
     {
         return Booking::with(['room', 'user'])
             ->where('user_id', $owner->id)
+            ->when($exceptIds !== [], fn ($q) => $q->whereNotIn('id', $exceptIds))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage);
