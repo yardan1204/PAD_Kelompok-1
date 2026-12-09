@@ -32,11 +32,14 @@
    - pratinjau foto ruang sebelum diunggah            (input[data-photo-input] -> img[data-photo-preview]);
    - status loading tombol submit form POST            ("Menyimpan...", nonaktif; teks lain lewat data-loading-text).
    PR 3 (data banyak):
-   - combobox pencarian ruang di form peminjaman      ([data-room-combobox]; pola ARIA combobox + listbox:
-                                                      role, aria-expanded, aria-activedescendant, panah/Enter/Esc).
-     Data dari GET bookings.availability (q, min_capacity, start, end); ruang tersedia diutamakan,
-     ruang perawatan tidak bisa dipilih. <select id="room_id"> tetap membawa nilai (data-capacity tetap dipakai
-     cek kapasitas) dan tampil lagi sebagai fallback bila pencarian gagal dimuat.
+   - combobox pencarian <x-search-combobox>           ([data-search-combobox]; pola ARIA combobox + listbox:
+                                                      role, aria-expanded, aria-controls, aria-activedescendant,
+                                                      panah/Enter/Esc, klik di luar menutup, aria-live jumlah hasil).
+     Sumber data: "rooms" (saran GET rooms.suggest + pencarian terakhir di localStorage),
+     "select" (filter lokal opsi <select>, mis. Fasilitas), "booking-rooms" (GET bookings.availability).
+     Mode select: <select> asli tetap membawa nilai (data-capacity tetap dipakai cek kapasitas) dan tampil
+     lagi sebagai fallback bila data gagal dimuat.
+   - <select data-auto-submit> mengirim form terkait saat berubah (urutan Jelajahi Ruangan).
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -524,326 +527,660 @@
         });
     }
 
-    // Combobox pencarian ruang (form peminjaman). Tanpa JS, <select id="room_id"> dipakai apa adanya.
-    function initRoomCombobox() {
-        document.querySelectorAll('[data-room-combobox]').forEach(function (box) {
-            if (box.dataset.enhanced === 'true' || !window.fetch) {
-                return;
-            }
-            var form = box.closest('form');
-            var select = document.getElementById(box.dataset.select);
-            var input = box.querySelector('[role="combobox"]');
-            var list = box.querySelector('[role="listbox"]');
-            var status = box.querySelector('[data-combobox-status]');
-            var capacity = box.querySelector('[data-combobox-capacity]');
-            var start = document.getElementById(box.dataset.start);
-            var end = document.getElementById(box.dataset.end);
-            var label = form && form.querySelector('label[for="' + select.id + '"]');
-            if (!form || !select || !input || !list) {
-                return;
-            }
-            box.dataset.enhanced = 'true';
+    // ===================== Combobox pencarian (komponen <x-search-combobox>) =====================
+    // Inti bersama: pola ARIA combobox + listbox (role, aria-expanded, aria-controls, aria-activedescendant),
+    // grup opsi, highlight teks cocok, keyboard (↑/↓/Home/End/Enter/Esc/Tab), klik di luar menutup,
+    // state "Memuat…"/kosong/galat, request lama dibatalkan (AbortController), jumlah hasil lewat aria-live.
+    // Sumber data (data-source) ada di COMBOBOX_SOURCES. Mode select (data-select): <select> asli tetap
+    // membawa nilai & validasi, dan menjadi fallback bila JavaScript mati atau data gagal dimuat.
 
-            var items = [];
-            var active = -1;
-            var timer = null;
-            var request = null;
-            var requestId = 0;
-
-            // <select> tetap di form (nilai + validasi + data-capacity), tetapi disembunyikan dari pengguna.
-            box.hidden = false;
-            select.classList.add('sr-only');
-            select.setAttribute('tabindex', '-1');
-            select.setAttribute('aria-hidden', 'true');
-            if (label) {
-                label.setAttribute('for', input.id);
-                label.id = label.id || input.id + '-label';
-                list.setAttribute('aria-labelledby', label.id);
+    function appendHighlighted(parent, text, term) {
+        text = String(text == null ? '' : text);
+        var needle = String(term || '').trim().toLowerCase();
+        var lower = text.toLowerCase();
+        var pos = 0;
+        var index = needle ? lower.indexOf(needle) : -1;
+        while (index !== -1) {
+            if (index > pos) {
+                parent.appendChild(document.createTextNode(text.slice(pos, index)));
             }
+            var mark = document.createElement('mark');
+            mark.className = 'cs-combobox-mark';
+            mark.textContent = text.slice(index, index + needle.length);
+            parent.appendChild(mark);
+            pos = index + needle.length;
+            index = lower.indexOf(needle, pos);
+        }
+        if (pos < text.length) {
+            parent.appendChild(document.createTextNode(text.slice(pos)));
+        }
+    }
 
-            // Fokus/galat validasi pada <select> dialihkan ke input pencarian.
-            select.addEventListener('focus', function () { input.focus(); });
-            function mirrorValidity() {
-                ['aria-invalid', 'aria-describedby'].forEach(function (name) {
-                    if (select.hasAttribute(name)) {
-                        input.setAttribute(name, select.getAttribute(name));
-                    } else {
-                        input.removeAttribute(name);
-                    }
-                });
+    function fetchJson(url, signal) {
+        return fetch(url, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            signal: signal
+        }).then(function (res) {
+            if (res.ok) {
+                return res.json();
             }
-            mirrorValidity();
-            if (window.MutationObserver) {
-                new MutationObserver(mirrorValidity).observe(select, { attributes: true, attributeFilter: ['aria-invalid', 'aria-describedby'] });
-            }
+            return res.json().catch(function () { return {}; }).then(function (body) {
+                var error = new Error(res.status === 422 && body.message ? body.message : 'network');
+                error.status = res.status;
+                throw error;
+            });
+        });
+    }
 
-            function selectedOption() {
-                return select.value ? select.querySelector('option[value="' + select.value + '"]') : null;
-            }
+    var COMBOBOX_SOURCES = {
+        // Jelajahi Ruangan: saran rooms.suggest. Ruangan -> detail ruang, Fasilitas -> isi filter lalu cari,
+        // "Cari semua hasil" -> kirim form. Kolom kosong saat fokus -> "Pencarian terakhir" (localStorage, maks. 5).
+        rooms: function (cb) {
+            var key = cb.box.dataset.recentKey || 'cs-recent-searches';
+            var minChars = Number(cb.box.dataset.minChars || 2);
 
-            function syncInputFromSelect() {
-                var option = selectedOption();
-                input.value = option ? (option.dataset.label || option.textContent.trim()) : '';
-            }
-            syncInputFromSelect();
-
-            function announce(text) {
-                if (status) {
-                    status.textContent = text;
+            function recent() {
+                try {
+                    var saved = JSON.parse(window.localStorage.getItem(key) || '[]');
+                    return Array.isArray(saved) ? saved.filter(function (item) { return typeof item === 'string'; }) : [];
+                } catch (e) {
+                    return [];
                 }
             }
 
-            function setOpen(open) {
-                list.hidden = !open || !items.length;
-                input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
-                if (list.hidden) {
-                    setActive(-1);
+            function remember(term) {
+                term = String(term || '').trim();
+                if (!term) {
+                    return;
                 }
+                var items = recent().filter(function (item) { return item.toLowerCase() !== term.toLowerCase(); });
+                items.unshift(term);
+                try {
+                    window.localStorage.setItem(key, JSON.stringify(items.slice(0, 5)));
+                } catch (e) { /* penyimpanan penuh / diblokir: abaikan */ }
             }
 
-            function setActive(index) {
-                active = index;
-                Array.prototype.forEach.call(list.children, function (li, i) {
-                    li.dataset.active = i === index ? 'true' : 'false';
-                });
-                if (index >= 0 && list.children[index]) {
-                    input.setAttribute('aria-activedescendant', list.children[index].id);
-                    list.children[index].scrollIntoView({ block: 'nearest' });
+            function submit() {
+                if (!cb.form) {
+                    return;
+                }
+                if (typeof cb.form.requestSubmit === 'function') {
+                    cb.form.requestSubmit();
                 } else {
-                    input.removeAttribute('aria-activedescendant');
+                    remember(cb.input.value);
+                    cb.form.submit();
                 }
             }
+
+            if (cb.form) {
+                cb.form.addEventListener('submit', function () { remember(cb.input.value); });
+            }
+
+            return {
+                openOnFocus: true,
+                query: function (term, signal) {
+                    if (!term) {
+                        var saved = recent().map(function (item) {
+                            return { title: item, kind: 'recent', run: function () { cb.input.value = item; submit(); } };
+                        });
+                        if (!saved.length) {
+                            return null;
+                        }
+                        saved.push({
+                            title: 'Hapus pencarian terakhir',
+                            kind: 'clear',
+                            run: function () {
+                                try { window.localStorage.removeItem(key); } catch (e) { /* abaikan */ }
+                                cb.announce('Pencarian terakhir dihapus.');
+                            }
+                        });
+                        return {
+                            groups: [{ label: 'Pencarian terakhir', items: saved }],
+                            announce: (saved.length - 1) + ' pencarian terakhir.'
+                        };
+                    }
+                    if (term.length < minChars) {
+                        return null;
+                    }
+
+                    return fetchJson(cb.box.dataset.endpoint + '?q=' + encodeURIComponent(term), signal).then(function (body) {
+                        var rooms = (body.rooms || []).map(function (room) {
+                            return {
+                                prefix: room.code,
+                                title: room.name,
+                                meta: [room.type_label, 'Kapasitas ' + room.capacity, room.unit].filter(Boolean),
+                                badge: { text: room.status_label, status: room.status },
+                                highlight: term,
+                                run: function () { window.location.assign(room.url); }
+                            };
+                        });
+                        var facilities = (body.facilities || []).map(function (facility) {
+                            return {
+                                title: facility.name,
+                                meta: [facility.rooms_count + ' ruangan'],
+                                highlight: term,
+                                run: function () {
+                                    var field = cb.form && cb.form.elements.namedItem('facility');
+                                    if (field) {
+                                        field.value = facility.name;
+                                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                                    }
+                                    cb.input.value = '';
+                                    submit();
+                                }
+                            };
+                        });
+                        var all = { title: 'Cari semua hasil untuk ‘' + term + '’', kind: 'all', run: submit };
+
+                        if (!rooms.length && !facilities.length) {
+                            return { message: 'Tidak ada ruangan yang cocok.', groups: [{ items: [all] }], announce: 'Tidak ada ruangan yang cocok.' };
+                        }
+                        return {
+                            groups: [{ label: 'Ruangan', items: rooms }, { label: 'Fasilitas', items: facilities }, { items: [all] }],
+                            announce: rooms.length + ' ruangan dan ' + facilities.length + ' fasilitas disarankan.'
+                        };
+                    });
+                }
+            };
+        },
+
+        // Dropdown filter yang bisa dicari: menyaring <option> milik <select> di klien.
+        select: function (cb) {
+            return {
+                delay: 0,
+                query: function (term) {
+                    // Teks input = pilihan saat ini -> tampilkan semua opsi.
+                    var needle = term === cb.labelOf(cb.selectedOption()) ? '' : term.toLowerCase();
+                    var items = Array.prototype.filter.call(cb.select.options, function (option) {
+                        return !needle || option.text.toLowerCase().indexOf(needle) !== -1;
+                    }).map(function (option) {
+                        return {
+                            title: option.text.trim(),
+                            disabled: option.disabled,
+                            selected: option.value === cb.select.value,
+                            highlight: needle,
+                            run: function () { cb.setSelect(option.value); }
+                        };
+                    });
+                    return items.length
+                        ? { groups: [{ items: items }], announce: items.length + ' pilihan.' }
+                        : { message: 'Tidak ada pilihan yang cocok.', announce: 'Tidak ada pilihan yang cocok.' };
+                },
+                onBlur: function () { cb.syncFromSelect(); }
+            };
+        },
+
+        // Form peminjaman: ruang dari bookings.availability (q, min_capacity, start, end), ruang tersedia
+        // diutamakan, ruang perawatan tidak bisa dipilih; data-capacity di <option> tetap dipakai cek kapasitas.
+        'booking-rooms': function (cb) {
+            var capacity = cb.box.querySelector('[data-combobox-capacity]');
+            var start = document.getElementById(cb.box.dataset.start);
+            var end = document.getElementById(cb.box.dataset.end);
 
             function slot() {
                 // Format datetime-local bisa dibandingkan sebagai teks; slot hanya dikirim bila valid.
-                if (start && end && start.value && end.value && end.value > start.value) {
-                    return { start: start.value, end: end.value };
-                }
-                return null;
-            }
-
-            function render() {
-                list.innerHTML = '';
-                items.forEach(function (room) {
-                    var li = document.createElement('li');
-                    li.id = input.id + '-option-' + room.id;
-                    li.className = 'cs-combobox-option';
-                    li.setAttribute('role', 'option');
-                    li.setAttribute('aria-selected', String(select.value === String(room.id)));
-                    li.dataset.availability = room.availability;
-                    if (!room.selectable) {
-                        li.setAttribute('aria-disabled', 'true');
-                    }
-
-                    var title = document.createElement('span');
-                    title.className = 'cs-combobox-option-title';
-                    var code = document.createElement('span');
-                    code.className = 'cs-code';
-                    code.textContent = room.code;
-                    title.appendChild(code);
-                    title.appendChild(document.createTextNode(' ' + room.name));
-
-                    var meta = document.createElement('span');
-                    meta.className = 'cs-combobox-option-meta';
-                    meta.textContent = ['Kapasitas ' + room.capacity, room.type_label, room.unit, room.building]
-                        .filter(Boolean).join(' · ');
-
-                    var state = document.createElement('span');
-                    state.className = 'cs-combobox-option-status';
-                    state.textContent = room.availability_label;
-
-                    li.appendChild(title);
-                    li.appendChild(meta);
-                    li.appendChild(state);
-                    li.addEventListener('mousedown', function (event) { event.preventDefault(); });
-                    li.addEventListener('click', function () { choose(room); });
-                    list.appendChild(li);
-                });
+                return start && end && start.value && end.value && end.value > start.value
+                    ? { start: start.value, end: end.value }
+                    : null;
             }
 
             function describe(room) {
                 return room.code + ' — ' + room.name + ' (' + room.availability_label.toLowerCase() + ')';
             }
 
-            function load(openAfter) {
-                var params = new URLSearchParams();
-                var range = slot();
-                var term = input.value.trim();
-                var option = selectedOption();
-                // Saat teks input = ruang terpilih, tampilkan semua ruang (bukan hanya ruang itu).
-                if (term && !(option && term === (option.dataset.label || ''))) {
-                    params.set('q', term);
-                }
-                if (capacity && capacity.value) {
-                    params.set('min_capacity', capacity.value);
-                }
-                if (range) {
-                    params.set('start', range.start);
-                    params.set('end', range.end);
-                }
-                if (request) {
-                    request.abort();
-                }
-                request = new AbortController();
-                var id = ++requestId;
-                announce('Mencari ruang…');
-
-                fetch(box.dataset.endpoint + '?' + params.toString(), {
-                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    signal: request.signal
-                })
-                    .then(function (res) {
-                        if (res.status === 422) {
-                            return res.json().then(function (body) {
-                                throw new Error((body && body.message) || 'Isian pencarian tidak valid.');
-                            });
-                        }
-                        if (!res.ok) {
-                            throw new Error('fallback');
-                        }
-                        return res.json();
-                    })
-                    .then(function (body) {
-                        if (id !== requestId) {
-                            return;
-                        }
-                        items = body.data || [];
-                        render();
-                        if (openAfter) {
-                            setOpen(document.activeElement === input);
-                        }
-                        var current = items.filter(function (room) { return String(room.id) === select.value; })[0];
-                        var summary = items.length
-                            ? items.length + ' ruang ditemukan' + (body.meta && body.meta.slot_checked
-                                ? ', ' + body.meta.available + ' tersedia pada slot terpilih.'
-                                : '. Isi waktu mulai & selesai untuk cek ketersediaan.')
-                            : 'Tidak ada ruang yang cocok. Ubah kata kunci atau kapasitas minimal.';
-                        announce(current ? 'Terpilih: ' + describe(current) + '. ' + summary : summary);
-                    })
-                    .catch(function (error) {
-                        if (error.name === 'AbortError') {
-                            return;
-                        }
-                        if (error.message !== 'fallback') {
-                            announce(error.message);
-                            return;
-                        }
-                        // Pencarian gagal: kembalikan <select> asli agar pengajuan tetap bisa dilakukan.
-                        box.hidden = true;
-                        select.classList.remove('sr-only');
-                        select.removeAttribute('tabindex');
-                        select.removeAttribute('aria-hidden');
-                        if (label) {
-                            label.setAttribute('for', select.id);
-                        }
-                        announce('');
-                    });
-            }
-
-            function schedule(openAfter) {
-                window.clearTimeout(timer);
-                timer = window.setTimeout(function () { load(openAfter); }, 250);
-            }
-
             function choose(room) {
-                if (!room || !room.selectable) {
-                    announce(room ? room.code + ' sedang perawatan dan tidak dapat dipilih.' : '');
-                    return;
-                }
-                var option = select.querySelector('option[value="' + room.id + '"]');
+                var option = Array.prototype.find.call(cb.select.options, function (o) { return o.value === String(room.id); });
                 if (!option) {
                     option = document.createElement('option');
                     option.value = String(room.id);
                     option.textContent = room.code + ' — ' + room.name;
-                    select.appendChild(option);
+                    cb.select.appendChild(option);
                 }
                 option.disabled = false;
                 option.dataset.capacity = String(room.capacity);
                 option.dataset.label = room.code + ' — ' + room.name;
-                select.value = String(room.id);
-                // Picu listener form (cek kapasitas, sembunyikan galat server) seperti memilih <select> biasa.
-                select.dispatchEvent(new Event('input', { bubbles: true }));
-                select.dispatchEvent(new Event('change', { bubbles: true }));
-                input.value = option.dataset.label;
-                setOpen(false);
-                render();
-                announce('Terpilih: ' + describe(room) + '.');
+                cb.setSelect(option.value);
+                cb.announce('Terpilih: ' + describe(room) + '.');
             }
 
-            input.addEventListener('input', function () {
-                // Teks diubah: pilihan lama dilepas agar yang terkirim selalu sama dengan yang tampil.
-                if (select.value) {
-                    select.value = '';
-                }
-                schedule(true);
-            });
-
-            input.addEventListener('click', function () {
-                if (list.hidden) {
-                    load(true);
-                }
-            });
-
-            input.addEventListener('keydown', function (event) {
-                var open = !list.hidden;
-                switch (event.key) {
-                    case 'ArrowDown':
-                        event.preventDefault();
-                        if (!open) {
-                            load(true);
-                            return;
-                        }
-                        setActive(Math.min(active + 1, items.length - 1));
-                        break;
-                    case 'ArrowUp':
-                        event.preventDefault();
-                        if (open) {
-                            setActive(Math.max(active - 1, 0));
-                        }
-                        break;
-                    case 'Home':
-                    case 'End':
-                        if (open) {
-                            event.preventDefault();
-                            setActive(event.key === 'Home' ? 0 : items.length - 1);
-                        }
-                        break;
-                    case 'Enter':
-                        if (open && active >= 0) {
-                            event.preventDefault();
-                            choose(items[active]);
-                        }
-                        break;
-                    case 'Escape':
-                        if (open) {
-                            event.preventDefault();
-                            setOpen(false);
-                        } else if (!select.value && input.value) {
-                            input.value = '';
-                        }
-                        break;
-                    case 'Tab':
-                        setOpen(false);
-                        break;
-                }
-            });
-
-            // Klik opsi memakai mousedown.preventDefault, jadi blur di sini berarti fokus benar-benar pindah.
-            input.addEventListener('blur', function () { setOpen(false); });
-
             if (capacity) {
-                capacity.addEventListener('input', function () { schedule(false); });
+                capacity.addEventListener('input', function () { cb.refresh(false); });
             }
             [start, end].forEach(function (field) {
                 if (field) {
-                    field.addEventListener('change', function () { schedule(false); });
+                    field.addEventListener('change', function () { cb.refresh(false); });
                 }
             });
 
-            // Form edit / old() / ?room_id: tampilkan status ketersediaan ruang terpilih sejak awal.
-            if (select.value) {
-                load(false);
+            return {
+                init: function () {
+                    // Form edit / old() / ?room_id: tampilkan status ketersediaan ruang terpilih sejak awal.
+                    if (cb.select.value) {
+                        cb.refresh(false);
+                    }
+                },
+                query: function (term, signal) {
+                    var params = new URLSearchParams();
+                    var range = slot();
+                    if (term && term !== cb.labelOf(cb.selectedOption())) {
+                        params.set('q', term);
+                    }
+                    if (capacity && capacity.value) {
+                        params.set('min_capacity', capacity.value);
+                    }
+                    if (range) {
+                        params.set('start', range.start);
+                        params.set('end', range.end);
+                    }
+
+                    return fetchJson(cb.box.dataset.endpoint + '?' + params.toString(), signal).then(function (body) {
+                        var rooms = body.data || [];
+                        var current = rooms.filter(function (room) { return String(room.id) === cb.select.value; })[0];
+                        var text = rooms.length
+                            ? rooms.length + ' ruang ditemukan' + (body.meta && body.meta.slot_checked
+                                ? ', ' + body.meta.available + ' tersedia pada slot terpilih.'
+                                : '. Isi waktu mulai & selesai untuk cek ketersediaan.')
+                            : 'Tidak ada ruang yang cocok. Ubah kata kunci atau kapasitas minimal.';
+
+                        return {
+                            message: rooms.length ? '' : 'Tidak ada ruang yang cocok.',
+                            groups: [{
+                                items: rooms.map(function (room) {
+                                    return {
+                                        prefix: room.code,
+                                        title: room.name,
+                                        meta: ['Kapasitas ' + room.capacity, room.type_label, room.unit, room.building].filter(Boolean),
+                                        badge: { text: room.availability_label, status: room.availability },
+                                        disabled: !room.selectable,
+                                        disabledMessage: room.code + ' sedang perawatan dan tidak dapat dipilih.',
+                                        selected: String(room.id) === cb.select.value,
+                                        highlight: params.get('q') || '',
+                                        run: function () { choose(room); }
+                                    };
+                                })
+                            }],
+                            announce: current ? 'Terpilih: ' + describe(current) + '. ' + text : text
+                        };
+                    });
+                },
+                onError: function (error) {
+                    if (error.status === 422) {
+                        return { message: error.message, error: true, announce: error.message };
+                    }
+                    // Pencarian gagal: kembalikan <select> asli agar pengajuan tetap bisa dilakukan.
+                    cb.restoreSelect();
+                    return null;
+                },
+                onBlur: function () { cb.syncFromSelect(); }
+            };
+        }
+    };
+
+    function setupCombobox(box) {
+        var factory = COMBOBOX_SOURCES[box.dataset.source];
+        var input = box.querySelector('[data-combobox-input]');
+        var list = box.querySelector('[data-combobox-list]');
+        var live = box.querySelector('[data-combobox-live]');
+        var ui = box.querySelector('[data-combobox-ui]');
+        var select = box.dataset.select ? document.getElementById(box.dataset.select) : null;
+        if (box.dataset.enhanced === 'true' || !factory || !input || !list || (box.dataset.select && !select) || !window.fetch) {
+            return;
+        }
+        box.dataset.enhanced = 'true';
+
+        var items = [];
+        var active = -1;
+        var timer = null;
+        var request = null;
+        var requestId = 0;
+
+        var cb = {
+            box: box,
+            input: input,
+            select: select,
+            form: input.form || box.closest('form'),
+            announce: function (text) {
+                if (live) {
+                    live.textContent = text || '';
+                }
+            },
+            refresh: function (openAfter) { load(openAfter); },
+            selectedOption: function () {
+                return select && select.value !== '' && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
+            },
+            labelOf: function (option) {
+                if (!option) {
+                    return '';
+                }
+                return option.dataset.label !== undefined ? option.dataset.label : option.textContent.trim();
+            },
+            syncFromSelect: function () { input.value = cb.labelOf(cb.selectedOption()); },
+            setSelect: function (value) {
+                select.value = value;
+                // Picu listener form (cek kapasitas, sembunyikan galat server) seperti memilih <select> biasa.
+                select.dispatchEvent(new Event('input', { bubbles: true }));
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                cb.syncFromSelect();
+            },
+            restoreSelect: function () {
+                if (ui) {
+                    ui.hidden = true;
+                }
+                select.classList.remove('sr-only');
+                select.removeAttribute('tabindex');
+                select.removeAttribute('aria-hidden');
+                var label = document.querySelector('label[for="' + input.id + '"]');
+                if (label) {
+                    label.htmlFor = select.id;
+                }
+                cb.announce('');
             }
+        };
+
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('autocomplete', 'off');
+        list.setAttribute('role', 'listbox');
+
+        if (select) {
+            // <select> tetap di form (nilai + validasi), tetapi disembunyikan dari pengguna.
+            if (ui) {
+                ui.hidden = false;
+            }
+            select.classList.add('sr-only');
+            select.setAttribute('tabindex', '-1');
+            select.setAttribute('aria-hidden', 'true');
+            var selectLabel = document.querySelector('label[for="' + select.id + '"]');
+            if (selectLabel) {
+                selectLabel.htmlFor = input.id;
+            }
+            // Fokus/galat validasi pada <select> dialihkan ke input pencarian.
+            select.addEventListener('focus', function () {
+                if (!ui || !ui.hidden) {
+                    input.focus();
+                }
+            });
+            select.addEventListener('change', function () { cb.syncFromSelect(); });
+            var mirror = function () {
+                ['aria-invalid', 'aria-describedby'].forEach(function (name) {
+                    if (select.hasAttribute(name)) {
+                        input.setAttribute(name, select.getAttribute(name));
+                    } else if (name === 'aria-invalid') {
+                        input.removeAttribute(name);
+                    }
+                });
+            };
+            mirror();
+            if (window.MutationObserver) {
+                new MutationObserver(mirror).observe(select, { attributes: true, attributeFilter: ['aria-invalid', 'aria-describedby'] });
+            }
+            cb.syncFromSelect();
+        }
+
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        if (label) {
+            label.id = label.id || input.id + '-label';
+            list.setAttribute('aria-labelledby', label.id);
+        }
+
+        var source = factory(cb);
+
+        function setActive(index) {
+            active = index;
+            items.forEach(function (item, i) {
+                item.el.dataset.active = i === index ? 'true' : 'false';
+            });
+            if (index >= 0 && items[index]) {
+                input.setAttribute('aria-activedescendant', items[index].el.id);
+                items[index].el.scrollIntoView({ block: 'nearest' });
+            } else {
+                input.removeAttribute('aria-activedescendant');
+            }
+        }
+
+        function setOpen(open) {
+            list.hidden = !open || !list.childElementCount;
+            input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
+            if (list.hidden) {
+                setActive(-1);
+            }
+        }
+
+        function render(result) {
+            list.innerHTML = '';
+            items = [];
+            setActive(-1);
+            if (!result) {
+                return;
+            }
+            if (result.message) {
+                var message = document.createElement('div');
+                message.className = 'cs-combobox-message';
+                message.setAttribute('role', 'presentation');
+                if (result.error) {
+                    message.dataset.tone = 'error';
+                }
+                message.textContent = result.message;
+                list.appendChild(message);
+            }
+            (result.groups || []).forEach(function (group, g) {
+                if (!group.items || !group.items.length) {
+                    return;
+                }
+                var container = list;
+                if (group.label) {
+                    container = document.createElement('div');
+                    container.setAttribute('role', 'group');
+                    var heading = document.createElement('div');
+                    heading.id = list.id + '-group-' + g;
+                    heading.className = 'cs-combobox-group';
+                    heading.setAttribute('role', 'presentation');
+                    heading.textContent = group.label;
+                    container.setAttribute('aria-labelledby', heading.id);
+                    container.appendChild(heading);
+                    list.appendChild(container);
+                }
+                group.items.forEach(function (item) {
+                    var index = items.length;
+                    var el = document.createElement('div');
+                    el.id = list.id + '-option-' + index;
+                    el.className = 'cs-combobox-option';
+                    el.setAttribute('role', 'option');
+                    el.setAttribute('aria-selected', item.selected ? 'true' : 'false');
+                    if (item.disabled) {
+                        el.setAttribute('aria-disabled', 'true');
+                    }
+                    if (item.kind) {
+                        el.dataset.kind = item.kind;
+                    }
+
+                    var title = document.createElement('span');
+                    title.className = 'cs-combobox-option-title';
+                    if (item.prefix) {
+                        var code = document.createElement('span');
+                        code.className = 'cs-code';
+                        appendHighlighted(code, item.prefix, item.highlight);
+                        title.appendChild(code);
+                        title.appendChild(document.createTextNode(' '));
+                    }
+                    appendHighlighted(title, item.title, item.highlight);
+                    el.appendChild(title);
+
+                    if (item.meta && item.meta.length) {
+                        var meta = document.createElement('span');
+                        meta.className = 'cs-combobox-option-meta';
+                        appendHighlighted(meta, item.meta.join(' · '), item.highlight);
+                        el.appendChild(meta);
+                    }
+                    if (item.badge && item.badge.text) {
+                        var badge = document.createElement('span');
+                        badge.className = 'cs-combobox-option-status';
+                        badge.dataset.status = item.badge.status || '';
+                        badge.textContent = item.badge.text;
+                        el.appendChild(badge);
+                    }
+
+                    el.addEventListener('click', function () { choose(index); });
+                    item.el = el;
+                    items.push(item);
+                    container.appendChild(el);
+                });
+            });
+        }
+
+        function show(result, openAfter) {
+            var wasOpen = !list.hidden;
+            render(result);
+            setOpen((openAfter || wasOpen) && document.activeElement === input);
+            cb.announce(result ? (result.announce || result.message || '') : '');
+        }
+
+        function load(openAfter) {
+            window.clearTimeout(timer);
+            if (request) {
+                request.abort();
+            }
+            request = window.AbortController ? new AbortController() : null;
+            var id = ++requestId;
+            var out = source.query(input.value.trim(), request ? request.signal : undefined);
+
+            if (!out || typeof out.then !== 'function') {
+                show(out, openAfter);
+                return;
+            }
+            show({ message: 'Memuat…', announce: 'Memuat…' }, openAfter);
+            out.then(function (result) {
+                if (id === requestId) {
+                    show(result, openAfter);
+                }
+            }).catch(function (error) {
+                if (error.name === 'AbortError' || id !== requestId) {
+                    return;
+                }
+                var fallback = source.onError
+                    ? source.onError(error)
+                    : { message: 'Gagal memuat saran. Periksa koneksi lalu coba lagi.', error: true };
+                show(fallback, openAfter);
+            });
+        }
+
+        function choose(index) {
+            var item = items[index];
+            if (!item) {
+                return;
+            }
+            if (item.disabled) {
+                cb.announce(item.disabledMessage || 'Pilihan ini tidak tersedia.');
+                return;
+            }
+            setOpen(false);
+            item.run();
+        }
+
+        input.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            var delay = source.delay === undefined ? 250 : source.delay;
+            timer = window.setTimeout(function () { load(true); }, delay);
+        });
+
+        input.addEventListener('focus', function () {
+            if (source.openOnFocus && list.hidden) {
+                load(true);
+            }
+        });
+
+        input.addEventListener('click', function () {
+            if (list.hidden) {
+                load(true);
+            }
+        });
+
+        input.addEventListener('keydown', function (event) {
+            var open = !list.hidden;
+            switch (event.key) {
+                case 'ArrowDown':
+                    event.preventDefault();
+                    if (!open) {
+                        load(true);
+                    } else if (items.length) {
+                        setActive(Math.min(active + 1, items.length - 1));
+                    }
+                    break;
+                case 'ArrowUp':
+                    if (open && items.length) {
+                        event.preventDefault();
+                        setActive(Math.max(active - 1, 0));
+                    }
+                    break;
+                case 'Home':
+                case 'End':
+                    if (open && items.length) {
+                        event.preventDefault();
+                        setActive(event.key === 'Home' ? 0 : items.length - 1);
+                    }
+                    break;
+                case 'Enter':
+                    if (open && active >= 0) {
+                        event.preventDefault();
+                        choose(active);
+                    } else {
+                        // Tanpa opsi aktif: Enter mengirim form seperti input biasa.
+                        setOpen(false);
+                    }
+                    break;
+                case 'Escape':
+                    if (open) {
+                        event.preventDefault();
+                        setOpen(false);
+                    }
+                    break;
+                case 'Tab':
+                    setOpen(false);
+                    break;
+            }
+        });
+
+        // Klik opsi/daftar tidak memindahkan fokus dari input, jadi blur berarti fokus benar-benar pindah.
+        list.addEventListener('mousedown', function (event) { event.preventDefault(); });
+        input.addEventListener('blur', function () {
+            setOpen(false);
+            if (source.onBlur) {
+                source.onBlur();
+            }
+        });
+        document.addEventListener('mousedown', function (event) {
+            if (box.isConnected && !box.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+
+        if (source.init) {
+            source.init();
+        }
+    }
+
+    function initSearchComboboxes() {
+        document.querySelectorAll('[data-search-combobox]').forEach(setupCombobox);
+    }
+
+    // <select data-auto-submit>: kirim form terkait (atribut form="..") saat pilihan berubah (mis. urutan ruang).
+    // Tanpa JS, pengguna menekan tombol kirim form seperti biasa.
+    function initAutoSubmit() {
+        document.querySelectorAll('[data-auto-submit]').forEach(function (field) {
+            if (field.dataset.autoSubmitReady === 'true' || !field.form) {
+                return;
+            }
+            field.dataset.autoSubmitReady = 'true';
+            field.addEventListener('change', function () {
+                if (typeof field.form.requestSubmit === 'function') {
+                    field.form.requestSubmit();
+                } else {
+                    field.form.submit();
+                }
+            });
         });
     }
 
@@ -1041,7 +1378,8 @@
             initDrawer();
             initDismiss();
             initDialogs();
-            initRoomCombobox();
+            initSearchComboboxes();
+            initAutoSubmit();
             document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
         }
 
@@ -1217,7 +1555,8 @@
         initDrawer();
         initDismiss();
         initDialogs();
-        initRoomCombobox();
+        initSearchComboboxes();
+        initAutoSubmit();
         document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
 
         // Fokus ke field pertama yang ditandai galat oleh server setelah redirect.

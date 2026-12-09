@@ -180,8 +180,10 @@ class BookingAvailabilityTest extends TestCase
 
         $html = $this->get(route('bookings.create', ['date' => '2026-11-20', 'room_id' => $this->rooms['A-FREE']->id]))
             ->assertOk()
-            ->assertSee('data-room-combobox', false)
-            ->assertSee('role="combobox"', false)
+            // Komponen x-search-combobox yang sama dengan Jelajahi Ruangan (role ARIA dipasang campus-space.js).
+            ->assertSee('data-search-combobox', false)
+            ->assertSee('data-source="booking-rooms"', false)
+            ->assertSee('data-select="room_id"', false)
             ->assertSee('data-endpoint="' . route('bookings.availability') . '"', false)
             ->assertViewHas('selectedRoomId', $this->rooms['A-FREE']->id)
             ->getContent();

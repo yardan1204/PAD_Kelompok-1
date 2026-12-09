@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\RoomException;
 use App\Http\Requests\RoomIndexRequest;
+use App\Http\Requests\RoomSuggestRequest;
 use App\Http\Requests\StoreRoomRequest;
 use App\Http\Requests\UpdateRoomRequest;
 use App\Models\AcademicUnit;
@@ -13,6 +14,7 @@ use App\Services\CalendarService;
 use App\Services\RoomService;
 use App\Services\RoomStatusService;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -33,25 +35,86 @@ class RoomController extends Controller
     /**
      * Menampilkan daftar master ruangan dan laboratorium beserta relasi
      * unit akademik dan fasilitas terkait menggunakan paginasi.
-     * Filter query string (q, type, min_capacity, facility) bertahan saat paginasi (E4).
+     * Filter query string (q, type, min_capacity, facility, unit) & sort bertahan saat paginasi (E4).
      */
     public function index(RoomIndexRequest $request): View
     {
         $filters = $request->filters();
+        $sort = $request->sort();
 
         $rooms = Room::with(['academicUnit', 'facilities'])
             ->withCount('bookings')
             ->filter($filters)
-            ->orderBy('name')
+            ->sortBy($sort)
             ->paginate(12) // grid 3 kolom
             ->withQueryString();
+
+        // Jumlah ruang per fasilitas (satu query agregat) untuk opsi "Proyektor (12)".
+        $facilityCounts = Facility::query()
+            ->selectRaw('name, COUNT(DISTINCT room_id) as rooms_count')
+            ->groupBy('name')
+            ->orderBy('name')
+            ->pluck('rooms_count', 'name')
+            ->map(fn ($count) => (int) $count);
 
         return view('rooms.index', [
             'rooms' => $rooms,
             'liveStatuses' => $this->roomStatus->forRooms($rooms->getCollection()),
             'filters' => $filters,
+            'sort' => $sort,
+            'sortLabels' => Room::SORT_LABELS,
             'types' => Room::TYPE_LABELS,
-            'facilityNames' => Facility::query()->distinct()->orderBy('name')->pluck('name'),
+            'units' => AcademicUnit::orderBy('name')->get(['id', 'code', 'name']),
+            'facilityNames' => $facilityCounts->keys(),
+            'facilityCounts' => $facilityCounts,
+        ]);
+    }
+
+    /**
+     * Saran pencarian (combobox "Cari ruangan"): maksimal 8 saran — ruang (memakai scope pencarian
+     * yang sama dengan rooms.index) dan fasilitas yang namanya cocok. Kata kunci < 2 karakter: kosong.
+     */
+    public function suggest(RoomSuggestRequest $request): JsonResponse
+    {
+        $term = $request->term();
+
+        if (mb_strlen($term) < RoomSuggestRequest::MIN_CHARS) {
+            return response()->json(['query' => $term, 'rooms' => [], 'facilities' => [], 'total' => 0]);
+        }
+
+        $facilities = Facility::query()
+            ->selectRaw('name, COUNT(DISTINCT room_id) as rooms_count')
+            ->where(fn ($q) => Room::whereLike($q, 'name', Room::likePattern($term), 'and'))
+            ->groupBy('name')
+            ->orderBy('name')
+            ->limit(RoomSuggestRequest::MAX_FACILITIES)
+            ->get();
+
+        $rooms = Room::with('academicUnit')
+            ->filter(['q' => $term])
+            ->orderBy('name')
+            ->limit(RoomSuggestRequest::MAX_SUGGESTIONS - $facilities->count())
+            ->get();
+        $statuses = $this->roomStatus->forRooms($rooms);
+
+        return response()->json([
+            'query' => $term,
+            'rooms' => $rooms->map(fn (Room $room) => [
+                'id' => $room->id,
+                'code' => (string) $room->code,
+                'name' => (string) $room->name,
+                'type_label' => $room->typeLabel(),
+                'capacity' => $room->getCapacity(),
+                'unit' => $room->academicUnit?->name,
+                'status' => $statuses[$room->id],
+                'status_label' => Room::LIVE_STATUS_SHORT_LABELS[$statuses[$room->id]],
+                'url' => route('rooms.show', $room),
+            ])->values(),
+            'facilities' => $facilities->map(fn (Facility $facility) => [
+                'name' => (string) $facility->name,
+                'rooms_count' => (int) $facility->rooms_count,
+            ])->values(),
+            'total' => $rooms->count() + $facilities->count(),
         ]);
     }
 

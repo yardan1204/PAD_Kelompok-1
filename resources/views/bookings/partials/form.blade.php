@@ -5,9 +5,9 @@
        $selectedRoomId (opsional, bookings.create?room_id=..) ruang yang langsung terpilih.
        $prefill   (opsional, bookings.create?date=YYYY-MM-DD dari kalender) ['start' => Carbon, 'end' => Carbon]
                   nilai awal waktu mulai/selesai bila belum ada old() / data booking.
-     Pemilihan ruang: combobox pencarian (campus-space.js, [data-room-combobox]) memanggil bookings.availability
-     (cari kode/nama/tipe/unit/gedung/fasilitas, kapasitas minimal, tersedia/bentrok pada slot terpilih).
-     <select id="room_id"> tetap ada sebagai pembawa nilai & fallback bila JavaScript mati.
+     Pemilihan ruang: <x-search-combobox source="booking-rooms"> (komponen yang sama dengan Jelajahi Ruangan) memanggil
+     bookings.availability (cari kode/nama/tipe/unit/gedung/fasilitas, kapasitas minimal, tersedia/bentrok pada slot).
+     <select id="room_id"> di slot komponen tetap pembawa nilai & fallback bila JavaScript mati.
      Data pemohon (nama & peran) tidak diinput: diambil dari akun login oleh BookingService (B2).
      Nama field = key StoreBookingRequest:
        room_id, participant_count, start_time, end_time, purpose.
@@ -54,41 +54,32 @@
                 Ruang / Lab <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
 
-            {{-- Combobox pencarian ruang (diaktifkan campus-space.js; tersembunyi bila JavaScript mati). --}}
-            @if (Route::has('bookings.availability') && $rooms->isNotEmpty())
-                <div class="cs-combobox" data-room-combobox data-endpoint="{{ route('bookings.availability') }}"
-                     data-select="room_id" data-start="start_time" data-end="end_time" hidden>
-                    <div class="cs-combobox-fields">
-                        <div class="cs-combobox-input">
-                            <input id="room_search" type="text" role="combobox" class="cs-form-control" autocomplete="off"
-                                   aria-autocomplete="list" aria-expanded="false" aria-controls="room_listbox"
-                                   aria-describedby="room_id-hint" maxlength="100"
-                                   placeholder="Cari kode, nama, tipe, unit/gedung, atau fasilitas…">
-                            <ul id="room_listbox" role="listbox" class="cs-combobox-list" aria-label="Hasil pencarian ruang" hidden></ul>
-                        </div>
-                        <div>
-                            <label for="room_min_capacity" class="sr-only">Kapasitas minimal</label>
-                            <input id="room_min_capacity" type="number" min="1" step="1" inputmode="numeric"
-                                   class="cs-form-control" placeholder="Kapasitas min." data-combobox-capacity>
-                        </div>
+            {{-- Combobox pencarian ruang (bagian pencarian tampil bila JavaScript aktif). --}}
+            <x-search-combobox id="room_search" source="booking-rooms" select="room_id" :endpoint="route('bookings.availability')"
+                               data-start="start_time" data-end="end_time" :min-chars="0" live-visible
+                               placeholder="Cari kode, nama, tipe, unit/gedung, atau fasilitas…">
+                <x-slot:aside>
+                    <div>
+                        <label for="room_min_capacity" class="sr-only">Kapasitas minimal</label>
+                        <input id="room_min_capacity" type="number" min="1" step="1" inputmode="numeric"
+                               class="cs-form-control" placeholder="Kapasitas min." data-combobox-capacity>
                     </div>
-                    <p class="cs-form-hint" data-combobox-status aria-live="polite"></p>
-                </div>
-            @endif
+                </x-slot:aside>
 
-            <select id="room_id" name="room_id" required class="cs-form-control"
-                    aria-describedby="room_id-hint @error('room_id') room_id-error @enderror"
-                    @error('room_id') aria-invalid="true" @enderror>
-                <option value="">— Pilih ruang —</option>
-                @foreach ($rooms as $room)
-                    <option value="{{ $room->id }}" data-capacity="{{ $room->getCapacity() }}"
-                            data-label="{{ $room->code }} — {{ $room->name }}"
-                            @selected($selectedRoom == $room->id)
-                            @disabled($room->getStatus() === 'maintenance' && $selectedRoom != $room->id)>
-                        {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }}){{ $room->getStatus() === \App\Models\Room::LIVE_MAINTENANCE ? ' · ' . \App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_MAINTENANCE] : '' }}
-                    </option>
-                @endforeach
-            </select>
+                <select id="room_id" name="room_id" required class="cs-form-control"
+                        aria-describedby="room_id-hint @error('room_id') room_id-error @enderror"
+                        @error('room_id') aria-invalid="true" @enderror>
+                    <option value="">— Pilih ruang —</option>
+                    @foreach ($rooms as $room)
+                        <option value="{{ $room->id }}" data-capacity="{{ $room->getCapacity() }}"
+                                data-label="{{ $room->code }} — {{ $room->name }}"
+                                @selected($selectedRoom == $room->id)
+                                @disabled($room->getStatus() === 'maintenance' && $selectedRoom != $room->id)>
+                            {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }}){{ $room->getStatus() === \App\Models\Room::LIVE_MAINTENANCE ? ' · ' . \App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_MAINTENANCE] : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </x-search-combobox>
             <p id="room_id-hint" class="cs-form-hint">Ruang yang sedang perawatan tidak dapat dipilih.</p>
             <x-field-error for="room_id" />
         </div>

@@ -8,7 +8,7 @@ sebelum perbaikan tahap 4 (setelah commit tahap 3, `2ec20a8`).
 
 | No | Lokasi | Nilai manual | Sumber yang dipakai |
 |----|--------|--------------|---------------------|
-| A1 | `resources/views/rooms/index.blade.php:62` | Badge `FRI · Telkom University` | Kode unit akademik (`academic_units.code`) dari ruang yang tampil di halaman |
+| A1 | `resources/views/rooms/index.blade.php:62` | Badge `FRI · Telkom University` | Nama unit akademik yang sedang difilter (`?unit=`); badge disembunyikan bila semua unit ditampilkan (Tugas 1A) |
 | A2 | `resources/views/rooms/partials/form.blade.php:127-128` | Opsi status `available` "Tersedia" / `maintenance` "Perawatan" | `Room::STATUSES` + `Room::LIVE_STATUS_SHORT_LABELS` |
 | A3 | `resources/views/dashboard/utilization.blade.php:169` | "Utilisasi aktual di bawah 30%" | `AbstractUtilizationStrategy::UNDERUTILIZED_BELOW` (dijadikan `public`) |
 | A4 | `resources/views/dashboard/utilization.blade.php:192` | "Utilisasi aktual 80% atau lebih" | `AbstractUtilizationStrategy::OVERUTILIZED_FROM` (dijadikan `public`) |

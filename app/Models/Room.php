@@ -53,6 +53,13 @@ class Room extends BaseCampusEntity
         ClassroomUtilizationStrategy::ROOM_TYPE => 'Class Lab',
     ];
 
+    // Pengurutan daftar ruang (rooms.index ?sort=). "popular" butuh withCount('bookings').
+    public const SORT_LABELS = [
+        'name' => 'Nama A–Z',
+        'capacity' => 'Kapasitas terbesar',
+        'popular' => 'Paling sering dipinjam',
+    ];
+
     // Token QR tidak pernah diisi dari form dan tidak ikut diserialisasi.
     protected $hidden = [
         'qr_token',
@@ -115,18 +122,17 @@ class Room extends BaseCampusEntity
 
     /**
      * Filter daftar ruang dari query string (E4):
-     * q (nama/kode), type, min_capacity, facility (nama fasilitas).
+     * q (lihat scopeSearch), type, min_capacity, facility (nama fasilitas), unit (academic_unit_id).
      *
-     * @param array{q?:?string,type?:?string,min_capacity?:?int,facility?:?string} $filters
+     * @param array{q?:?string,type?:?string,min_capacity?:?int,facility?:?string,unit?:?int} $filters
      */
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query
-            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(
-                fn (Builder $w) => $w->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")
-            ))
+            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->search($term))
             ->when($filters['type'] ?? null, fn (Builder $q, string $type) => $q->where('type', $type))
             ->when($filters['min_capacity'] ?? null, fn (Builder $q, $min) => $q->where('capacity', '>=', (int) $min))
+            ->when($filters['unit'] ?? null, fn (Builder $q, $unit) => $q->where('academic_unit_id', (int) $unit))
             ->when($filters['facility'] ?? null, fn (Builder $q, string $name) => $q->whereHas(
                 'facilities',
                 fn (Builder $f) => $f->where('name', $name)
@@ -134,8 +140,9 @@ class Room extends BaseCampusEntity
     }
 
     /**
-     * Pencarian combobox ruang di form peminjaman: kode, nama, tipe (kunci atau label),
-     * gedung, unit akademik (kode/nama), dan nama fasilitas.
+     * Kata kunci pencarian ruang (satu sumber untuk rooms.index, rooms.suggest, dan combobox booking):
+     * kode, nama, gedung, jenis (kunci atau label), unit akademik (kode/nama), dan nama fasilitas.
+     * Karakter wildcard % dan _ di kata kunci dicari apa adanya (di-escape).
      */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
@@ -145,19 +152,47 @@ class Room extends BaseCampusEntity
             return $query;
         }
 
-        $like = "%{$term}%";
+        $pattern = self::likePattern($term);
         $types = collect(self::TYPE_LABELS)
             ->filter(fn (string $label, string $type) => str_contains(mb_strtolower($label . ' ' . $type), mb_strtolower($term)))
             ->keys()
             ->all();
 
-        return $query->where(fn (Builder $w) => $w
-            ->where('code', 'like', $like)
-            ->orWhere('name', 'like', $like)
-            ->orWhere('building', 'like', $like)
-            ->when($types, fn (Builder $q) => $q->orWhereIn('type', $types))
-            ->orWhereHas('academicUnit', fn (Builder $u) => $u->where('name', 'like', $like)->orWhere('code', 'like', $like))
-            ->orWhereHas('facilities', fn (Builder $f) => $f->where('name', 'like', $like)));
+        return $query->where(function (Builder $w) use ($pattern, $types) {
+            self::whereLike($w, 'code', $pattern, 'and');
+            self::whereLike($w, 'name', $pattern);
+            self::whereLike($w, 'building', $pattern);
+            $w->when($types, fn (Builder $q) => $q->orWhereIn('type', $types))
+                ->orWhereHas('academicUnit', function (Builder $u) use ($pattern) {
+                    self::whereLike($u, 'name', $pattern, 'and');
+                    self::whereLike($u, 'code', $pattern);
+                })
+                ->orWhereHas('facilities', fn (Builder $f) => self::whereLike($f, 'name', $pattern, 'and'));
+        });
+    }
+
+    // rooms.index ?sort= ("popular" butuh withCount('bookings')); label di SORT_LABELS.
+    public function scopeSortBy(Builder $query, ?string $sort): Builder
+    {
+        return match ($sort) {
+            'capacity' => $query->orderByDesc('capacity')->orderBy('name'),
+            'popular' => $query->orderByDesc('bookings_count')->orderBy('name'),
+            default => $query->orderBy('name'),
+        };
+    }
+
+    /** Pola LIKE "mengandung" dengan % _ ! di-escape (ESCAPE '!' berlaku di MySQL & SQLite). */
+    public static function likePattern(string $term): string
+    {
+        return '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term) . '%';
+    }
+
+    /** where/orWhere "kolom LIKE pola ESCAPE '!'" (pola dari likePattern()). */
+    public static function whereLike(Builder $query, string $column, string $pattern, string $boolean = 'or'): Builder
+    {
+        $wrapped = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn($column));
+
+        return $query->whereRaw("{$wrapped} like ? escape '!'", [$pattern], $boolean);
     }
 
     // Aksi "Perbarui QR": QR lama yang sudah tercetak tidak berlaku lagi.

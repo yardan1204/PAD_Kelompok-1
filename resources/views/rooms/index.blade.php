@@ -2,16 +2,36 @@
      Variabel dari RoomController@index:
        $rooms          paginator Room 12/halaman (relasi academicUnit & facilities, bookings_count), withQueryString()
        $liveStatuses   [room_id => available|booked|occupied|maintenance] (RoomStatusService)
-       $filters        ['q', 'type', 'min_capacity', 'facility'] nilai filter aktif (E4)
+       $filters        ['q', 'type', 'min_capacity', 'facility', 'unit'] nilai filter aktif (E4)
+       $sort           urutan aktif (name | capacity | popular); $sortLabels Room::SORT_LABELS
        $types          Room::TYPE_LABELS (kunci => label)
-       $facilityNames  daftar nama fasilitas unik untuk filter
+       $units          AcademicUnit (id, code, name) untuk filter "Unit / Gedung"
+       $facilityNames  daftar nama fasilitas unik; $facilityCounts [nama => jumlah ruang] (query agregat)
+     "Cari ruangan" = <x-search-combobox source="rooms">: saran GET rooms.suggest (ruangan & fasilitas, maks. 8),
+     pencarian terakhir (localStorage); tanpa JS tetap input pencarian GET biasa. "Fasilitas" = combobox lokal
+     di atas <select name="facility">. Urutan (sort) ikut form filter lewat atribut form="rooms-filter".
+     Chip filter aktif bisa dihapus satu per satu; semua filter lewat query string dan bertahan saat paginasi.
      Kelola ruang (ubah/hapus/fasilitas) ada di Ruangan & Foto (rooms.manage). --}}
 @extends('layouts.app')
 
 @section('title', 'Jelajahi Ruangan')
 
 @php
-    $hasFilters = collect($filters ?? [])->filter(fn ($value) => filled($value))->isNotEmpty();
+    $filters = $filters ?? [];
+    $sort = $sort ?? 'name';
+    $activeFilters = collect($filters)->filter(fn ($value) => filled($value));
+    $hasFilters = $activeFilters->isNotEmpty();
+    // Query string saat ini (urutan non-bawaan ikut dibawa saat menghapus satu filter / reset).
+    $currentQuery = $activeFilters->all() + ($sort !== 'name' ? ['sort' => $sort] : []);
+    $resetUrl = route('rooms.index', $sort !== 'name' ? ['sort' => $sort] : []);
+    $activeUnit = ($units ?? collect())->firstWhere('id', $filters['unit'] ?? null);
+    $chipLabels = [
+        'q' => fn ($v) => "Kata kunci: {$v}",
+        'type' => fn ($v) => 'Jenis: ' . ($types[$v] ?? $v),
+        'unit' => fn ($v) => 'Unit: ' . ($activeUnit?->name ?? $v),
+        'min_capacity' => fn ($v) => "Peserta ≥ {$v}",
+        'facility' => fn ($v) => "Fasilitas: {$v}",
+    ];
 @endphp
 
 @section('page_header')
@@ -25,12 +45,11 @@
 
 @section('content')
     {{-- Filter (E4): GET query string, bertahan saat paginasi --}}
-    <x-filter-bar :action="route('rooms.index')" :reset="route('rooms.index')" :active="$hasFilters" :cols="5" label="Filter ruang">
-        <div class="md:col-span-2">
-            <label for="filter-q" class="cs-form-label">Cari ruangan</label>
-            <input id="filter-q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="100"
-                   placeholder="Nama ruangan atau kode lokasi…" class="cs-form-control">
-        </div>
+    {{-- "Reset filter" ada di baris chip filter aktif (di bawah), agar kolom filter tetap satu baris. --}}
+    <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang">
+        <x-search-combobox class="md:col-span-2" id="filter-q" name="q" label="Cari ruangan" source="rooms"
+                           :endpoint="route('rooms.suggest')" recent-key="cs-recent-room-searches"
+                           :value="$filters['q'] ?? ''" placeholder="Nama, kode, jenis, unit, atau fasilitas…" />
         <div>
             <label for="filter-type" class="cs-form-label">Jenis</label>
             <select id="filter-type" name="type" class="cs-form-control">
@@ -41,37 +60,72 @@
             </select>
         </div>
         <div>
+            <label for="filter-unit" class="cs-form-label">Unit / Gedung</label>
+            <select id="filter-unit" name="unit" class="cs-form-control">
+                <option value="">Semua unit</option>
+                @foreach ($units ?? [] as $unit)
+                    <option value="{{ $unit->id }}" @selected(($filters['unit'] ?? null) === $unit->id)>{{ $unit->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label for="filter-capacity" class="cs-form-label">Peserta</label>
             <input id="filter-capacity" name="min_capacity" type="number" min="1" step="1" inputmode="numeric"
                    value="{{ $filters['min_capacity'] ?? '' }}" placeholder="Jumlah" class="cs-form-control">
         </div>
-        <div>
-            <label for="filter-facility" class="cs-form-label">Fasilitas</label>
+        <x-search-combobox id="filter-facility-search" label="Fasilitas" source="select" select="filter-facility"
+                           :min-chars="0" placeholder="Semua fasilitas">
             <select id="filter-facility" name="facility" class="cs-form-control">
-                <option value="">Semua fasilitas</option>
+                <option value="" data-label="">Semua fasilitas</option>
                 @foreach ($facilityNames ?? [] as $name)
-                    <option value="{{ $name }}" @selected(($filters['facility'] ?? null) === $name)>{{ $name }}</option>
+                    <option value="{{ $name }}" data-label="{{ $name }}" @selected(($filters['facility'] ?? null) === $name)>
+                        {{ $name }} ({{ $facilityCounts[$name] ?? 0 }})
+                    </option>
                 @endforeach
             </select>
-        </div>
+        </x-search-combobox>
     </x-filter-bar>
 
     <section aria-labelledby="rooms-heading">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite">{{ $rooms->total() }} ruangan ditemukan</h2>
-            @php
-                $unitCodes = $rooms->getCollection()->pluck('academicUnit.code')->filter()->unique()->sort()->values();
-            @endphp
-            @if ($unitCodes->isNotEmpty())
-                <span class="cs-badge" data-status="completed">{{ $unitCodes->implode(' · ') }}</span>
-            @endif
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite">
+                    {{ $rooms->total() }} ruangan ditemukan{{ filled($filters['q'] ?? null) ? " untuk '{$filters['q']}'" : '' }}
+                </h2>
+                @if ($activeUnit)
+                    <span class="cs-badge" data-status="completed">{{ $activeUnit->name }}</span>
+                @endif
+            </div>
+            <div class="flex items-center gap-2 cs-no-print">
+                <label for="rooms-sort" class="text-sm text-ink-soft">Urutkan</label>
+                <select id="rooms-sort" name="sort" form="rooms-filter" class="cs-form-control w-auto" data-auto-submit>
+                    @foreach ($sortLabels ?? [] as $value => $label)
+                        <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <noscript><button type="submit" form="rooms-filter" class="cs-btn cs-btn-secondary cs-btn-sm">Terapkan</button></noscript>
+            </div>
         </div>
+
+        @if ($hasFilters)
+            <ul class="cs-chips mb-4" aria-label="Filter aktif">
+                @foreach ($activeFilters as $key => $value)
+                    <li>
+                        <a href="{{ route('rooms.index', \Illuminate\Support\Arr::except($currentQuery, $key)) }}" class="cs-chip"
+                           aria-label="Hapus filter {{ $chipLabels[$key]($value) }}">
+                            {{ $chipLabels[$key]($value) }} <span aria-hidden="true">×</span>
+                        </a>
+                    </li>
+                @endforeach
+                <li><a href="{{ $resetUrl }}" class="cs-link text-sm">Reset filter</a></li>
+            </ul>
+        @endif
 
         @if ($rooms->isEmpty())
             <div class="cs-card">
                 @if ($hasFilters)
                     <x-empty-state title="Tidak ada ruangan yang cocok" text="Ubah kata kunci atau kurangi filter untuk melihat lebih banyak ruangan.">
-                        <a href="{{ route('rooms.index') }}" class="cs-btn cs-btn-secondary">Reset filter</a>
+                        <a href="{{ $resetUrl }}" class="cs-btn cs-btn-secondary">Reset filter</a>
                     </x-empty-state>
                 @else
                     <x-empty-state title="Belum ada ruangan" text="Data ruang menjadi dasar jadwal, peminjaman, dan perhitungan utilisasi.">
