@@ -21,8 +21,9 @@ use Tests\TestCase;
 /**
  * Menguji perhitungan ClassroomUtilizationStrategy dan LaboratoryUtilizationStrategy.
  *
- * Semua skenario memakai satu minggu tetap: Senin 5 Oktober 2026 s.d. Jumat 9 Oktober 2026.
- * Jam tersedia = 5 hari kerja x 10 jam (07.00-17.00) = 50 jam.
+ * Semua skenario memakai satu minggu tetap: Senin 5 Oktober 2026 s.d. Minggu 11 Oktober 2026.
+ * Jam tersedia = 6 hari operasional (Senin-Sabtu; Minggu libur) x 15 jam (06.00-21.00) = 90 jam
+ * (config/campus.php).
  * Angka harapan di setiap test dihitung manual (lihat komentar).
  */
 class UtilizationStrategyTest extends TestCase
@@ -39,7 +40,7 @@ class UtilizationStrategyTest extends TestCase
 
         $this->week = new UtilizationPeriod(
             CarbonImmutable::parse('2026-10-05'),
-            CarbonImmutable::parse('2026-10-09')
+            CarbonImmutable::parse('2026-10-11')
         );
         $this->borrower = User::create([
             'name' => 'Peminjam Uji',
@@ -107,20 +108,20 @@ class UtilizationStrategyTest extends TestCase
 
         $result = (new ClassroomUtilizationStrategy())->calculate($room, $this->week);
 
-        $this->assertSame(50.0, $result->availableHours);
+        $this->assertSame(90.0, $result->availableHours);
         $this->assertSame(10.0, $result->scheduledHours);   // 2 + 3 + 2 + 3
-        $this->assertSame(20.0, $result->scheduledRate);    // 10 / 50
+        $this->assertSame(11.1, $result->scheduledRate);    // 10 / 90
         $this->assertSame(5.0, $result->actualHours);       // 2 + 3
-        $this->assertSame(10.0, $result->utilizationRate);  // 5 / 50
+        $this->assertSame(5.6, $result->utilizationRate);   // 5 / 90
         $this->assertSame(3, $result->approvedBookings);
         $this->assertSame(1, $result->ghostBookings);
         $this->assertSame(33.3, $result->ghostRate);        // 1 / 3
         $this->assertSame(2.0, $result->metrics['ghost_booking_hours']);
         $this->assertSame(50.0, $result->metrics['ghost_opportunity_loss_seat_hours']);
-        $this->assertSame(4.0, $result->metrics['ghost_opportunity_loss_rate']);
+        $this->assertSame(2.2, $result->metrics['ghost_opportunity_loss_rate']); // 2 / 90
         $this->assertSame('insufficient_data', $result->metrics['capacity_recommendation']);
         $this->assertNull($result->metrics['recommended_capacity']);
-        $this->assertSame(UtilizationResult::CATEGORY_UNDERUTILIZED, $result->category); // 10% < 30%
+        $this->assertSame(UtilizationResult::CATEGORY_UNDERUTILIZED, $result->category); // 5,6% < 30%
     }
 
     public function test_kelas_menghitung_rasio_realisasi_dan_okupansi_kursi(): void
@@ -134,7 +135,7 @@ class UtilizationStrategyTest extends TestCase
 
         $this->assertSame(71.4, $result->metrics['realization_ratio']);    // 5 / 7 jam terjadwal
         $this->assertSame(65.0, $result->metrics['seat_occupancy_ratio']); // (20x2 + 30x3) / (40x5)
-        $this->assertSame(6.5, $result->metrics['seat_occupancy_efficiency']); // 130 / (40x50)
+        $this->assertSame(3.6, $result->metrics['seat_occupancy_efficiency']); // 130 / (40x90)
     }
 
     public function test_rekomendasi_kapasitas_menggunakan_p90_checkin_dan_buffer(): void
@@ -154,25 +155,25 @@ class UtilizationStrategyTest extends TestCase
     public function test_kelas_penuh_setiap_hari_termasuk_overutilized(): void
     {
         $room = $this->room('classroom', 40);
-        foreach (range(0, 4) as $day) {
-            $this->booking($room, $day, '07:00', '16:00', 35, 'completed'); // 9 jam x 5 hari
+        foreach (range(0, 5) as $day) {
+            $this->booking($room, $day, '06:00', '18:00', 35, 'completed'); // 12 jam x 6 hari (Senin-Sabtu)
         }
 
         $result = (new ClassroomUtilizationStrategy())->calculate($room, $this->week);
 
-        $this->assertSame(90.0, $result->utilizationRate); // 45 / 50
+        $this->assertSame(80.0, $result->utilizationRate); // 72 / 90
         $this->assertSame(UtilizationResult::CATEGORY_OVERUTILIZED, $result->category); // >= 80%
     }
 
     public function test_jam_di_luar_jam_operasional_tidak_dihitung(): void
     {
         $room = $this->room('classroom', 40);
-        $this->booking($room, 0, '16:00', '19:00', 10, 'completed'); // hanya 16.00-17.00 yang dihitung
+        $this->booking($room, 0, '20:00', '23:00', 10, 'completed'); // hanya 20.00-21.00 yang dihitung
 
         $result = (new ClassroomUtilizationStrategy())->calculate($room, $this->week);
 
         $this->assertSame(1.0, $result->actualHours);
-        $this->assertSame(2.0, $result->utilizationRate); // 1 / 50
+        $this->assertSame(1.1, $result->utilizationRate); // 1 / 90
     }
 
     public function test_booking_pending_dan_rejected_tidak_dihitung(): void
@@ -206,9 +207,9 @@ class UtilizationStrategyTest extends TestCase
         $this->assertSame(1.0, $result->metrics['ghost_penalty_hours']); // 2 jam x 0,5
         $this->assertSame(2.0, $result->metrics['ghost_booking_hours']);
         $this->assertSame(40.0, $result->metrics['ghost_opportunity_loss_seat_hours']);
-        $this->assertSame(21.0, $result->utilizationRate);             // (10 + 1,5 - 1) / 50
-        $this->assertSame(20.0, $result->metrics['raw_actual_rate']);  // 10 / 50
-        $this->assertSame(24.0, $result->scheduledRate);               // 12 / 50
+        $this->assertSame(11.7, $result->utilizationRate);             // (10 + 1,5 - 1) / 90
+        $this->assertSame(11.1, $result->metrics['raw_actual_rate']);  // 10 / 90
+        $this->assertSame(13.3, $result->scheduledRate);               // 12 / 90
         $this->assertSame(25.0, $result->ghostRate);                   // 1 / 4
     }
 
@@ -237,8 +238,8 @@ class UtilizationStrategyTest extends TestCase
         $asClassroom = (new ClassroomUtilizationStrategy())->calculate($room, $this->week);
         $asLaboratory = (new LaboratoryUtilizationStrategy())->calculate($room, $this->week);
 
-        $this->assertSame(20.0, $asClassroom->utilizationRate);  // 10 / 50
-        $this->assertSame(21.0, $asLaboratory->utilizationRate); // (10 + 1,5 - 1) / 50
+        $this->assertSame(11.1, $asClassroom->utilizationRate);  // 10 / 90
+        $this->assertSame(11.7, $asLaboratory->utilizationRate); // (10 + 1,5 - 1) / 90
     }
 
     public function test_context_memilih_strategy_sesuai_tipe_ruang(): void

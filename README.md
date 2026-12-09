@@ -97,3 +97,11 @@ php artisan bookings:sweep     # sekali jalan (manual)
 Di server, pasang cron `* * * * * php /path/ke/proyek/artisan schedule:run`. Bila scheduler tidak aktif,
 sweep tetap berjalan maksimal sekali per menit saat ada halaman yang dibuka (middleware `sweep`).
 
+
+## Jam operasional ruang
+
+Jam operasional diatur di satu tempat, `config/campus.php` (dibaca lewat `App\Support\OperatingHours`):
+06.00–21.00, Senin–Sabtu (Minggu libur), slot 30 menit. Nilai ini dipakai untuk jam tersedia di laporan
+utilisasi & XLSX (6 hari x 15 jam = 90 jam per ruang per minggu), validasi booking & jadwal, pilihan jam di
+form peminjaman, dan grid jam di Jadwal Ruangan. Jam buka/tutup dapat diubah lewat `CAMPUS_OPENING_TIME`
+dan `CAMPUS_CLOSING_TIME` di `.env`.

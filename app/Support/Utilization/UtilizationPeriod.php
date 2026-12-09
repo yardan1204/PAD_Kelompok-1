@@ -2,6 +2,7 @@
 
 namespace App\Support\Utilization;
 
+use App\Support\OperatingHours;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
@@ -9,14 +10,11 @@ use InvalidArgumentException;
 /**
  * Periode analisis utilisasi + definisi "jam tersedia".
  *
- * Sesuai Project Report 1: jam tersedia 07.00-17.00 = 10 jam x hari kerja
- * (Senin-Jumat), mis. satu minggu = 50 jam. Jam dihitung pada timezone aplikasi.
+ * Jam tersedia = jam operasional (config/campus.php lewat OperatingHours, mis. 06.00-21.00 = 15 jam)
+ * x hari operasional (Senin-Sabtu), mis. satu minggu = 90 jam. Jam dihitung pada timezone aplikasi.
  */
 final class UtilizationPeriod
 {
-    public const OPENING_HOUR = 7;
-    public const CLOSING_HOUR = 17;
-
     public readonly CarbonImmutable $start;
     public readonly CarbonImmutable $end;
 
@@ -52,13 +50,13 @@ final class UtilizationPeriod
         return new self($now->startOfWeek(), $now->endOfWeek(), $now);
     }
 
-    /** @return list<CarbonImmutable> hari kerja (Senin-Jumat) dalam periode */
+    /** @return list<CarbonImmutable> hari operasional (OperatingHours, mis. Senin-Sabtu) dalam periode */
     public function workingDays(): array
     {
         $days = [];
 
         for ($day = $this->start; $day->lte($this->end); $day = $day->addDay()) {
-            if ($day->isWeekday()) {
+            if (OperatingHours::isOperatingDay($day)) {
                 $days[] = $day;
             }
         }
@@ -69,8 +67,7 @@ final class UtilizationPeriod
     public function availableHours(): float
     {
         if ($this->asOf === null) {
-            return count($this->workingDays())
-                * (self::CLOSING_HOUR - self::OPENING_HOUR);
+            return count($this->workingDays()) * OperatingHours::dailyHours();
         }
 
         // Hanya jam operasional yang sudah lewat sampai $asOf.
@@ -79,7 +76,7 @@ final class UtilizationPeriod
 
     /**
      * Jumlah jam dari rentang [$from, $to] yang jatuh di dalam jam operasional
-     * pada hari kerja dalam periode ini.
+     * pada hari operasional dalam periode ini.
      */
     public function operatingHoursWithin(
         CarbonInterface $from,
@@ -89,8 +86,8 @@ final class UtilizationPeriod
         $limit = $this->asOf?->getTimestamp() ?? PHP_INT_MAX;
 
         foreach ($this->workingDays() as $day) {
-            $windowStart = $day->setTime(self::OPENING_HOUR, 0)->getTimestamp();
-            $windowEnd = $day->setTime(self::CLOSING_HOUR, 0)->getTimestamp();
+            $windowStart = OperatingHours::opensAt($day)->getTimestamp();
+            $windowEnd = OperatingHours::closesAt($day)->getTimestamp();
 
             $overlapStart = max($from->getTimestamp(), $windowStart);
             $overlapEnd = min($to->getTimestamp(), $windowEnd, $limit);

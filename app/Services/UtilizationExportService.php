@@ -8,6 +8,7 @@ use App\Models\Schedule;
 use App\Models\User;
 use App\Strategies\UtilizationCalculatorContext;
 use App\Support\DateFormat;
+use App\Support\OperatingHours;
 use App\Support\Utilization\UtilizationNotes;
 use App\Support\Utilization\UtilizationPeriod;
 use App\Support\Utilization\UtilizationResult;
@@ -364,7 +365,8 @@ class UtilizationExportService
         $sheet->setCellValue("B{$row}", 'Definisi');
         $this->styleHeader($sheet, "A{$row}:B{$row}");
         foreach ([
-            'Jam tersedia' => 'Jam operasional pada hari kerja dalam periode/minggu yang sudah berlalu.',
+            'Jam tersedia' => 'Jam operasional ' . OperatingHours::label() . ' pada hari operasional ('
+                . OperatingHours::daysLabel() . ') dalam periode/minggu yang sudah berlalu.',
             'Jam terjadwal' => 'Jam jadwal kuliah (tidak dibatalkan) + jam peminjaman disetujui di dalam jam operasional.',
             'Jam aktual' => 'Durasi check-in sampai check-out di dalam jam operasional.',
             'Utilisasi terjadwal' => 'Jam terjadwal / jam tersedia.',

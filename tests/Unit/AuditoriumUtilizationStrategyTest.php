@@ -17,7 +17,7 @@ use Tests\TestCase;
  * Test untuk fitur baru (eksperimen maintainability). Dibuat di file terpisah
  * agar file test lama tidak diubah sama sekali.
  *
- * Minggu uji: Senin 5 s.d. Jumat 9 Oktober 2026, jam tersedia 50 jam.
+ * Minggu uji: Senin 5 s.d. Minggu 11 Oktober 2026, jam tersedia 6 hari x 15 jam = 90 jam (config/campus.php).
  */
 class AuditoriumUtilizationStrategyTest extends TestCase
 {
@@ -62,12 +62,12 @@ class AuditoriumUtilizationStrategyTest extends TestCase
         $this->completedBooking($room, '2026-10-05 08:00:00', '2026-10-05 11:00:00', 150); // 3 jam x 75%
         $this->completedBooking($room, '2026-10-07 13:00:00', '2026-10-07 15:00:00', 100); // 2 jam x 50%
 
-        $week = new UtilizationPeriod(CarbonImmutable::parse('2026-10-05'), CarbonImmutable::parse('2026-10-09'));
+        $week = new UtilizationPeriod(CarbonImmutable::parse('2026-10-05'), CarbonImmutable::parse('2026-10-11'));
         $result = (new AuditoriumUtilizationStrategy())->calculate($room, $week);
 
         $this->assertSame(3.25, $result->metrics['seat_hours']);      // 2,25 + 1
-        $this->assertSame(6.5, $result->utilizationRate);             // 3,25 / 50
-        $this->assertSame(10.0, $result->metrics['raw_actual_rate']); // 5 / 50
+        $this->assertSame(3.6, $result->utilizationRate);             // 3,25 / 90
+        $this->assertSame(5.6, $result->metrics['raw_actual_rate']);  // 5 / 90
     }
 
     public function test_context_mengenali_tipe_auditorium(): void

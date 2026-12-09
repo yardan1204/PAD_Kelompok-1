@@ -3,6 +3,7 @@
 namespace App\Support\Utilization;
 
 use App\Models\Booking;
+use App\Support\OperatingHours;
 use App\Strategies\AbstractUtilizationStrategy;
 use App\Strategies\LaboratoryUtilizationStrategy;
 
@@ -17,9 +18,10 @@ final class UtilizationNotes
     {
         return [
             sprintf(
-                'Jam tersedia = jam operasional %02d.00–%02d.00, Senin–Jumat; jam yang belum terjadi tidak dihitung.',
-                UtilizationPeriod::OPENING_HOUR,
-                UtilizationPeriod::CLOSING_HOUR
+                'Jam tersedia = jam operasional %s, %s (%s libur); jam yang belum terjadi tidak dihitung.',
+                OperatingHours::label(),
+                OperatingHours::daysLabel(),
+                OperatingHours::closedDaysLabel()
             ),
             sprintf(
                 'Terjadwal = jadwal resmi + peminjaman disetujui. Aktual = durasi check-in sampai check-out; rumus '
