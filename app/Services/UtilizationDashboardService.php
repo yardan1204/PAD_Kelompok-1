@@ -16,7 +16,7 @@ class UtilizationDashboardService
 {
     public function __construct(
         private readonly UtilizationCalculatorContext $calculator,
-        private readonly BookingService $bookingService,
+        private readonly BookingStatusSweeper $sweeper,
         private readonly RoomStatusService $roomStatus
     ) {
     }
@@ -24,8 +24,8 @@ class UtilizationDashboardService
     /** @return array<string, mixed> */
     public function build(UtilizationPeriod $period): array
     {
-        // Pastikan ghost booking terbaru ikut terhitung (idempotent).
-        $this->bookingService->detectGhostBookings();
+        // Pastikan ghost booking & check-out otomatis terbaru ikut terhitung (idempotent).
+        $this->sweeper->sweep();
 
         $rooms = Room::with('academicUnit')->orderBy('code')->get();
         $results = $this->calculator->calculateAll($rooms, $period);

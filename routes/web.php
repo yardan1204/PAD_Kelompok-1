@@ -42,7 +42,9 @@ Route::middleware('guest')->group(function () {
 
 // Semua halaman aplikasi wajib login (akun aktif). Aksi tulis dibatasi role
 // (middleware `role`) dan dicek ulang oleh Policy di FormRequest.
-Route::middleware(['auth', 'active'])->group(function () {
+// `sweep`: status booking berbasis waktu (ghost, auto check-out, pending kedaluwarsa) disapu maks. sekali
+// per menit sebelum halaman membaca status (BookingStatusSweeper), walau scheduler tidak berjalan.
+Route::middleware(['auth', 'active', 'sweep'])->group(function () {
     Route::post('/logout', [
         LoginController::class,
         'destroy',

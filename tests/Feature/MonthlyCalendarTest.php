@@ -149,7 +149,8 @@ class MonthlyCalendarTest extends TestCase
     {
         $this->schedule($this->r1, '2026-11-09 08:00');
         $this->schedule($this->r1, '2026-11-09 13:00', 'cancelled');
-        $this->booking($this->r1, '2026-11-09 15:00', Booking::STATUS_APPROVED);
+        // Booking lampau yang terlaksana (approved lampau tanpa check-in akan disapu menjadi no_show).
+        $this->booking($this->r1, '2026-11-09 15:00', Booking::STATUS_COMPLETED);
         $this->booking($this->r1, '2026-11-10 08:00', Booking::STATUS_COMPLETED);
         $this->booking($this->r1, '2026-11-10 10:00', Booking::STATUS_CHECKED_IN);
         $this->booking($this->r1, '2026-11-12 08:00', Booking::STATUS_PENDING);

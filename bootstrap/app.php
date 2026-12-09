@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'sweep' => \App\Http\Middleware\SweepBookingStatuses::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use App\Http\Middleware\SweepBookingStatuses;
 use Tests\TestCase;
 
 /** Filter faset Jelajahi Ruangan: GET rooms.facets & render awal rooms.index (Revisi 2b). */
@@ -115,6 +116,8 @@ class RoomFacetsTest extends TestCase
             ]);
         }
 
+        // Hanya query halaman yang dihitung (sweep status booking dijalankan maks. sekali per menit).
+        $this->withoutMiddleware(SweepBookingStatuses::class);
         $this->actingAs($this->user);
         DB::enableQueryLog();
         $this->getJson(route('rooms.facets', ['type' => 'classroom']))->assertOk();

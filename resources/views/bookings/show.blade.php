@@ -50,6 +50,10 @@
                                         Belum
                                     @endif
                                 </p>
+                                {{-- Catatan langkah (mis. check-out otomatis, tidak hadir); alasan penolakan tampil di bawah. --}}
+                                @if ($step['note'] && $step['note'] !== $booking->rejection_reason)
+                                    <p class="text-xs text-ink-muted">{{ $step['note'] }}</p>
+                                @endif
                                 <span class="sr-only">({{ ['done' => 'selesai', 'current' => 'tahap saat ini', 'upcoming' => 'belum', 'failed' => 'berhenti di sini'][$step['state']] }})</span>
                             </div>
                         </li>
@@ -98,7 +102,12 @@
                     </div>
                     <div>
                         <dt class="cs-caption">Check-out</dt>
-                        <dd class="font-semibold text-ink">{{ DateFormat::dateTime($booking->checked_out_at) }}</dd>
+                        <dd class="font-semibold text-ink">
+                            {{ DateFormat::dateTime($booking->checked_out_at) }}
+                            @if ($booking->isAutoCheckedOut())
+                                <span class="block text-xs font-normal text-ink-muted">Check-out otomatis</span>
+                            @endif
+                        </dd>
                     </div>
                 </dl>
             </section>

@@ -76,3 +76,22 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 4. Jalankan `php artisan config:clear` agar Laravel membaca konfigurasi terbaru.
 
 Akun demo yang diimpor hanya untuk pengembangan lokal; kata sandi semua akun demo adalah `password`.
+
+## Status booking otomatis (scheduler)
+
+Status booking berbasis waktu diperbarui oleh `BookingStatusSweeper`:
+
+- booking disetujui yang tidak check-in hingga 15 menit setelah mulai menjadi **Tidak hadir** (ghost booking);
+- booking yang sedang dipakai (check-in) dan melewati waktu selesai di-check-out otomatis (`checked_out_at` = waktu selesai, ditandai "Check-out otomatis");
+- pengajuan yang belum diproses saat waktu mulainya tiba menjadi **Ditolak** dengan alasan "Tidak diproses sebelum waktu mulai".
+
+Jalankan scheduler agar sweep berjalan tiap menit:
+
+```bash
+php artisan schedule:work      # lokal / pengembangan
+php artisan bookings:sweep     # sekali jalan (manual)
+```
+
+Di server, pasang cron `* * * * * php /path/ke/proyek/artisan schedule:run`. Bila scheduler tidak aktif,
+sweep tetap berjalan maksimal sekali per menit saat ada halaman yang dibuka (middleware `sweep`).
+

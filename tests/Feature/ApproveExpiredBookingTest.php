@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exceptions\BookingException;
+use App\Http\Middleware\SweepBookingStatuses;
 use App\Models\AcademicUnit;
 use App\Models\Booking;
 use App\Models\Room;
@@ -64,6 +65,10 @@ class ApproveExpiredBookingTest extends TestCase
 
     public function test_route_approve_lewat_waktu_kembali_dengan_galat_dan_yang_mendatang_berhasil(): void
     {
+        // Penjaga server diuji tanpa sweep otomatis (sweep sendiri sudah menolak pengajuan kedaluwarsa,
+        // lihat BookingStatusSweeperTest): pengajuan bisa saja lewat waktu di antara dua sweep.
+        $this->withoutMiddleware(SweepBookingStatuses::class);
+
         $this->actingAs($this->labHead)
             ->from(route('bookings.index'))
             ->post(route('bookings.approve', $this->expired))
@@ -78,6 +83,7 @@ class ApproveExpiredBookingTest extends TestCase
 
     public function test_tombol_setujui_tidak_tampil_untuk_pengajuan_lewat_waktu(): void
     {
+        $this->withoutMiddleware(SweepBookingStatuses::class); // pengajuan lewat waktu yang belum disapu
         $this->actingAs($this->labHead);
 
         foreach ([route('bookings.index'), route('bookings.show', $this->expired)] as $url) {

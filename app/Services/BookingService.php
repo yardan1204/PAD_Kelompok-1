@@ -375,6 +375,14 @@ class BookingService
             );
         }
 
+        // Sudah ditandai tidak hadir oleh BookingStatusSweeper: alasan tetap spesifik (batas check-in lewat).
+        if ($ghost = $today()->where('status', Booking::STATUS_NO_SHOW)->first()) {
+            return ScanResult::denied(
+                BookingException::checkInClosed($ghost->checkInClosesAt())->getMessage(),
+                $ghost
+            );
+        }
+
         if ($pending = $today()->where('status', Booking::STATUS_PENDING)->first()) {
             return ScanResult::denied(
                 BookingException::bookingStillPending($roomName)->getMessage(),
@@ -447,34 +455,6 @@ class BookingService
         }
 
         throw BookingException::unknownScanCode();
-    }
-
-    /**
-     * Tandai semua booking approved yang melewati toleransi sebagai no_show.
-     * Aman dipanggil berulang (idempotent).
-     *
-     * @return int jumlah booking yang baru ditandai ghost
-     */
-    public function detectGhostBookings(?CarbonInterface $now = null): int
-    {
-        $now ??= now();
-        $marked = 0;
-
-        Booking::query()
-            ->where('status', Booking::STATUS_APPROVED)
-            ->whereNull('checked_in_at')
-            ->where(
-                'start_time',
-                '<',
-                $now->copy()->subMinutes(Booking::GHOST_TOLERANCE_MINUTES)
-            )
-            ->each(function (Booking $booking) use ($now, &$marked) {
-                if ($booking->detectAndMarkGhostBooking($now)) {
-                    $marked++;
-                }
-            });
-
-        return $marked;
     }
 
     private function assertIsApprover(User $approver): void

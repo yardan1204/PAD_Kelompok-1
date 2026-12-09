@@ -36,6 +36,10 @@ class Booking extends BaseCampusEntity
         self::STATUS_NO_SHOW => 'Tidak hadir',
     ];
 
+    // Cara check-out (kolom checkout_method): pindai QR / kode cadangan, atau otomatis oleh BookingStatusSweeper.
+    public const CHECKOUT_SCAN = 'scan';
+    public const CHECKOUT_AUTO = 'auto';
+
     // Booking yang boleh dihapus pengelola: tidak ikut perhitungan utilisasi.
     public const DELETABLE_STATUSES = [
         self::STATUS_PENDING,
@@ -68,6 +72,7 @@ class Booking extends BaseCampusEntity
         'qr_token',
         'checked_in_at',
         'checked_out_at',
+        'checkout_method',
         'rejection_reason',
     ];
 
@@ -228,9 +233,19 @@ class Booking extends BaseCampusEntity
 
         $checkedIn = $this->checked_in_at !== null;
         $steps[] = $step('Check-in', $checkedIn ? 'done' : ($status === self::STATUS_APPROVED ? 'current' : 'upcoming'), $this->checked_in_at);
-        $steps[] = $step('Selesai', $status === self::STATUS_COMPLETED ? 'done' : ($checkedIn ? 'current' : 'upcoming'), $this->checked_out_at);
+        $steps[] = $step(
+            'Selesai',
+            $status === self::STATUS_COMPLETED ? 'done' : ($checkedIn ? 'current' : 'upcoming'),
+            $this->checked_out_at,
+            $this->isAutoCheckedOut() ? 'Check-out otomatis pada waktu selesai.' : null
+        );
 
         return $steps;
+    }
+
+    public function isAutoCheckedOut(): bool
+    {
+        return $this->getAttribute('checkout_method') === self::CHECKOUT_AUTO;
     }
 
     public function checkInOpensAt(): CarbonInterface
@@ -304,6 +319,7 @@ class Booking extends BaseCampusEntity
         }
 
         $this->setAttribute('checked_out_at', $at ?? now());
+        $this->setAttribute('checkout_method', self::CHECKOUT_SCAN);
         $this->setStatus(self::STATUS_COMPLETED);
         $this->save();
     }

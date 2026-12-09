@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\RoomStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use App\Http\Middleware\SweepBookingStatuses;
 use Tests\TestCase;
 
 /**
@@ -81,6 +82,9 @@ class RoomLiveStatusTest extends TestCase
 
     public function test_daftar_ruang_menerima_status_live_dan_jumlah_query_tidak_bertambah_per_ruang(): void
     {
+        // Hanya query halaman yang dihitung (sweep status booking dijalankan maks. sekali per menit).
+        $this->withoutMiddleware(SweepBookingStatuses::class);
+
         $this->actingAs($this->user);
 
         $countQueries = function (): int {
