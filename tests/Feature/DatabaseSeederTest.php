@@ -60,7 +60,7 @@ class DatabaseSeederTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(8, Booking::where('status', 'completed')->count());
+        $this->assertSame(9, Booking::where('status', 'completed')->count()); // termasuk 1 check-out otomatis
         $this->assertSame(3, Booking::where('status', 'approved')->count());
         $this->assertSame(4, Booking::where('status', 'no_show')->count());
 
@@ -77,7 +77,7 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
 
         $this->assertSame(19, Room::count());
-        $this->assertSame(21, Booking::count());
+        $this->assertSame(23, Booking::count());
     }
 
     public function test_semua_halaman_bisa_dibuka_dengan_data_seeder(): void
@@ -141,6 +141,21 @@ class DatabaseSeederTest extends TestCase
             now()->startOfWeek(), now()->endOfWeek(),
         ])->count());
         $this->assertTrue(Room::where('code', 'like', 'TULT-%')->whereHas('facilities', fn ($q) => $q->where('name', 'PC Komputer'))->exists());
+    }
+
+    public function test_data_demo_berisi_check_out_otomatis_dan_pengajuan_kedaluwarsa(): void
+    {
+        $this->seed();
+
+        $auto = Booking::where('checkout_method', Booking::CHECKOUT_AUTO)->firstOrFail();
+        $this->assertSame(Booking::STATUS_COMPLETED, $auto->getStatus());
+        $this->assertSame($auto->end_time->toDateTimeString(), $auto->checked_out_at->toDateTimeString());
+        $this->assertTrue(Booking::where('status', 'completed')->whereNull('checkout_method')->doesntExist());
+        $this->assertTrue(Booking::where('status', 'rejected')
+            ->where('rejection_reason', \App\Services\BookingStatusSweeper::EXPIRED_REASON)->exists());
+
+        // Data seeder sudah konsisten: sweep tidak mengubah apa pun.
+        $this->assertSame(['no_show' => 0, 'completed' => 0, 'expired' => 0], app(\App\Services\BookingStatusSweeper::class)->sweep());
     }
 
     public function test_mahasiswa_demo_punya_booking_yang_sedang_dalam_jendela_check_in(): void

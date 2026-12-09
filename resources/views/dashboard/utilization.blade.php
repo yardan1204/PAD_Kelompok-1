@@ -363,7 +363,7 @@
                         <th scope="col">Status sekarang</th>
                         <th scope="col">Terjadwal</th>
                         <th scope="col">Aktual &amp; Utilisasi</th>
-                        <th scope="col" class="text-right">Tidak hadir</th>
+                        <th scope="col" class="text-right">{{ \App\Models\Booking::STATUS_LABELS[\App\Models\Booking::STATUS_NO_SHOW] }}</th>
                         <th scope="col">Kategori</th>
                         <th scope="col">Metrik Khusus</th>
                     </tr>

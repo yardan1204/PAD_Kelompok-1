@@ -31,7 +31,7 @@ class StoreRoomRequest extends FormRequest
             'code' => [
                 'required',
                 'string',
-                'max:30',
+                'max:' . Room::CODE_MAX_LENGTH,
                 $this->uniqueCodeRule(),
             ],
             // Kunci Strategy utilisasi: laboratory | classroom (label UI di Room::TYPE_LABELS).
@@ -73,7 +73,7 @@ class StoreRoomRequest extends FormRequest
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:2048',
+                'max:' . Room::PHOTO_MAX_KB,
             ],
         ];
     }

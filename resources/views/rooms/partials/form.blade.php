@@ -47,7 +47,7 @@
                    placeholder="C301" autocomplete="off" class="cs-form-control"
                    aria-describedby="code-hint @error('code') code-error @enderror"
                    @error('code') aria-invalid="true" @enderror>
-            <p id="code-hint" class="cs-form-hint">Unik untuk setiap ruang, maksimal 30 karakter.</p>
+            <p id="code-hint" class="cs-form-hint">Unik untuk setiap ruang, maksimal {{ \App\Models\Room::CODE_MAX_LENGTH }} karakter.</p>
             <x-field-error for="code" />
         </div>
 
@@ -155,7 +155,7 @@
                    data-photo-input
                    aria-describedby="photo-hint @error('photo') photo-error @enderror"
                    @error('photo') aria-invalid="true" @enderror>
-            <p id="photo-hint" class="cs-form-hint">JPG, PNG, atau WEBP, maksimal 2 MB.</p>
+            <p id="photo-hint" class="cs-form-hint">JPG, PNG, atau WEBP, maksimal {{ \App\Models\Room::PHOTO_MAX_KB / 1024 }} MB.</p>
             <x-field-error for="photo" />
         </div>
     </div>

@@ -53,6 +53,10 @@ class Room extends BaseCampusEntity
         ClassroomUtilizationStrategy::ROOM_TYPE => 'Class Lab',
     ];
 
+    // Batas validasi form ruang (StoreRoomRequest/UpdateRoomRequest) yang juga ditampilkan sebagai hint.
+    public const CODE_MAX_LENGTH = 30;
+    public const PHOTO_MAX_KB = 2048;
+
     // Token QR tidak pernah diisi dari form dan tidak ikut diserialisasi.
     protected $hidden = [
         'qr_token',

@@ -44,7 +44,7 @@
     <div class="grid gap-6 xl:grid-cols-5">
         <section class="cs-card xl:col-span-3" aria-labelledby="pending-heading">
             <div class="flex items-center justify-between gap-3 px-6 pt-6">
-                <h2 id="pending-heading" class="text-xl font-extrabold text-ink">Menunggu persetujuan</h2>
+                <h2 id="pending-heading" class="text-xl font-extrabold text-ink">{{ \App\Models\Booking::STATUS_LABELS[\App\Models\Booking::STATUS_PENDING] }}</h2>
                 @unless ($isLeader)
                     <a href="{{ route('bookings.index') }}" class="cs-link">Lihat semua</a>
                 @endunless

@@ -242,7 +242,7 @@ class RoomController extends Controller
         Gate::authorize('create', Room::class);
 
         return view('rooms.qr', [
-            'rooms' => Room::orderBy('code')->get(),
+            'rooms' => Room::with('academicUnit')->orderBy('code')->get(),
             'baseUrl' => rtrim((string) config('app.url'), '/'),
         ]);
     }

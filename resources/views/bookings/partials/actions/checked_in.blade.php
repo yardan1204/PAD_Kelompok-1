@@ -19,5 +19,5 @@
     </button>
 </form>
 @else
-<span class="block text-xs text-ink-muted">Sedang digunakan</span>
+<span class="block text-xs text-ink-muted">{{ \App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_OCCUPIED] }}</span>
 @endcan

@@ -29,17 +29,17 @@
                 <span class="cs-logo" aria-hidden="true">C</span>
                 <span>
                     <span class="cs-sidebar-brand-name">Campus Space</span>
-                    <span class="cs-sidebar-brand-tagline">Laboratorium FRI</span>
+                    <span class="cs-sidebar-brand-tagline">Laboratorium {{ $campusUnitCodes }}</span>
                 </span>
             </div>
 
             <div class="max-w-md">
-                <p class="cs-eyebrow text-[color:var(--cs-color-primary-bright)]">Fakultas Rekayasa Industri</p>
+                <p class="cs-eyebrow text-[color:var(--cs-color-primary-bright)]">{{ $campusUnitTitle }}</p>
                 <p class="cs-auth-headline">Ruang untuk setiap kegiatan.</p>
                 <p class="mt-4 text-base">Periksa jadwal laboratorium, ajukan peminjaman, lalu catat penggunaan ruangan lewat QR di pintu.</p>
             </div>
 
-            <p class="text-xs text-[color:var(--cs-sidebar-text-muted)]">Campus Space · FRI · Waktu aplikasi {{ \App\Support\DateFormat::timezoneLabel() }}</p>
+            <p class="text-xs text-[color:var(--cs-sidebar-text-muted)]">Campus Space · {{ $campusUnitCodes }} · Waktu aplikasi {{ \App\Support\DateFormat::timezoneLabel() }}</p>
         </section>
 
         <main id="main-content" class="cs-auth-main">

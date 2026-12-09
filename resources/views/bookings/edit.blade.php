@@ -31,7 +31,7 @@
         @if (! $isEditable)
             <div role="status" class="cs-alert cs-alert-warning">
                 <span aria-hidden="true" class="cs-alert-icon">!</span>
-                <p>Peminjaman ini tidak dapat diubah karena statusnya bukan <strong>Menunggu persetujuan</strong>.</p>
+                <p>Peminjaman ini tidak dapat diubah karena statusnya bukan <strong>{{ \App\Models\Booking::STATUS_LABELS[\App\Models\Booking::STATUS_PENDING] }}</strong>.</p>
             </div>
 
             <dl class="cs-card cs-card-body mb-6 grid gap-4 text-sm sm:grid-cols-2">

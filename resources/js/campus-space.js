@@ -1434,8 +1434,11 @@
                 if (field.name === 'min_capacity') {
                     schedule('replace');
                 } else if (field.name === 'q') {
+                    // Minimal karakter = data-min-chars combobox (RoomSuggestRequest::MIN_CHARS).
+                    var box = field.closest('[data-min-chars]');
+                    var minChars = box ? Number(box.dataset.minChars) : 2;
                     var length = normalizeText(field.value).length;
-                    if (length === 0 || length >= 2) {
+                    if (length === 0 || length >= minChars) {
                         schedule('replace');
                     } else {
                         window.clearTimeout(timer);

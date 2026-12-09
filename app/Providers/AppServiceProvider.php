@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+
+use Illuminate\Support\Facades\View;
+
+use App\Models\AcademicUnit;
+
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -45,6 +50,15 @@ class AppServiceProvider extends ServiceProvider
             'view-utilization-data',
             fn (User $user) => $user->hasRole(User::ROLE_LAB_HEAD, User::ROLE_ADMIN, User::ROLE_LEADER)
         );
+
+        // Teks unit di layout (tagline, topbar, footer) dari tabel academic_units: satu query per render layout
+        // (satu layout per request), tidak di-cache antar-request agar unit baru langsung tampil.
+        View::composer(['layouts.app', 'layouts.guest'], function ($view) {
+            $units = AcademicUnit::orderBy('code')->get(['code', 'name']);
+            $view->with('campusUnits', $units)
+                ->with('campusUnitCodes', $units->pluck('code')->implode(' · '))
+                ->with('campusUnitTitle', $units->count() === 1 ? $units->first()->name : $units->pluck('name')->implode(', '));
+        });
 
         // Batas percobaan; lewat batas -> kembali ke form dengan pesan (bukan halaman 429 polos).
         $tooMany = fn (string $message) => fn (Request $request) => back()

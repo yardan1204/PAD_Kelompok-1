@@ -37,3 +37,20 @@ Tahap 1–3 juga mengganti data manual yang terkait fitur baru: label jumlah kal
 dan besok. Data ini terlalu sedikit untuk mendemokan kalender bulanan, pencarian, dan filter. Karena itu ditambahkan
 `DemoVolumeSeeder`: ≥30 ruang lintas unit dan tipe, ≥200 booking tersebar 3 bulan dengan semua status,
 serta jadwal kuliah mingguan berulang.
+
+## Audit lanjutan (Revisi B4)
+
+Nomor baris mengacu pada kode setelah commit B2 (`e703597`), sebelum perbaikan B4.
+
+| No | Lokasi | Nilai manual | Sumber pengganti |
+|----|--------|--------------|------------------|
+| C1 | `resources/views/bookings/edit.blade.php:34` | Label status "Menunggu persetujuan" | `Booking::STATUS_LABELS[Booking::STATUS_PENDING]` |
+| C2 | `resources/views/bookings/partials/actions/checked_in.blade.php:22` | "Sedang digunakan" | `Room::LIVE_STATUS_LABELS[Room::LIVE_OCCUPIED]` |
+| C3 | `resources/views/dashboard/manager.blade.php:47` | Judul "Menunggu persetujuan" | `Booking::STATUS_LABELS[Booking::STATUS_PENDING]` |
+| C4 | `resources/views/dashboard/utilization.blade.php:366` | Kolom "Tidak hadir" | `Booking::STATUS_LABELS[Booking::STATUS_NO_SHOW]` |
+| C5 | `resources/js/campus-space.js` (initLiveResults, `length >= 2`) & `resources/views/rooms/index.blade.php:56` | Minimal 2 karakter kata kunci | `RoomSuggestRequest::MIN_CHARS` lewat `data-min-chars` combobox |
+| C6 | `resources/views/rooms/partials/form.blade.php:50, 158` | "maksimal 30 karakter", "maksimal 2 MB" (duplikat aturan validasi) | `Room::CODE_MAX_LENGTH`, `Room::PHOTO_MAX_KB` (dipakai juga `StoreRoomRequest`) |
+| C7 | `resources/views/layouts/app.blade.php:56, 113, 128`, `layouts/guest.blade.php:32, 37, 42` | Teks unit "Laboratorium FRI", "Campus Space · FRI", "Fakultas Rekayasa Industri" | Tabel `academic_units` (view composer `campusUnits`): kode unit, atau nama bila hanya satu unit |
+| C8 | `resources/views/rooms/qr.blade.php:51` | "Campus Space · FRI" pada kartu QR | Kode unit akademik ruang tersebut |
+
+Catatan: teks hint validasi lain (mis. "Wajib diisi") dan placeholder contoh isian tetap ditulis di view karena bukan data.

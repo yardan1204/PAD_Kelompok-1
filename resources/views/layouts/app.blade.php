@@ -53,7 +53,7 @@
                     <span class="cs-logo" aria-hidden="true">C</span>
                     <span>
                         <span class="cs-sidebar-brand-name">Campus Space</span>
-                        <span class="cs-sidebar-brand-tagline">Laboratorium FRI</span>
+                        <span class="cs-sidebar-brand-tagline">Laboratorium {{ $campusUnitCodes }}</span>
                     </span>
                 </a>
                 <button type="button" class="cs-icon-btn cs-drawer-toggle border-0 bg-transparent text-white hover:bg-white/10"
@@ -110,7 +110,7 @@
             </div>
 
             <div class="cs-sidebar-footer">
-                <p>Campus Space · FRI</p>
+                <p>Campus Space · {{ $campusUnitCodes }}</p>
                 <p>Waktu aplikasi: {{ \App\Support\DateFormat::timezoneLabel() }}</p>
             </div>
         </aside>
@@ -124,8 +124,9 @@
                     <x-icon name="menu" />
                 </button>
 
-                {{-- Akun belum terhubung ke unit akademik: nama fakultas memakai teks tetap. --}}
-                <p class="cs-topbar-faculty">Fakultas Rekayasa Industri</p>
+                {{-- Akun belum terhubung ke unit akademik: tampilkan unit dari tabel academic_units
+                     (nama bila hanya satu unit, selain itu kode unit dengan nama lengkap di title). --}}
+                <p class="cs-topbar-faculty" title="{{ $campusUnitTitle }}">{{ $campusUnits->count() === 1 ? $campusUnitTitle : $campusUnitCodes }}</p>
 
                 @auth
                     <div class="cs-topbar-user">

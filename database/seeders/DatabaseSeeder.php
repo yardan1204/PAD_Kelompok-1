@@ -163,6 +163,7 @@ class DatabaseSeeder extends Seeder
                 'qr_token' => Str::random(32),
                 'checked_in_at' => $status === 'completed' ? $startAt->copy()->addMinutes($late) : null,
                 'checked_out_at' => $status === 'completed' ? $endAt->copy()->subMinutes($early) : null,
+                'checkout_method' => $status === 'completed' ? Booking::CHECKOUT_SCAN : null,
             ]);
         }
 

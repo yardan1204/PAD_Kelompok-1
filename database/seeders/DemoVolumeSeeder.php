@@ -8,6 +8,7 @@ use App\Models\Facility;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\User;
+use App\Services\BookingStatusSweeper;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -18,7 +19,8 @@ use Illuminate\Support\Str;
  *   lab & kelas dengan fasilitas beragam, satu ruang sedang perawatan;
  * - 8 akun peminjam tambahan (password: password);
  * - jadwal kuliah mingguan berulang (slot pagi) selama 3 bulan (bulan lalu s.d. bulan depan);
- * - ≥ 200 booking tersebar 3 bulan dengan semua status (lampau: completed/no_show/rejected/cancelled,
+ * - ≥ 200 booking tersebar 3 bulan dengan semua status (lampau: completed (scan & otomatis)/no_show/
+ *   rejected (termasuk kedaluwarsa)/cancelled,
  *   mendatang: pending/approved/rejected/cancelled, satu checked_in yang sedang berlangsung).
  *
  * Deterministik (tanpa angka acak, selain token QR) dan aman dijalankan berulang (firstOrCreate).
@@ -85,7 +87,7 @@ class DemoVolumeSeeder extends Seeder
     private const REJECTION_REASONS = [
         'Ruang dipakai kegiatan fakultas pada jam tersebut.',
         'Jumlah peserta belum sesuai dengan dokumen pengajuan.',
-        'Pengajuan masuk kurang dari 24 jam sebelum kegiatan.',
+        BookingStatusSweeper::EXPIRED_REASON, // pengajuan kedaluwarsa (tidak diproses sebelum waktu mulai)
     ];
 
     public function run(): void
@@ -220,7 +222,11 @@ class DemoVolumeSeeder extends Seeder
                     'status' => $status,
                     'qr_token' => in_array($status, Booking::APPROVED_STATUSES, true) ? Str::random(40) : null,
                     'checked_in_at' => in_array($status, [Booking::STATUS_COMPLETED, Booking::STATUS_CHECKED_IN], true) ? $startAt->addMinutes(5) : null,
-                    'checked_out_at' => $status === Booking::STATUS_COMPLETED ? $endAt->subMinutes(10) : null,
+                    // Sebagian peminjam lupa check-out: ditutup otomatis pada waktu selesai.
+                    'checked_out_at' => $status === Booking::STATUS_COMPLETED ? ($index % 4 === 0 ? $endAt : $endAt->subMinutes(10)) : null,
+                    'checkout_method' => $status === Booking::STATUS_COMPLETED
+                        ? ($index % 4 === 0 ? Booking::CHECKOUT_AUTO : Booking::CHECKOUT_SCAN)
+                        : null,
                     'rejection_reason' => $status === Booking::STATUS_REJECTED
                         ? self::REJECTION_REASONS[$index % count(self::REJECTION_REASONS)]
                         : null,

@@ -74,6 +74,8 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
    Sesuaikan username dan password jika instalasi MySQL Anda tidak memakai kredensial bawaan XAMPP.
 4. Jalankan `php artisan config:clear` agar Laravel membaca konfigurasi terbaru.
+5. Jalankan `php artisan migrate` untuk menerapkan migration yang lebih baru dari isi file SQL
+   (mis. kolom `checkout_method`). Untuk data demo yang banyak: `php artisan db:seed --class=DemoVolumeSeeder`.
 
 Akun demo yang diimpor hanya untuk pengembangan lokal; kata sandi semua akun demo adalah `password`.
 

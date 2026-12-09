@@ -48,7 +48,7 @@
             @foreach ($rooms as $room)
                 @php $path = route('scan.room', $room, false); @endphp
                 <li class="cs-qr-card">
-                    <p class="cs-eyebrow mb-0">Campus Space · FRI</p>
+                    <p class="cs-eyebrow mb-0">Campus Space{{ $room->academicUnit?->code ? ' · ' . $room->academicUnit->code : '' }}</p>
                     <p class="cs-qr-card-name">{{ $room->name }}</p>
                     <p class="text-lg text-ink-body">{{ $room->code }}</p>
                     <figure class="cs-qr-figure">

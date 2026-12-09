@@ -52,6 +52,7 @@
     <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang" auto-apply
                   data-live-results="rooms-results" aria-describedby="rooms-filter-hint">
         <x-search-combobox class="md:col-span-2" id="filter-q" name="q" label="Cari ruangan" source="rooms"
+                           :min-chars="\App\Http\Requests\RoomSuggestRequest::MIN_CHARS"
                            :endpoint="route('rooms.suggest')" recent-key="cs-recent-room-searches"
                            :value="$filters['q'] ?? ''" placeholder="Nama, kode, jenis, unit, atau fasilitas…" />
         <div>

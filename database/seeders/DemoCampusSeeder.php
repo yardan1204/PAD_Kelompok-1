@@ -8,6 +8,7 @@ use App\Models\Facility;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\User;
+use App\Services\BookingStatusSweeper;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -19,7 +20,8 @@ use Illuminate\Support\Str;
  *   R6 TULT-0912, R7 TULT-0913, ...). Kode R8 dst. adalah contoh lanjutan pola yang sama.
  * - Fasilitas: komputer (lab), proyektor, AC.
  * - Jadwal kuliah Senin-Jumat MINGGU BERJALAN di ruang R1, R3, R5, R6, R8.
- * - Booking setiap status, dihitung relatif terhadap now() di ruang R2, R7, R9, R10
+ * - Booking setiap status (termasuk check-out otomatis & pengajuan kedaluwarsa), dihitung relatif terhadap
+ *   now() di ruang R2, R7, R9, R10
  *   (tidak bentrok dengan jadwal), termasuk satu booking approved milik
  *   mahasiswa@campus.test yang SEDANG dalam jendela check-in.
  */
@@ -140,8 +142,12 @@ class DemoCampusSeeder extends Seeder
             ['R10', $dosen, $tomorrow->setTime(13, 0), $tomorrow->setTime(15, 0), 40, Booking::STATUS_APPROVED, 'Kuliah pengganti Statistika', []],
             ['R9', $mahasiswa, $tomorrow->addDay()->setTime(8, 0), $tomorrow->addDay()->setTime(10, 0), 45, Booking::STATUS_REJECTED, 'Rapat himpunan', ['rejection_reason' => 'Ruang dipakai ujian praktikum pada jam tersebut.']],
             ['R10', $dosen, $tomorrow->addDay()->setTime(10, 0), $tomorrow->addDay()->setTime(12, 0), 25, Booking::STATUS_CANCELLED, 'Bimbingan tugas akhir', []],
-            ['R2', $mahasiswa, $yesterday->setTime(9, 0), $yesterday->setTime(11, 0), 18, Booking::STATUS_COMPLETED, 'Pengolahan data penelitian', ['checked_in_at' => $yesterday->setTime(9, 5), 'checked_out_at' => $yesterday->setTime(10, 50)]],
+            ['R2', $mahasiswa, $yesterday->setTime(9, 0), $yesterday->setTime(11, 0), 18, Booking::STATUS_COMPLETED, 'Pengolahan data penelitian', ['checked_in_at' => $yesterday->setTime(9, 5), 'checked_out_at' => $yesterday->setTime(10, 50), 'checkout_method' => Booking::CHECKOUT_SCAN]],
             ['R7', $dosen, $yesterday->setTime(13, 0), $yesterday->setTime(15, 0), 30, Booking::STATUS_NO_SHOW, 'Pelatihan software simulasi', []],
+            // Lupa check-out: ditutup BookingStatusSweeper pada waktu selesai (check-out otomatis).
+            ['R9', $mahasiswa, $yesterday->setTime(13, 0), $yesterday->setTime(15, 0), 12, Booking::STATUS_COMPLETED, 'Diskusi tugas besar (lupa check-out)', ['checked_in_at' => $yesterday->setTime(13, 4), 'checked_out_at' => $yesterday->setTime(15, 0), 'checkout_method' => Booking::CHECKOUT_AUTO]],
+            // Tidak diproses pengelola sampai waktu mulai: ditolak otomatis (pengajuan kedaluwarsa).
+            ['R10', $dosen, $yesterday->setTime(8, 0), $yesterday->setTime(10, 0), 15, Booking::STATUS_REJECTED, 'Rapat koordinasi asisten', ['rejection_reason' => BookingStatusSweeper::EXPIRED_REASON]],
         ] as [$roomName, $user, $start, $end, $people, $status, $purpose, $extra]) {
             Booking::firstOrCreate([
                 'room_id' => $rooms[$roomName]->id,
