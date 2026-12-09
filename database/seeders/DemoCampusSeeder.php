@@ -9,7 +9,9 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Services\BookingStatusSweeper;
+use App\Support\OperatingHours;
 use Carbon\CarbonImmutable;
+use Database\Seeders\Concerns\DemoSlotTimes;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -24,9 +26,13 @@ use Illuminate\Support\Str;
  *   now() di ruang R2, R7, R9, R10
  *   (tidak bentrok dengan jadwal), termasuk satu booking approved milik
  *   mahasiswa@campus.test yang SEDANG dalam jendela check-in.
+ * - Semua waktu pas slot 30 menit dan dalam jam/hari operasional (OperatingHours): "besok/lusa/kemarin" = hari
+ *   operasional berikutnya/sebelumnya; booking jendela check-in & sedang dipakai dilewati di luar jam operasional.
  */
 class DemoCampusSeeder extends Seeder
 {
+    use DemoSlotTimes;
+
     private const BUILDING = 'Telkom University Landmark Tower (TULT)';
 
     /** kode => [nama, tipe, lantai, kapasitas, status] */
@@ -130,18 +136,32 @@ class DemoCampusSeeder extends Seeder
     private function seedBookings(array $rooms, User $mahasiswa, User $dosen): void
     {
         $now = CarbonImmutable::now()->startOfMinute();
-        $tomorrow = $now->addDay()->startOfDay();
-        $yesterday = $now->subDay()->startOfDay();
+        // Hari operasional berikutnya/sebelumnya (bukan addDay()/subDay() mentah): tidak pernah jatuh di hari libur.
+        $tomorrow = OperatingHours::nextOperatingDay($now);
+        $dayAfter = OperatingHours::nextOperatingDay($tomorrow);
+        $yesterday = OperatingHours::previousOperatingDay($now);
+
+        $live = [];
+        // Sedang dalam jendela check-in (dibuka 15 menit sebelum mulai, ditutup 15 menit setelah mulai).
+        if ($slot = $this->checkInWindowSlot($now)) {
+            $live[] = ['R2', $mahasiswa, $slot[0], $slot[1], 20, Booking::STATUS_APPROVED, 'Kerja kelompok tugas besar PAD', []];
+        } else {
+            $this->warnSkipped('Booking demo jendela check-in (R2)');
+        }
+        // Sedang dipakai (mulai ≤ sekarang < selesai).
+        if ($slot = $this->inUseSlot($now)) {
+            $live[] = ['R7', $dosen, $slot[0], $slot[1], 35, Booking::STATUS_CHECKED_IN, 'Asistensi praktikum Basis Data',
+                ['checked_in_at' => min($slot[0]->addMinutes(5), $now)]];
+        } else {
+            $this->warnSkipped('Booking demo sedang dipakai (R7)');
+        }
 
         foreach ([
-            // Sedang dalam jendela check-in (dibuka 15 menit sebelum mulai).
-            ['R2', $mahasiswa, $now->addMinutes(10), $now->addMinutes(130), 20, Booking::STATUS_APPROVED, 'Kerja kelompok tugas besar PAD', []],
-            // Sedang dipakai.
-            ['R7', $dosen, $now->subMinutes(30), $now->addMinutes(90), 35, Booking::STATUS_CHECKED_IN, 'Asistensi praktikum Basis Data', ['checked_in_at' => $now->subMinutes(25)]],
+            ...$live,
             ['R9', $mahasiswa, $tomorrow->setTime(9, 0), $tomorrow->setTime(11, 0), 15, Booking::STATUS_PENDING, 'Latihan presentasi seminar', []],
             ['R10', $dosen, $tomorrow->setTime(13, 0), $tomorrow->setTime(15, 0), 40, Booking::STATUS_APPROVED, 'Kuliah pengganti Statistika', []],
-            ['R9', $mahasiswa, $tomorrow->addDay()->setTime(8, 0), $tomorrow->addDay()->setTime(10, 0), 45, Booking::STATUS_REJECTED, 'Rapat himpunan', ['rejection_reason' => 'Ruang dipakai ujian praktikum pada jam tersebut.']],
-            ['R10', $dosen, $tomorrow->addDay()->setTime(10, 0), $tomorrow->addDay()->setTime(12, 0), 25, Booking::STATUS_CANCELLED, 'Bimbingan tugas akhir', []],
+            ['R9', $mahasiswa, $dayAfter->setTime(8, 0), $dayAfter->setTime(10, 0), 45, Booking::STATUS_REJECTED, 'Rapat himpunan', ['rejection_reason' => 'Ruang dipakai ujian praktikum pada jam tersebut.']],
+            ['R10', $dosen, $dayAfter->setTime(10, 0), $dayAfter->setTime(12, 0), 25, Booking::STATUS_CANCELLED, 'Bimbingan tugas akhir', []],
             ['R2', $mahasiswa, $yesterday->setTime(9, 0), $yesterday->setTime(11, 0), 18, Booking::STATUS_COMPLETED, 'Pengolahan data penelitian', ['checked_in_at' => $yesterday->setTime(9, 5), 'checked_out_at' => $yesterday->setTime(10, 50), 'checkout_method' => Booking::CHECKOUT_SCAN]],
             ['R7', $dosen, $yesterday->setTime(13, 0), $yesterday->setTime(15, 0), 30, Booking::STATUS_NO_SHOW, 'Pelatihan software simulasi', []],
             // Lupa check-out: ditutup BookingStatusSweeper pada waktu selesai (check-out otomatis).

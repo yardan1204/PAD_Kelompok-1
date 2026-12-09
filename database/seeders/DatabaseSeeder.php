@@ -62,7 +62,8 @@ class DatabaseSeeder extends Seeder
         ];
 
         $lastMonday = Carbon::now()->startOfWeek()->subWeek();
-        $tomorrow = Carbon::tomorrow();
+        // Hari operasional berikutnya (tidak jatuh di hari libur), bukan besok mentah.
+        $tomorrow = Carbon::instance(\App\Support\OperatingHours::nextOperatingDay(Carbon::now()));
 
         // ------------------------------------------------------------------
         // 3. Ruang dan laboratorium (skenario QA)
@@ -172,7 +173,7 @@ class DatabaseSeeder extends Seeder
         // ------------------------------------------------------------------
         foreach ([
             ['labKom', 'andi', $tomorrow->copy()->setTime(10, 0), $tomorrow->copy()->setTime(12, 0), 8, 'approved', null, 'Kerja kelompok tugas besar PAD'],
-            ['labMan', 'sinta', $tomorrow->copy()->addDay()->setTime(13, 0), $tomorrow->copy()->addDay()->setTime(15, 0), 20, 'pending', null, 'Asistensi praktikum PPIC'],
+            ['labMan', 'sinta', Carbon::instance(\App\Support\OperatingHours::nextOperatingDay($tomorrow))->setTime(13, 0), Carbon::instance(\App\Support\OperatingHours::nextOperatingDay($tomorrow))->setTime(15, 0), 20, 'pending', null, 'Asistensi praktikum PPIC'],
             ['kls201', 'hmti', $tomorrow->copy()->setTime(8, 0), $tomorrow->copy()->setTime(10, 0), 50, 'rejected', 'Pengajuan masuk kurang dari 24 jam sebelum kegiatan.', 'Seminar himpunan'],
         ] as [$roomKey, $userKey, $startAt, $endAt, $people, $status, $reason, $purpose]) {
             Booking::firstOrCreate([

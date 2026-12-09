@@ -9,7 +9,9 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Services\BookingStatusSweeper;
+use App\Support\OperatingHours;
 use Carbon\CarbonImmutable;
+use Database\Seeders\Concerns\DemoSlotTimes;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -32,6 +34,8 @@ use Illuminate\Support\Str;
  */
 class DemoVolumeSeeder extends Seeder
 {
+    use DemoSlotTimes;
+
     /** [mulai, selesai]. Slot 0 khusus jadwal kuliah berulang; booking memakai slot 1-3. */
     private const SLOTS = [['07:30', '09:30'], ['10:00', '12:00'], ['13:00', '15:00'], ['15:30', '17:30']];
 
@@ -196,7 +200,7 @@ class DemoVolumeSeeder extends Seeder
         $index = 0;
 
         for ($day = $from; $day->lte($to); $day = $day->addDay()) {
-            if ($day->isSunday()) {
+            if (! OperatingHours::isOperatingDay($day)) {
                 continue;
             }
 
@@ -221,7 +225,8 @@ class DemoVolumeSeeder extends Seeder
                     'end_time' => $endAt,
                     'status' => $status,
                     'qr_token' => in_array($status, Booking::APPROVED_STATUSES, true) ? Str::random(40) : null,
-                    'checked_in_at' => in_array($status, [Booking::STATUS_COMPLETED, Booking::STATUS_CHECKED_IN], true) ? $startAt->addMinutes(5) : null,
+                    // Check-in tidak pernah di masa depan (booking yang sedang berjalan baru saja dimulai).
+                    'checked_in_at' => in_array($status, [Booking::STATUS_COMPLETED, Booking::STATUS_CHECKED_IN], true) ? min($startAt->addMinutes(5), $now) : null,
                     // Sebagian peminjam lupa check-out: ditutup otomatis pada waktu selesai.
                     'checked_out_at' => $status === Booking::STATUS_COMPLETED ? ($index % 4 === 0 ? $endAt : $endAt->subMinutes(10)) : null,
                     'checkout_method' => $status === Booking::STATUS_COMPLETED
@@ -237,8 +242,15 @@ class DemoVolumeSeeder extends Seeder
         }
 
         // Satu kegiatan yang sedang berlangsung (checked_in) di ruang cadangan; diperbarui tiap seeding.
+        // Pas slot & dalam jam operasional; di luar jam operasional dilewati.
+        $slot = $this->inUseSlot($now->startOfMinute());
+        if ($slot === null) {
+            $this->warnSkipped('Booking demo volume sedang berlangsung');
+
+            return;
+        }
         $user = $borrowers[0];
-        $startAt = $now->startOfMinute()->subMinutes(30);
+        [$startAt, $endAt] = $slot;
 
         Booking::updateOrCreate([
             'room_id' => $live->id,
@@ -249,10 +261,10 @@ class DemoVolumeSeeder extends Seeder
             'requester_role' => $user->roleLabel(),
             'participant_count' => min(20, $live->getCapacity()),
             'start_time' => $startAt,
-            'end_time' => $startAt->addHours(2),
+            'end_time' => $endAt,
             'status' => Booking::STATUS_CHECKED_IN,
             'qr_token' => Str::random(40),
-            'checked_in_at' => $startAt->addMinutes(5),
+            'checked_in_at' => min($startAt->addMinutes(5), $now),
             'checked_out_at' => null,
         ]);
     }

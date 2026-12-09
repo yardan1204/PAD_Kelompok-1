@@ -82,6 +82,78 @@ final class OperatingHours
             && $end->lte(self::closesAt($start));
     }
 
+    /** Hari operasional berikutnya setelah $date (melewati hari libur), awal hari. */
+    public static function nextOperatingDay(CarbonInterface $date): CarbonImmutable
+    {
+        $day = CarbonImmutable::instance($date)->startOfDay()->addDay();
+        while (! self::isOperatingDay($day)) {
+            $day = $day->addDay();
+        }
+
+        return $day;
+    }
+
+    /** Hari operasional sebelum $date (melewati hari libur), awal hari. */
+    public static function previousOperatingDay(CarbonInterface $date): CarbonImmutable
+    {
+        $day = CarbonImmutable::instance($date)->startOfDay()->subDay();
+        while (! self::isOperatingDay($day)) {
+            $day = $day->subDay();
+        }
+
+        return $day;
+    }
+
+    /** Bulatkan ke bawah ke batas slot (detik 0), mis. 14.48 -> 14.30. */
+    public static function floorToSlot(CarbonInterface $at): CarbonImmutable
+    {
+        $at = CarbonImmutable::instance($at)->startOfMinute();
+        $minutes = $at->hour * 60 + $at->minute;
+
+        return $at->startOfDay()->addMinutes($minutes - $minutes % self::slotMinutes());
+    }
+
+    /** Bulatkan ke atas ke batas slot, mis. 16.48 -> 17.00 (yang sudah pas tidak berubah). */
+    public static function ceilToSlot(CarbonInterface $at): CarbonImmutable
+    {
+        $floor = self::floorToSlot($at);
+
+        return $floor->eq(CarbonImmutable::instance($at)) ? $floor : $floor->addMinutes(self::slotMinutes());
+    }
+
+    /** [start, end] pas slot, dalam satu hari operasional dan jam buka–tutup. */
+    public static function fitsSlots(CarbonInterface $start, CarbonInterface $end): bool
+    {
+        return self::isWithin($start, $end) && $end->gt($start)
+            && self::isOnSlotBoundary($start) && self::isOnSlotBoundary($end);
+    }
+
+    /**
+     * Slot terdekat yang valid untuk waktu lama yang tidak pas slot (form Ubah booking lama):
+     * mulai dibulatkan ke bawah, selesai ke atas, keduanya dipotong ke jam operasional hari mulai, selesai > mulai.
+     * Tanggal null bila hari mulai bukan hari operasional.
+     *
+     * @return array{date: ?string, start: string, end: string}
+     */
+    public static function snapToSlots(CarbonInterface $start, CarbonInterface $end): array
+    {
+        $day = CarbonImmutable::instance($start)->startOfDay();
+        $open = self::openingMinutes();
+        $close = self::closingMinutes();
+        $slot = self::slotMinutes();
+        $minutesOf = fn (CarbonImmutable $at) => (int) round($day->diffInMinutes($at, false));
+
+        $from = min(max($minutesOf(self::floorToSlot($start)), $open), $close - $slot);
+        $to = $end->isSameDay($start) ? $minutesOf(self::ceilToSlot($end)) : $close;
+        $to = min(max($to, $from + $slot), $close);
+
+        return [
+            'date' => self::isOperatingDay($day) ? $day->toDateString() : null,
+            'start' => self::format($from),
+            'end' => self::format($to),
+        ];
+    }
+
     /** "06.00–21.00" */
     public static function label(): string
     {
