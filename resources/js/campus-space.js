@@ -44,6 +44,9 @@
    - form[data-spa-submit] (GET) dimuat lewat navigasi SPA berskeleton; [data-month-form] menggabung Bulan+Tahun
      menjadi month=YYYY-MM; [data-spa-announce] di halaman baru dibacakan lewat aria-live.
    - filter faset Jelajahi Ruangan (form[data-facets-endpoint]) diambil ulang dari GET rooms.facets.
+   Inisialisasi: initGlobal() sekali per dokumen (listener document/window & elemen layout: konfirmasi, submit
+   loading, drawer, navigasi SPA); initPage(root) saat dimuat dan setelah tiap navigasi SPA (elemen di #main-content,
+   aman dipanggil berulang).
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -215,6 +218,10 @@
     }
 
     function enhanceForm(form) {
+        if (form.dataset.validateReady === 'true') {
+            return;
+        }
+        form.dataset.validateReady = 'true';
         var focusPending = false;
 
         syncRules(form);
@@ -253,24 +260,31 @@
     }
 
     // Konfirmasi sebelum aksi destruktif. Server tetap wajib memvalidasi aksi ini.
-    // Konfirmasi <form data-confirm="pesan"> memakai <dialog id="cs-confirm-dialog"> (x-confirm-dialog di layout).
+    // Konfirmasi <form data-confirm="pesan"> memakai <dialog id="cs-confirm-dialog"> (x-confirm-dialog di layout,
+    // di luar #main-content). Dipanggil SEKALI (initGlobal) dengan delegasi di document, dan form yang menunggu
+    // konfirmasi disimpan di satu tempat (pendingConfirmForm), sehingga tidak ada pengecek dobel setelah navigasi SPA.
     // Browser tanpa dukungan <dialog> jatuh ke window.confirm.
+    var pendingConfirmForm = null;
+
+    function submitConfirmed(form) {
+        form.dataset.confirmed = 'true';
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+    }
+
     function initConfirm() {
         var dialog = document.getElementById('cs-confirm-dialog');
         var supportsDialog = dialog && typeof dialog.showModal === 'function';
-        var pendingForm = null;
 
         if (supportsDialog) {
             dialog.addEventListener('close', function () {
-                var form = pendingForm;
-                pendingForm = null;
-                if (form && dialog.returnValue === 'confirm') {
-                    form.dataset.confirmed = 'true';
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
+                var form = pendingConfirmForm;
+                pendingConfirmForm = null;
+                if (form && form.isConnected && dialog.returnValue === 'confirm') {
+                    submitConfirmed(form);
                 }
             });
         }
@@ -281,20 +295,20 @@
                 return;
             }
             if (form.dataset.confirmed === 'true') {
-                delete form.dataset.confirmed;
+                // Pengiriman yang sudah dikonfirmasi: penanda dihapus setelah semua pengecek submit selesai.
+                window.setTimeout(function () { delete form.dataset.confirmed; }, 0);
                 return;
             }
             event.preventDefault();
 
             if (!supportsDialog) {
                 if (window.confirm(form.dataset.confirm)) {
-                    form.dataset.confirmed = 'true';
-                    form.submit();
+                    submitConfirmed(form);
                 }
                 return;
             }
 
-            pendingForm = form;
+            pendingConfirmForm = form;
             dialog.querySelector('[data-confirm-message]').textContent = form.dataset.confirm;
             dialog.returnValue = '';
             dialog.showModal();
@@ -302,12 +316,13 @@
     }
 
     // Dialog dengan form sendiri (mis. Tolak + alasan): [data-dialog-open="id"] membuka, [data-dialog-close] menutup.
-    function initDialogs() {
-        document.querySelectorAll('[data-dialog-open]').forEach(function (button) {
+    function initDialogs(root) {
+        root.querySelectorAll('[data-dialog-open]').forEach(function (button) {
             var dialog = document.getElementById(button.getAttribute('data-dialog-open'));
-            if (!dialog || typeof dialog.showModal !== 'function') {
+            if (!dialog || typeof dialog.showModal !== 'function' || button.dataset.dialogReady === 'true') {
                 return;
             }
+            button.dataset.dialogReady = 'true';
             button.hidden = false;
             button.addEventListener('click', function () {
                 dialog.showModal();
@@ -317,15 +332,23 @@
                 }
             });
         });
-        document.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
+        root.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
+            if (button.dataset.dialogReady === 'true') {
+                return;
+            }
+            button.dataset.dialogReady = 'true';
             button.addEventListener('click', function () {
                 button.closest('dialog').close();
             });
         });
     }
 
-    function initPrint() {
-        document.querySelectorAll('[data-print]').forEach(function (button) {
+    function initPrint(root) {
+        root.querySelectorAll('[data-print]').forEach(function (button) {
+            if (button.dataset.printReady === 'true') {
+                return;
+            }
+            button.dataset.printReady = 'true';
             button.hidden = false;
             button.addEventListener('click', function () { window.print(); });
         });
@@ -465,8 +488,12 @@
     }
 
     // Tombol × pada pesan flash ([data-dismiss] di dalam [data-dismissible]).
-    function initDismiss() {
-        document.querySelectorAll('[data-dismissible] [data-dismiss]').forEach(function (button) {
+    function initDismiss(root) {
+        root.querySelectorAll('[data-dismissible] [data-dismiss]').forEach(function (button) {
+            if (button.dataset.dismissReady === 'true') {
+                return;
+            }
+            button.dataset.dismissReady = 'true';
             button.hidden = false;
             button.addEventListener('click', function () {
                 var box = button.closest('[data-dismissible]');
@@ -478,12 +505,13 @@
     }
 
     // Pratinjau foto sebelum diunggah: input[data-photo-input] -> img[data-photo-preview] di form yang sama.
-    function initPhotoPreview() {
-        document.querySelectorAll('input[data-photo-input]').forEach(function (input) {
+    function initPhotoPreview(root) {
+        root.querySelectorAll('input[data-photo-input]').forEach(function (input) {
             var preview = input.form && input.form.querySelector('img[data-photo-preview]');
-            if (!preview || !window.URL) {
+            if (!preview || !window.URL || input.dataset.photoReady === 'true') {
                 return;
             }
+            input.dataset.photoReady = 'true';
             input.addEventListener('change', function () {
                 var file = input.files && input.files[0];
                 if (!file || file.type.indexOf('image/') !== 0) {
@@ -1274,8 +1302,8 @@
     // opsi Jenis/Unit/Fasilitas, batas Peserta, dan jumlah ruangan diambil ulang dari GET rooms.facets.
     // Opsi berjumlah 0 dinonaktifkan & dipindah ke bawah; opsi terpilih tidak pernah dihapus.
     // Dropdown faset sendiri diterapkan otomatis (data-auto-submit), sehingga hasilnya dirender ulang server.
-    function initRoomFacets() {
-        document.querySelectorAll('form[data-facets-endpoint]').forEach(function (form) {
+    function initRoomFacets(root) {
+        root.querySelectorAll('form[data-facets-endpoint]').forEach(function (form) {
             if (form.dataset.facetsReady === 'true' || !window.fetch) {
                 return;
             }
@@ -1339,15 +1367,15 @@
         });
     }
 
-    function initSearchComboboxes() {
-        document.querySelectorAll('[data-search-combobox]').forEach(setupCombobox);
+    function initSearchComboboxes(root) {
+        root.querySelectorAll('[data-search-combobox]').forEach(setupCombobox);
     }
 
     // form[data-spa-submit] (GET): query string rapi — kolom kosong tidak ikut, dan pada [data-month-form]
     // dropdown Bulan (m) + Tahun (y) digabung menjadi month=YYYY-MM (URL bisa dibagikan). Tanpa JS, server
     // tetap menerima m & y.
-    function initFormQuery() {
-        document.querySelectorAll('form[data-spa-submit]').forEach(function (form) {
+    function initFormQuery(root) {
+        root.querySelectorAll('form[data-spa-submit]').forEach(function (form) {
             if (form.dataset.formQueryReady === 'true') {
                 return;
             }
@@ -1376,8 +1404,8 @@
 
     // <select data-auto-submit>: kirim form terkait (atribut form="..") saat pilihan berubah (mis. urutan ruang).
     // Tanpa JS, pengguna menekan tombol kirim form seperti biasa.
-    function initAutoSubmit() {
-        document.querySelectorAll('[data-auto-submit]').forEach(function (field) {
+    function initAutoSubmit(root) {
+        root.querySelectorAll('[data-auto-submit]').forEach(function (field) {
             if (field.dataset.autoSubmitReady === 'true' || !field.form) {
                 return;
             }
@@ -1577,22 +1605,6 @@
             });
         }
 
-        function reinitializeUi() {
-            initSubmitLoading();
-            initPhotoPreview();
-            initConfirm();
-            initPrint();
-            initAutoRefresh();
-            initDrawer();
-            initDismiss();
-            initDialogs();
-            initSearchComboboxes();
-            initAutoSubmit();
-            initFormQuery();
-            initRoomFacets();
-            document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
-        }
-
         // Halaman baru menandai ringkasannya dengan [data-spa-announce]; teks itu dibacakan lewat live region
         // global (live region di dalam konten yang baru diganti tidak dibacakan pembaca layar).
         function announcePage(root) {
@@ -1694,8 +1706,12 @@
                     return;
                 }
 
+                // Inisialisasi elemen halaman baru tepat setelah konten diganti (di dalam callback View Transition,
+                // yang berjalan asinkron).
                 var applyContent = function () {
                     mainContent.innerHTML = newMain.innerHTML;
+                    initPage(mainContent);
+                    announcePage(mainContent);
                 };
 
                 // Tautan ber-hash (mis. sel kalender -> #detail-heading): fokus ke target, bukan awal konten.
@@ -1720,9 +1736,6 @@
                     applyContent();
                     focusTarget();
                 }
-
-                reinitializeUi();
-                announcePage(mainContent);
             })
             .catch(function (err) {
                 if (err.name === 'AbortError') {
@@ -1801,31 +1814,35 @@
         });
     }
 
-    function init() {
+    // Sekali per pemuatan dokumen: listener di document/window dan elemen layout di luar #main-content.
+    function initGlobal() {
         initNetworkAwareSkeleton();
         initSpaNavigation();
         initSubmitLoading();
-        initPhotoPreview();
         initConfirm();
-        initPrint();
         initAutoRefresh();
         initDrawer();
-        initDismiss();
-        initDialogs();
-        initSearchComboboxes();
-        initAutoSubmit();
-        initFormQuery();
-        initRoomFacets();
-        document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
+    }
 
-        // Fokus ke field pertama yang ditandai galat oleh server setelah redirect.
-        var firstInvalid = document.querySelector('form [aria-invalid="true"]');
-        if (firstInvalid) {
-            firstInvalid.focus();
-        }
+    // Per halaman: elemen di dalam root (#main-content setelah navigasi SPA, atau document saat dimuat).
+    // Setiap fungsi aman dipanggil berulang (penanda data-*-ready / data-enhanced per elemen).
+    function initPage(root) {
+        initPhotoPreview(root);
+        initPrint(root);
+        initDismiss(root);
+        initDialogs(root);
+        initSearchComboboxes(root);
+        initAutoSubmit(root);
+        initFormQuery(root);
+        initRoomFacets(root);
+        root.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
 
         // <details data-focus-on-open>: fokus ke isian pertama saat panel dibuka (form Reject).
-        document.querySelectorAll('details[data-focus-on-open]').forEach(function (details) {
+        root.querySelectorAll('details[data-focus-on-open]').forEach(function (details) {
+            if (details.dataset.focusReady === 'true') {
+                return;
+            }
+            details.dataset.focusReady = 'true';
             details.addEventListener('toggle', function () {
                 if (details.open) {
                     // Lewati input hidden (_token dari @csrf) yang tidak bisa difokus.
@@ -1836,6 +1853,17 @@
                 }
             });
         });
+    }
+
+    function init() {
+        initGlobal();
+        initPage(document);
+
+        // Fokus ke field pertama yang ditandai galat oleh server setelah redirect.
+        var firstInvalid = document.querySelector('form [aria-invalid="true"]');
+        if (firstInvalid) {
+            firstInvalid.focus();
+        }
     }
 
     if (document.readyState === 'loading') {
