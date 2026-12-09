@@ -5,11 +5,16 @@
        $filters        ['q', 'type', 'min_capacity', 'facility', 'unit'] nilai filter aktif (E4)
        $sort           urutan aktif (name | capacity | popular); $sortLabels Room::SORT_LABELS
        $types          Room::TYPE_LABELS (kunci => label)
-       $units          AcademicUnit (id, code, name) untuk filter "Unit / Gedung"
-       $facilityNames  daftar nama fasilitas unik; $facilityCounts [nama => jumlah ruang] (query agregat)
-     "Cari ruangan" = <x-search-combobox source="rooms">: saran GET rooms.suggest (ruangan & fasilitas, maks. 8),
-     pencarian terakhir (localStorage); tanpa JS tetap input pencarian GET biasa. "Fasilitas" = combobox lokal
-     di atas <select name="facility">. Urutan (sort) ikut form filter lewat atribut form="rooms-filter".
+       $units          AcademicUnit (id, code, name) untuk badge unit terfilter & chip
+       $facets         RoomFacetService::facets(): types/units/facilities [{value,label,count}] (jumlah tanpa dimensinya
+                       sendiri; opsi 0 di bawah & nonaktif kecuali sedang terpilih), capacity[min,max], total
+       $facilityNames  nama fasilitas (kontrak lama view)
+     "Cari ruangan" = <x-search-combobox source="rooms">: fokus/klik -> pencarian terakhir + "Semua ruangan (N)"
+     (GET rooms.suggest, 20 per halaman, dimuat saat di-scroll, sesuai filter lain); mengetik -> saran toleran
+     (huruf besar/kecil, spasi/tanda hubung/titik, singkatan). Tanpa JS tetap input pencarian GET biasa.
+     Jenis, Unit, Fasilitas, Urutkan diterapkan otomatis (data-auto-submit + navigasi SPA); tombol "Cari" untuk
+     kata kunci & Peserta. Facets diambil ulang dari GET rooms.facets saat Peserta/kata kunci diubah.
+     Urutan (sort) ikut form filter lewat atribut form="rooms-filter".
      Chip filter aktif bisa dihapus satu per satu; semua filter lewat query string dan bertahan saat paginasi.
      Kelola ruang (ubah/hapus/fasilitas) ada di Ruangan & Foto (rooms.manage). --}}
 @extends('layouts.app')
@@ -46,41 +51,45 @@
 @section('content')
     {{-- Filter (E4): GET query string, bertahan saat paginasi --}}
     {{-- "Reset filter" ada di baris chip filter aktif (di bawah), agar kolom filter tetap satu baris. --}}
-    <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang">
+    <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang"
+                  data-spa-submit data-facets-endpoint="{{ route('rooms.facets') }}">
         <x-search-combobox class="md:col-span-2" id="filter-q" name="q" label="Cari ruangan" source="rooms"
                            :endpoint="route('rooms.suggest')" recent-key="cs-recent-room-searches"
                            :value="$filters['q'] ?? ''" placeholder="Nama, kode, jenis, unit, atau fasilitas…" />
         <div>
             <label for="filter-type" class="cs-form-label">Jenis</label>
-            <select id="filter-type" name="type" class="cs-form-control">
+            <select id="filter-type" name="type" class="cs-form-control" data-auto-submit data-facet="types">
                 <option value="">Semua jenis</option>
-                @foreach ($types ?? [] as $value => $label)
-                    <option value="{{ $value }}" @selected(($filters['type'] ?? null) === $value)>{{ $label }}</option>
+                @foreach ($facets['types'] as $option)
+                    @php $selected = ($filters['type'] ?? null) === $option['value']; @endphp
+                    <option value="{{ $option['value'] }}" @selected($selected) @disabled($option['count'] === 0 && ! $selected)>{{ $option['label'] }} ({{ $option['count'] }})</option>
                 @endforeach
             </select>
         </div>
         <div>
             <label for="filter-unit" class="cs-form-label">Unit / Gedung</label>
-            <select id="filter-unit" name="unit" class="cs-form-control">
+            <select id="filter-unit" name="unit" class="cs-form-control" data-auto-submit data-facet="units">
                 <option value="">Semua unit</option>
-                @foreach ($units ?? [] as $unit)
-                    <option value="{{ $unit->id }}" @selected(($filters['unit'] ?? null) === $unit->id)>{{ $unit->name }}</option>
+                @foreach ($facets['units'] as $option)
+                    @php $selected = ($filters['unit'] ?? null) === $option['value']; @endphp
+                    <option value="{{ $option['value'] }}" @selected($selected) @disabled($option['count'] === 0 && ! $selected)>{{ $option['label'] }} ({{ $option['count'] }})</option>
                 @endforeach
             </select>
         </div>
         <div>
             <label for="filter-capacity" class="cs-form-label">Peserta</label>
             <input id="filter-capacity" name="min_capacity" type="number" min="1" step="1" inputmode="numeric"
-                   value="{{ $filters['min_capacity'] ?? '' }}" placeholder="Jumlah" class="cs-form-control">
+                   value="{{ $filters['min_capacity'] ?? '' }}" class="cs-form-control" data-facet-capacity
+                   @if ($facets['capacity']['max']) max="{{ $facets['capacity']['max'] }}" placeholder="Maks. {{ $facets['capacity']['max'] }}"
+                   @else placeholder="Jumlah" @endif>
         </div>
         <x-search-combobox id="filter-facility-search" label="Fasilitas" source="select" select="filter-facility"
                            :min-chars="0" placeholder="Semua fasilitas">
-            <select id="filter-facility" name="facility" class="cs-form-control">
+            <select id="filter-facility" name="facility" class="cs-form-control" data-auto-submit data-facet="facilities">
                 <option value="" data-label="">Semua fasilitas</option>
-                @foreach ($facilityNames ?? [] as $name)
-                    <option value="{{ $name }}" data-label="{{ $name }}" @selected(($filters['facility'] ?? null) === $name)>
-                        {{ $name }} ({{ $facilityCounts[$name] ?? 0 }})
-                    </option>
+                @foreach ($facets['facilities'] as $option)
+                    @php $selected = ($filters['facility'] ?? null) === $option['value']; @endphp
+                    <option value="{{ $option['value'] }}" data-label="{{ $option['label'] }}" @selected($selected) @disabled($option['count'] === 0 && ! $selected)>{{ $option['label'] }} ({{ $option['count'] }})</option>
                 @endforeach
             </select>
         </x-search-combobox>
@@ -89,7 +98,7 @@
     <section aria-labelledby="rooms-heading">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite">
+                <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite" data-spa-announce data-facet-total>
                     {{ $rooms->total() }} ruangan ditemukan{{ filled($filters['q'] ?? null) ? " untuk '{$filters['q']}'" : '' }}
                 </h2>
                 @if ($activeUnit)

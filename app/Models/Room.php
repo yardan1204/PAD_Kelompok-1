@@ -140,35 +140,54 @@ class Room extends BaseCampusEntity
     }
 
     /**
-     * Kata kunci pencarian ruang (satu sumber untuk rooms.index, rooms.suggest, dan combobox booking):
+     * Kata kunci pencarian ruang (satu sumber untuk rooms.index, rooms.suggest, rooms.facets, dan combobox booking):
      * kode, nama, gedung, jenis (kunci atau label), unit akademik (kode/nama), dan nama fasilitas.
-     * Karakter wildcard % dan _ di kata kunci dicari apa adanya (di-escape).
+     * Pencocokan toleran: tidak peka huruf besar/kecil, spasi/tanda hubung/titik diabaikan ("lab101" cocok
+     * "FTE-LAB-101"), dan singkatan huruf awal kata nama ruang ("iot" cocok "Lab Internet of Things").
+     * Karakter % dan _ dicari apa adanya (di-escape).
      */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
-        $term = trim((string) $term);
+        $needle = self::normalizeTerm($term);
 
-        if ($term === '') {
+        if ($needle === '') {
             return $query;
         }
 
-        $pattern = self::likePattern($term);
+        $pattern = self::likePattern($needle);
         $types = collect(self::TYPE_LABELS)
-            ->filter(fn (string $label, string $type) => str_contains(mb_strtolower($label . ' ' . $type), mb_strtolower($term)))
+            ->filter(fn (string $label, string $type) => str_contains(self::normalizeTerm($label . $type), $needle))
             ->keys()
             ->all();
+        $acronyms = self::acronymMatches($needle);
 
-        return $query->where(function (Builder $w) use ($pattern, $types) {
+        return $query->where(function (Builder $w) use ($pattern, $types, $acronyms) {
             self::whereLike($w, 'code', $pattern, 'and');
             self::whereLike($w, 'name', $pattern);
             self::whereLike($w, 'building', $pattern);
-            $w->when($types, fn (Builder $q) => $q->orWhereIn('type', $types))
+            $w->when($types, fn (Builder $q) => $q->orWhereIn($q->qualifyColumn('type'), $types))
+                ->when($acronyms, fn (Builder $q) => $q->orWhereIn($q->qualifyColumn('id'), $acronyms))
                 ->orWhereHas('academicUnit', function (Builder $u) use ($pattern) {
                     self::whereLike($u, 'name', $pattern, 'and');
                     self::whereLike($u, 'code', $pattern);
                 })
                 ->orWhereHas('facilities', fn (Builder $f) => self::whereLike($f, 'name', $pattern, 'and'));
         });
+    }
+
+    /** Urutan relevansi kata kunci: awalan kode/nama yang cocok lebih dulu, lalu yang mengandung kata kunci. */
+    public function scopeOrderByRelevance(Builder $query, ?string $term): Builder
+    {
+        $needle = self::normalizeTerm($term);
+
+        if ($needle !== '') {
+            $prefix = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $needle) . '%';
+            $code = self::normalizedColumn($query, 'code');
+            $name = self::normalizedColumn($query, 'name');
+            $query->orderByRaw("case when {$code} like ? escape '!' or {$name} like ? escape '!' then 0 else 1 end", [$prefix, $prefix]);
+        }
+
+        return $query->orderBy($query->qualifyColumn('name'));
     }
 
     // rooms.index ?sort= ("popular" butuh withCount('bookings')); label di SORT_LABELS.
@@ -181,18 +200,58 @@ class Room extends BaseCampusEntity
         };
     }
 
-    /** Pola LIKE "mengandung" dengan % _ ! di-escape (ESCAPE '!' berlaku di MySQL & SQLite). */
+    /** Kata kunci ternormalisasi: huruf kecil, tanpa spasi, tanda hubung, dan titik. */
+    public static function normalizeTerm(?string $term): string
+    {
+        return (string) preg_replace('/[\s.\-]+/u', '', mb_strtolower(trim((string) $term)));
+    }
+
+    /** Pola LIKE "mengandung" untuk kata kunci ternormalisasi; % _ ! di-escape (ESCAPE '!' di MySQL & SQLite). */
     public static function likePattern(string $term): string
     {
         return '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term) . '%';
     }
 
-    /** where/orWhere "kolom LIKE pola ESCAPE '!'" (pola dari likePattern()). */
+    /** where/orWhere "kolom ternormalisasi LIKE pola ESCAPE '!'" (pola dari likePattern(normalizeTerm())). */
     public static function whereLike(Builder $query, string $column, string $pattern, string $boolean = 'or'): Builder
+    {
+        return $query->whereRaw(self::normalizedColumn($query, $column) . " like ? escape '!'", [$pattern], $boolean);
+    }
+
+    /** SQL kolom yang dinormalisasi sama seperti normalizeTerm(): lower + buang spasi, '-', '.'. */
+    private static function normalizedColumn(Builder $query, string $column): string
     {
         $wrapped = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn($column));
 
-        return $query->whereRaw("{$wrapped} like ? escape '!'", [$pattern], $boolean);
+        return "replace(replace(replace(lower({$wrapped}), ' ', ''), '-', ''), '.', '')";
+    }
+
+    /**
+     * Id ruang yang singkatan huruf awal kata namanya memuat kata kunci ("iot" -> "Lab Internet of Things").
+     * Hanya untuk kata kunci 2-6 huruf; membaca kolom id & name saja (bukan model), di-cache per kata kunci.
+     *
+     * @return list<int>
+     */
+    private static function acronymMatches(string $needle): array
+    {
+        static $cache = [];
+
+        if (! preg_match('/^\p{L}{2,6}$/u', $needle)) {
+            return [];
+        }
+
+        return $cache[$needle] ??= static::query()->toBase()->pluck('name', 'id')
+            ->filter(function ($name) use ($needle) {
+                $initials = collect(preg_split('/[\s\-.]+/u', mb_strtolower((string) $name), -1, PREG_SPLIT_NO_EMPTY))
+                    ->map(fn (string $word) => mb_substr($word, 0, 1))
+                    ->implode('');
+
+                return mb_strlen($initials) > 1 && str_contains($initials, $needle);
+            })
+            ->keys()
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
     }
 
     // Aksi "Perbarui QR": QR lama yang sudah tercetak tidak berlaku lagi.

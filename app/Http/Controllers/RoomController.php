@@ -11,11 +11,13 @@ use App\Models\AcademicUnit;
 use App\Models\Facility;
 use App\Models\Room;
 use App\Services\CalendarService;
+use App\Services\RoomFacetService;
 use App\Services\RoomService;
 use App\Services\RoomStatusService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use League\Flysystem\FilesystemException;
@@ -37,7 +39,7 @@ class RoomController extends Controller
      * unit akademik dan fasilitas terkait menggunakan paginasi.
      * Filter query string (q, type, min_capacity, facility, unit) & sort bertahan saat paginasi (E4).
      */
-    public function index(RoomIndexRequest $request): View
+    public function index(RoomIndexRequest $request, RoomFacetService $facetService): View
     {
         $filters = $request->filters();
         $sort = $request->sort();
@@ -49,13 +51,9 @@ class RoomController extends Controller
             ->paginate(12) // grid 3 kolom
             ->withQueryString();
 
-        // Jumlah ruang per fasilitas (satu query agregat) untuk opsi "Proyektor (12)".
-        $facilityCounts = Facility::query()
-            ->selectRaw('name, COUNT(DISTINCT room_id) as rooms_count')
-            ->groupBy('name')
-            ->orderBy('name')
-            ->pluck('rooms_count', 'name')
-            ->map(fn ($count) => (int) $count);
+        // Filter faset (jumlah per opsi tanpa dimensinya sendiri): data yang sama dengan GET rooms.facets,
+        // jadi halaman tetap benar tanpa JavaScript.
+        $facets = $facetService->facets($filters);
 
         return view('rooms.index', [
             'rooms' => $rooms,
@@ -65,40 +63,54 @@ class RoomController extends Controller
             'sortLabels' => Room::SORT_LABELS,
             'types' => Room::TYPE_LABELS,
             'units' => AcademicUnit::orderBy('name')->get(['id', 'code', 'name']),
-            'facilityNames' => $facilityCounts->keys(),
-            'facilityCounts' => $facilityCounts,
+            'facets' => $facets,
+            'facilityNames' => collect($facets['facilities'])->pluck('value'),
         ]);
     }
 
     /**
-     * Saran pencarian (combobox "Cari ruangan"): maksimal 8 saran — ruang (memakai scope pencarian
-     * yang sama dengan rooms.index) dan fasilitas yang namanya cocok. Kata kunci < 2 karakter: kosong.
+     * Saran combobox "Cari ruangan" (memakai Room::scopeFilter() yang sama dengan rooms.index):
+     * - kata kunci >= 2 karakter: maks. 8 saran — fasilitas yang cocok + ruang urut relevansi (awalan dulu);
+     * - tanpa kata kunci: "Semua ruangan" yang lolos filter lain, 20 per halaman (?page=).
      */
     public function suggest(RoomSuggestRequest $request): JsonResponse
     {
         $term = $request->term();
+        $filters = $request->filters();
+        $facilities = collect();
 
-        if (mb_strlen($term) < RoomSuggestRequest::MIN_CHARS) {
-            return response()->json(['query' => $term, 'rooms' => [], 'facilities' => [], 'total' => 0]);
+        if ($request->isSearch()) {
+            $facilities = Facility::query()
+                ->selectRaw('name, COUNT(DISTINCT room_id) as rooms_count')
+                ->whereIn('room_id', Room::query()->filter(Arr::except($filters, ['q', 'facility']))->select('rooms.id'))
+                ->where(fn ($q) => Room::whereLike($q, 'name', Room::likePattern(Room::normalizeTerm($term)), 'and'))
+                ->groupBy('name')
+                ->orderBy('name')
+                ->limit(RoomSuggestRequest::MAX_FACILITIES)
+                ->get();
+
+            $rooms = Room::with('academicUnit')
+                ->filter($filters)
+                ->orderByRelevance($term)
+                ->limit(RoomSuggestRequest::MAX_SUGGESTIONS - $facilities->count())
+                ->get();
+            $total = $rooms->count() + $facilities->count();
+            $hasMore = false;
+        } else {
+            $page = Room::with('academicUnit')
+                ->filter(Arr::except($filters, 'q'))
+                ->orderBy('name')
+                ->paginate(RoomSuggestRequest::PER_PAGE, ['*'], 'page', $request->page());
+            $rooms = $page->getCollection();
+            $total = $page->total();
+            $hasMore = $page->hasMorePages();
         }
 
-        $facilities = Facility::query()
-            ->selectRaw('name, COUNT(DISTINCT room_id) as rooms_count')
-            ->where(fn ($q) => Room::whereLike($q, 'name', Room::likePattern($term), 'and'))
-            ->groupBy('name')
-            ->orderBy('name')
-            ->limit(RoomSuggestRequest::MAX_FACILITIES)
-            ->get();
-
-        $rooms = Room::with('academicUnit')
-            ->filter(['q' => $term])
-            ->orderBy('name')
-            ->limit(RoomSuggestRequest::MAX_SUGGESTIONS - $facilities->count())
-            ->get();
         $statuses = $this->roomStatus->forRooms($rooms);
 
         return response()->json([
             'query' => $term,
+            'mode' => $request->isSearch() ? 'search' : 'all',
             'rooms' => $rooms->map(fn (Room $room) => [
                 'id' => $room->id,
                 'code' => (string) $room->code,
@@ -114,8 +126,16 @@ class RoomController extends Controller
                 'name' => (string) $facility->name,
                 'rooms_count' => (int) $facility->rooms_count,
             ])->values(),
-            'total' => $rooms->count() + $facilities->count(),
+            'total' => $total,
+            'page' => $request->isSearch() ? 1 : $request->page(),
+            'has_more' => $hasMore,
         ]);
+    }
+
+    /** Filter faset JSON (jumlah per jenis/unit/fasilitas, kapasitas min/max, total) untuk filter yang saling menyesuaikan. */
+    public function facets(RoomIndexRequest $request, RoomFacetService $facetService): JsonResponse
+    {
+        return response()->json($facetService->facets($request->filters()));
     }
 
     /**

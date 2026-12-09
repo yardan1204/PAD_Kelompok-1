@@ -59,8 +59,8 @@ class AppServiceProvider extends ServiceProvider
             ->by((string) ($request->user()?->id ?? $request->ip()))
             ->response($tooMany('Terlalu banyak pengajuan dalam 1 menit. Coba lagi sebentar lagi.')));
 
-        // JSON saran pencarian ruang: respons 429 bawaan (bukan redirect) karena dipanggil fetch().
-        RateLimiter::for('room-suggest', fn (Request $request) => Limit::perMinute(60)
+        // JSON pencarian ruang (rooms.suggest + rooms.facets): respons 429 bawaan (bukan redirect) karena dipanggil fetch().
+        RateLimiter::for('room-search', fn (Request $request) => Limit::perMinute(120)
             ->by((string) ($request->user()?->id ?? $request->ip())));
 
         RateLimiter::for('qr-scan', fn (Request $request) => Limit::perMinute(20)

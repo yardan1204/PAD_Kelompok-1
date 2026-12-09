@@ -63,11 +63,19 @@ Route::middleware(['auth', 'active'])->group(function () {
         'index',
     ])->name('rooms.index');
 
-    // Saran combobox "Cari ruangan" (JSON, maksimal 8 saran), dibatasi 60 permintaan/menit per user.
-    Route::get('/rooms/suggest', [
-        RoomController::class,
-        'suggest',
-    ])->middleware('throttle:room-suggest')->name('rooms.suggest');
+    // JSON pencarian Jelajahi Ruangan (dibatasi 120 permintaan/menit per user, dihitung bersama):
+    // saran combobox "Cari ruangan" & filter faset yang saling menyesuaikan.
+    Route::middleware('throttle:room-search')->group(function () {
+        Route::get('/rooms/suggest', [
+            RoomController::class,
+            'suggest',
+        ])->name('rooms.suggest');
+
+        Route::get('/rooms/facets', [
+            RoomController::class,
+            'facets',
+        ])->name('rooms.facets');
+    });
 
     Route::middleware('role:lab_head,admin')->group(function () {
         // "Ruangan & Foto": tabel data master untuk pengelola (rooms.index = Jelajahi Ruangan)
