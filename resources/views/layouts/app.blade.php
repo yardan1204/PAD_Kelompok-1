@@ -91,8 +91,7 @@
                         <p class="cs-sidebar-heading">Pengelolaan</p>
                         <ul class="cs-sidebar-list">
                             <x-sidebar-link route="rooms.manage" icon="building" :active="['rooms.manage', 'rooms.create', 'rooms.edit']">Ruangan &amp; Foto</x-sidebar-link>
-                            {{-- Belum ada halaman fasilitas global: menu menuju Ruangan & Foto (tombol Fasilitas per ruang). --}}
-                            <x-sidebar-link route="rooms.manage" icon="monitor" :active="['rooms.facilities.*', 'facilities.*']">Fasilitas</x-sidebar-link>
+                            <x-sidebar-link route="facilities.index" icon="monitor" :active="['facilities.*', 'rooms.facilities.*']">Fasilitas</x-sidebar-link>
                             <x-sidebar-link route="rooms.qr.index" icon="printer" active="rooms.qr.*">Cetak QR Ruangan</x-sidebar-link>
                             @if ($isAdmin)
                                 <x-sidebar-link route="admin.users.index" icon="users" active="admin.users.*">Pengguna</x-sidebar-link>

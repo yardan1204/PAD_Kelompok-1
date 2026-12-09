@@ -123,10 +123,15 @@ Route::middleware(['auth', 'active', 'sweep'])->group(function () {
             'destroy',
         ])->name('rooms.destroy');
 
-        // Fasilitas per ruang (C4)
-        Route::get('/rooms/{room}/facilities', [
+        // Fasilitas: halaman global semua ruang + per ruang (C4)
+        Route::get('/facilities', [
             FacilityController::class,
             'index',
+        ])->name('facilities.index');
+
+        Route::get('/rooms/{room}/facilities', [
+            FacilityController::class,
+            'roomIndex',
         ])->name('rooms.facilities.index');
 
         Route::post('/rooms/{room}/facilities', [

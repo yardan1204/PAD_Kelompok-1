@@ -9,6 +9,7 @@
     <x-page-header eyebrow="Data master" title="Ubah fasilitas." crumb="Fasilitas"
                    subtitle="{{ $facility->name }} · {{ $facility->room?->name }}">
         <x-slot:actions>
+            <a href="{{ route('facilities.index') }}" class="cs-btn cs-btn-ghost">Semua fasilitas</a>
             <a href="{{ route('rooms.facilities.index', $facility->room_id) }}" class="cs-btn cs-btn-secondary">Kembali ke fasilitas ruang</a>
         </x-slot:actions>
     </x-page-header>

@@ -1,5 +1,5 @@
-{{-- C4 · Kelola Fasilitas Ruang (rooms.facilities.index, pengelola/admin)
-     Variabel dari FacilityController@index:
+{{-- C4 · Kelola Fasilitas Ruang (rooms.facilities.index, pengelola/admin). Halaman semua ruang: facilities.index.
+     Variabel dari FacilityController@roomIndex:
        $room        Room
        $facilities  collection Facility milik ruang ini
        $statuses    Facility::STATUS_LABELS (available => Baik, damaged => Rusak, maintenance => Perawatan)
@@ -13,6 +13,7 @@
     <x-page-header eyebrow="Data master" title="Fasilitas {{ $room->name }}." crumb="Fasilitas"
                    subtitle="{{ $room->code }} · {{ $room->building }}. Catat jumlah dan kondisi setiap fasilitas ruang.">
         <x-slot:actions>
+            <a href="{{ route('facilities.index') }}" class="cs-btn cs-btn-ghost">Semua fasilitas</a>
             <a href="{{ route('rooms.manage') }}" class="cs-btn cs-btn-secondary">Kembali ke Ruangan &amp; Foto</a>
         </x-slot:actions>
     </x-page-header>
