@@ -109,6 +109,6 @@ class UiComponentsTest extends TestCase
         $this->assertStringContainsString('Berikutnya', $html);
         $this->assertStringContainsString('aria-current="page">1<', $html);
         $this->assertStringContainsString('type=laboratory&amp;page=2', $html);
-        $this->assertStringContainsString('placeholder="Maks. ', $html); // Peserta mengikuti kapasitas terbesar
+        $this->assertStringContainsString('max="48" placeholder="Maks. 48"', $html); // kapasitas terbesar (semua lab 48)
     }
 }
