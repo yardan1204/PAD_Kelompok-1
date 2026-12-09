@@ -10,6 +10,7 @@ use App\Http\Requests\RejectBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
+use App\Models\Room;
 use App\Services\BookingService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -93,12 +94,17 @@ class BookingController extends Controller
     {
         $rooms = $this->bookingService->roomsForBooking();
 
-        // ?room_id=.. dari detail ruang / kalender: ruang langsung terpilih bila ada & tidak maintenance.
+        // ?room_id=.. dari detail ruang / kalender: ruang langsung terpilih bila ada & tidak perawatan.
+        // Ruang perawatan tidak ada di $rooms: diabaikan dengan pesan (R5).
         $selected = $rooms->firstWhere('id', $request->integer('room_id'));
+        $maintenanceRoom = ! $selected && $request->filled('room_id')
+            ? Room::query()->whereKey($request->integer('room_id'))->where('status', Room::LIVE_MAINTENANCE)->first()
+            : null;
 
         return view('bookings.create', [
             'rooms' => $rooms,
-            'selectedRoomId' => $selected && $selected->getStatus() !== 'maintenance' ? $selected->id : null,
+            'selectedRoomId' => $selected?->id,
+            'maintenanceRoom' => $maintenanceRoom,
             'prefill' => $this->prefillFromDate($request),
         ]);
     }

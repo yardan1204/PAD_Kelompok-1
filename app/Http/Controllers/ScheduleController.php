@@ -46,7 +46,7 @@ class ScheduleController extends Controller
 
         return view('schedules.index', [
             'schedules' => $schedules,
-            'rooms' => Room::orderBy('name')->get(),
+            'rooms' => Room::query()->bookable()->orderBy('name')->get(),
             'month' => $month,
             'monthNames' => DateFormat::monthNames(),
             'years' => $calendar->yearRange($month),
@@ -90,7 +90,7 @@ class ScheduleController extends Controller
 
         return view('schedules.edit', [
             'schedule' => $schedule,
-            'rooms' => Room::orderBy('name')->get(),
+            'rooms' => Room::query()->bookable()->orderBy('name')->get(),
         ]);
     }
 

@@ -20,6 +20,23 @@
     $prefill = $prefill ?? null;
 @endphp
 
+@php
+    // Form Ubah: ruang booking ini kini perawatan (tidak ada di $rooms) -> peringatan, pilih ruang lain (R5).
+    $bookingRoomInMaintenance = $booking?->room?->getStatus() === \App\Models\Room::LIVE_MAINTENANCE;
+@endphp
+
+@if ($bookingRoomInMaintenance)
+    <div role="alert" class="cs-alert cs-alert-warning">
+        <span aria-hidden="true" class="cs-alert-icon">!</span>
+        <p>Ruang ini sedang perawatan, pilih ruang lain. ({{ $booking->room->code }} — {{ $booking->room->name }})</p>
+    </div>
+@elseif (! empty($maintenanceRoom))
+    <div role="status" class="cs-alert cs-alert-warning">
+        <span aria-hidden="true" class="cs-alert-icon">!</span>
+        <p>{{ $maintenanceRoom->code }} — {{ $maintenanceRoom->name }} sedang perawatan dan tidak dapat dipinjam. Pilih ruang lain.</p>
+    </div>
+@endif
+
 @if ($rooms->isEmpty())
     <div role="alert" class="cs-alert cs-alert-warning">
         <span aria-hidden="true" class="cs-alert-icon">!</span>
@@ -67,20 +84,18 @@
                 </x-slot:aside>
 
                 <select id="room_id" name="room_id" required class="cs-form-control"
-                        aria-describedby="room_id-hint @error('room_id') room_id-error @enderror"
-                        @error('room_id') aria-invalid="true" @enderror>
+                        @error('room_id') aria-describedby="room_id-error" aria-invalid="true" @enderror>
                     <option value="">— Pilih ruang —</option>
+                    {{-- Ruang perawatan tidak ada di $rooms (BookingService::roomsForBooking). --}}
                     @foreach ($rooms as $room)
                         <option value="{{ $room->id }}" data-capacity="{{ $room->getCapacity() }}"
                                 data-label="{{ $room->code }} — {{ $room->name }}"
-                                @selected($selectedRoom == $room->id)
-                                @disabled($room->getStatus() === 'maintenance' && $selectedRoom != $room->id)>
-                            {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }}){{ $room->getStatus() === \App\Models\Room::LIVE_MAINTENANCE ? ' · ' . \App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_MAINTENANCE] : '' }}
+                                @selected($selectedRoom == $room->id)>
+                            {{ $room->code }} — {{ $room->name }} (kapasitas {{ $room->getCapacity() }})
                         </option>
                     @endforeach
                 </select>
             </x-search-combobox>
-            <p id="room_id-hint" class="cs-form-hint">Ruang yang sedang perawatan tidak dapat dipilih.</p>
             <x-field-error for="room_id" />
         </div>
 

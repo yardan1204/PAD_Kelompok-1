@@ -123,6 +123,12 @@ class Room extends BaseCampusEntity
      *
      * @param array{q?:?string,type?:?string,min_capacity?:?int,facility?:?string,unit?:?int} $filters
      */
+    /** Ruang yang boleh dipinjam / dijadwalkan: bukan perawatan (R5). */
+    public function scopeBookable(Builder $query): Builder
+    {
+        return $query->where('status', '!=', self::LIVE_MAINTENANCE);
+    }
+
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query

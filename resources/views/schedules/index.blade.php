@@ -103,6 +103,12 @@
                                text="Kalender menampilkan jadwal kuliah, peminjaman yang disetujui, dan jumlah pengajuan yang menunggu untuk satu ruang." />
             </div>
         @else
+            @if ($selectedRoom->getStatus() === \App\Models\Room::LIVE_MAINTENANCE)
+                <p role="status" class="cs-alert cs-alert-warning">
+                    <span aria-hidden="true" class="cs-alert-icon">!</span>
+                    <span>{{ $roomLabel }} sedang perawatan dan tidak dapat dipinjam.</span>
+                </p>
+            @endif
             <p class="cs-month-summary">
                 <span class="cs-month-count" data-kind="approved">{{ $calendar['totals']['approved'] }} {{ mb_strtolower($countLabels['approved']) }}</span>
                 <span aria-hidden="true">·</span>
@@ -178,7 +184,7 @@
                                 · {{ $cell['counts']['pending'] }} pengajuan menunggu persetujuan · {{ now()->format('T') }}
                             </p>
                         </div>
-                        @if ($canBook && ! $cell['is_past'])
+                        @if ($canBook && ! $cell['is_past'] && $selectedRoom->getStatus() !== \App\Models\Room::LIVE_MAINTENANCE)
                             <a href="{{ route('bookings.create', ['date' => $key, 'room_id' => $selectedRoom->id]) }}" class="cs-btn cs-btn-primary">
                                 Ajukan peminjaman di tanggal ini
                             </a>

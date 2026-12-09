@@ -92,13 +92,12 @@ class BookingAvailabilityTest extends TestCase
             'F-CANCEL' => 'available',
             'B-BOOKED' => 'conflict',
             'C-CLASS' => 'conflict',
-            'D-MAINT' => 'maintenance',
-        ], $this->byCode($json)); // urutan: tersedia dulu, lalu bentrok, lalu perawatan
-        $this->assertSame(['total' => 6, 'available' => 3, 'slot_checked' => true], $json['meta']);
+        ], $this->byCode($json)); // urutan: tersedia dulu, lalu bentrok; ruang perawatan tidak dikirim (R5)
+        $this->assertSame(['total' => 5, 'available' => 3, 'slot_checked' => true], $json['meta']);
 
         $first = $json['data'][0];
         $this->assertSame(['id', 'code', 'name', 'capacity', 'type', 'type_label', 'unit', 'building', 'facilities',
-            'availability', 'availability_label', 'selectable'], array_keys($first));
+            'availability', 'availability_label'], array_keys($first));
     }
 
     public function test_hasil_endpoint_sama_dengan_cek_bentrok_saat_pengajuan(): void
@@ -107,10 +106,6 @@ class BookingAvailabilityTest extends TestCase
         $service = app(BookingService::class);
 
         foreach ($json['data'] as $room) {
-            if (! $room['selectable']) {
-                continue;
-            }
-
             try {
                 $service->submitBooking($this->borrower, [
                     'room_id' => $room['id'], 'purpose' => 'Uji', 'participant_count' => 5,
@@ -123,17 +118,15 @@ class BookingAvailabilityTest extends TestCase
         }
     }
 
-    public function test_ruang_perawatan_tidak_bisa_dipilih_dan_tanpa_slot_status_belum_dicek(): void
+    public function test_ruang_perawatan_tidak_dikirim_dan_tanpa_slot_status_belum_dicek(): void
     {
         $json = $this->availability();
         $rooms = collect($json['data'])->keyBy('code');
 
-        $this->assertFalse($rooms['D-MAINT']['selectable']);
-        $this->assertSame('maintenance', $rooms['D-MAINT']['availability']);
-        $this->assertTrue($rooms['A-FREE']['selectable']);
+        $this->assertArrayNotHasKey('D-MAINT', $rooms->all());
         $this->assertSame('unknown', $rooms['A-FREE']['availability']);
         $this->assertFalse($json['meta']['slot_checked']);
-        $this->assertSame('D-MAINT', $json['data'][5]['code']);
+        $this->assertSame(5, $json['meta']['total']);
     }
 
     public function test_pencarian_kode_nama_tipe_unit_gedung_fasilitas_dan_kapasitas(): void

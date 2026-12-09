@@ -806,7 +806,7 @@
         },
 
         // Form peminjaman: ruang dari bookings.availability (q, min_capacity, start, end), ruang tersedia
-        // diutamakan, ruang perawatan tidak bisa dipilih; data-capacity di <option> tetap dipakai cek kapasitas.
+        // diutamakan; ruang perawatan tidak dikirim server. data-capacity di <option> tetap dipakai cek kapasitas.
         'booking-rooms': function (cb) {
             var capacity = cb.box.querySelector('[data-combobox-capacity]');
             var start = document.getElementById(cb.box.dataset.start);
@@ -831,7 +831,11 @@
                     option.textContent = room.code + ' — ' + room.name;
                     cb.select.appendChild(option);
                 }
-                option.disabled = false;
+                // Opsi yang dinonaktifkan server tidak diaktifkan kembali (dulu: option.disabled = false, R5).
+                if (option.disabled) {
+                    cb.announce(room.code + ' tidak dapat dipilih.');
+                    return;
+                }
                 option.dataset.capacity = String(room.capacity);
                 option.dataset.label = room.code + ' — ' + room.name;
                 cb.setSelect(option.value);
@@ -886,8 +890,6 @@
                                         title: room.name,
                                         meta: ['Kapasitas ' + room.capacity, room.type_label, room.unit, room.building].filter(Boolean),
                                         badge: { text: room.availability_label, status: room.availability },
-                                        disabled: !room.selectable,
-                                        disabledMessage: room.code + ' sedang perawatan dan tidak dapat dipilih.',
                                         selected: String(room.id) === cb.select.value,
                                         highlight: params.get('q') || '',
                                         run: function () { choose(room); }

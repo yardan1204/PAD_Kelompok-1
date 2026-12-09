@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\BookingException;
 use App\Models\Booking;
+use App\Models\Room;
 use App\Models\Schedule;
 use Carbon\Carbon;
 
@@ -24,6 +25,7 @@ class ScheduleService
      */
     public function create(array $data): Schedule
     {
+        $this->assertRoomBookable((int) $data['room_id']);
         $this->assertNoConflict((int) $data['room_id'], $data['start_time'], $data['end_time']);
 
         return Schedule::create([
@@ -36,6 +38,7 @@ class ScheduleService
     public function update(Schedule $schedule, array $data): Schedule
     {
         if ($schedule->status !== self::STATUS_CANCELLED) {
+            $this->assertRoomBookable((int) $data['room_id']);
             $this->assertNoConflict((int) $data['room_id'], $data['start_time'], $data['end_time'], $schedule->id);
         }
 
@@ -49,6 +52,14 @@ class ScheduleService
         $schedule->update(['status' => self::STATUS_CANCELLED]);
 
         return $schedule;
+    }
+
+    /** Ruang perawatan tidak bisa diberi jadwal (pesan sama dengan pengajuan booking, R5). @throws BookingException */
+    public function assertRoomBookable(int $roomId): void
+    {
+        if (Room::query()->whereKey($roomId)->value('status') === Room::LIVE_MAINTENANCE) {
+            throw BookingException::roomUnderMaintenance();
+        }
     }
 
     /** @throws BookingException */

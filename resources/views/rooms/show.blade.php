@@ -76,7 +76,7 @@
                             <li class="cs-badge" data-status="{{ $facility->getStatus() === 'available' ? 'completed' : $facility->getStatus() }}">
                                 {{ $facility->name }} · {{ $facility->getQuantity() }}
                                 @if ($facility->getStatus() !== 'available')
-                                    ({{ \App\Models\Facility::STATUS_LABELS[$facility->getStatus()] }})
+                                    (fasilitas {{ mb_strtolower(\App\Models\Facility::STATUS_LABELS[$facility->getStatus()]) }})
                                 @endif
                             </li>
                         @endforeach

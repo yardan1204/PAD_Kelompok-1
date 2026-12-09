@@ -23,14 +23,12 @@ class BookingService
     // Ketersediaan ruang pada slot terpilih untuk combobox form peminjaman (bookings.availability).
     public const AVAILABILITY_AVAILABLE = 'available';
     public const AVAILABILITY_CONFLICT = 'conflict';
-    public const AVAILABILITY_MAINTENANCE = 'maintenance';
     public const AVAILABILITY_UNKNOWN = 'unknown';
 
     public const AVAILABILITY_LABELS = [
         self::AVAILABILITY_AVAILABLE => 'Tersedia pada slot ini',
         self::AVAILABILITY_UNKNOWN => 'Isi waktu untuk cek ketersediaan',
         self::AVAILABILITY_CONFLICT => 'Bentrok pada slot ini',
-        self::AVAILABILITY_MAINTENANCE => 'Sedang perawatan',
     ];
 
     // Label status di board "Sedang berlangsung".
@@ -109,16 +107,16 @@ class BookingService
             ->get();
     }
 
-    /** Ruangan untuk pilihan di form peminjaman. */
+    /** Ruangan untuk pilihan di form peminjaman & jadwal: ruang perawatan tidak ditampilkan sama sekali (R5). */
     public function roomsForBooking(): EloquentCollection
     {
-        return Room::orderBy('name')->get();
+        return Room::query()->bookable()->orderBy('name')->get();
     }
 
     /**
      * Ruang yang cocok dengan pencarian, ditandai tersedia/bentrok pada [start, end), ruang tersedia lebih dulu.
      * Bentrok memakai aturan yang sama dengan pengajuan (Booking::overlappingSchedules / overlappingBookings),
-     * dihitung untuk semua ruang dalam 2 query (bukan per ruang). Ruang perawatan tidak bisa dipilih.
+     * dihitung untuk semua ruang dalam 2 query (bukan per ruang). Ruang perawatan tidak ikut (R5).
      *
      * @param array{q?:?string,min_capacity?:?int,start?:?CarbonInterface,end?:?CarbonInterface} $filters
      * @return SupportCollection<int, array<string, mixed>>
@@ -139,13 +137,13 @@ class BookingService
 
         return Room::query()
             ->with(['academicUnit', 'facilities'])
+            ->bookable()
             ->search($filters['q'] ?? null)
             ->when($filters['min_capacity'] ?? null, fn ($q, $min) => $q->where('capacity', '>=', (int) $min))
             ->orderBy('code')
             ->get()
             ->map(function (Room $room) use ($hasSlot, $conflicts) {
                 $availability = match (true) {
-                    $room->getStatus() === 'maintenance' => self::AVAILABILITY_MAINTENANCE,
                     ! $hasSlot => self::AVAILABILITY_UNKNOWN,
                     $conflicts->has($room->id) => self::AVAILABILITY_CONFLICT,
                     default => self::AVAILABILITY_AVAILABLE,
@@ -163,7 +161,6 @@ class BookingService
                     'facilities' => $room->facilities->pluck('name')->unique()->values()->all(),
                     'availability' => $availability,
                     'availability_label' => self::AVAILABILITY_LABELS[$availability],
-                    'selectable' => $availability !== self::AVAILABILITY_MAINTENANCE,
                 ];
             })
             ->sortBy(fn (array $room) => sprintf('%d|%s', $order[$room['availability']], $room['code']))
@@ -335,6 +332,7 @@ class BookingService
         string $qrToken,
         ?CarbonInterface $at = null
     ): Booking {
+        $this->checkRoomAvailability($booking->room()->firstOrFail());
         $booking->performQrCheckIn($qrToken, $at);
 
         return $booking;
@@ -400,6 +398,11 @@ class BookingService
         $open = $approved->first(
             fn (Booking $b) => $now->gte($b->checkInOpensAt()) && $now->lte($b->checkInClosesAt())
         );
+
+        // Ruang perawatan: tidak boleh check-in (check-out di atas tetap boleh untuk menutup sesi).
+        if ($open && $room->getStatus() === Room::LIVE_MAINTENANCE) {
+            return ScanResult::denied(BookingException::roomUnderMaintenance()->getMessage(), $open);
+        }
 
         if ($open) {
             return ScanResult::checkIn(
@@ -546,7 +549,7 @@ class BookingService
 
     private function checkRoomAvailability(Room $room): void
     {
-        if ($room->getStatus() === 'maintenance') {
+        if ($room->getStatus() === Room::LIVE_MAINTENANCE) {
             throw BookingException::roomUnderMaintenance();
         }
     }

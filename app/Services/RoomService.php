@@ -57,6 +57,24 @@ class RoomService
     }
 
     /**
+     * Booking pending/approved mendatang (belum mulai) di ruang ini. Ditampilkan sebagai peringatan saat ruang
+     * berstatus perawatan agar pengelola menolak/membatalkan manual; TIDAK dibatalkan otomatis (R5).
+     */
+    public function upcomingBookingsInMaintenance(Room $room): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($room->getStatus() !== Room::LIVE_MAINTENANCE) {
+            return new \Illuminate\Database\Eloquent\Collection();
+        }
+
+        return $room->bookings()
+            ->with('user')
+            ->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_APPROVED])
+            ->where('start_time', '>', now())
+            ->orderBy('start_time')
+            ->get();
+    }
+
+    /**
      * Hapus ruang. Ditolak bila masih ada booking (FK bookings.room_id restrictOnDelete):
      * booking aktif harus diselesaikan dulu; riwayat booking menjaga laporan utilisasi.
      * Jadwal & fasilitas ikut terhapus (cascade).

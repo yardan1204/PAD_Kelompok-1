@@ -194,6 +194,7 @@ class RoomController extends Controller
             'room' => $room,
             'academicUnits' => AcademicUnit::orderBy('name')->get(),
             'types' => Room::TYPE_LABELS,
+            'affectedBookings' => $this->roomService->upcomingBookingsInMaintenance($room),
         ]);
     }
 
@@ -211,6 +212,13 @@ class RoomController extends Controller
 
             return back()->withInput($request->except('photo'))
                 ->with('error', 'Perubahan ruang gagal disimpan. Coba lagi; pilih kembali foto jika ada.');
+        }
+
+        // Ruang kini perawatan & masih ada booking mendatang: kembali ke form ubah yang menampilkan daftarnya (R5).
+        if ($this->roomService->upcomingBookingsInMaintenance($room)->isNotEmpty()) {
+            return redirect()
+                ->route('rooms.edit', $room)
+                ->with('success', "Ruang {$room->name} berhasil diperbarui. Tinjau peminjaman mendatang di ruang ini.");
         }
 
         return redirect()

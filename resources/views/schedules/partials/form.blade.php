@@ -6,6 +6,13 @@
     $schedule = $schedule ?? null;
 @endphp
 
+@if ($schedule?->room?->getStatus() === \App\Models\Room::LIVE_MAINTENANCE)
+    <div role="alert" class="cs-alert cs-alert-warning mb-0">
+        <span aria-hidden="true" class="cs-alert-icon">!</span>
+        <p>Ruang ini sedang perawatan, pilih ruang lain. ({{ $schedule->room->code }} — {{ $schedule->room->name }})</p>
+    </div>
+@endif
+
 @if ($rooms->isEmpty())
     <div role="alert" class="cs-alert cs-alert-warning mb-0">
         <span aria-hidden="true" class="cs-alert-icon">!</span>
