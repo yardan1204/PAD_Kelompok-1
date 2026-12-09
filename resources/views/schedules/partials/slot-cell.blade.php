@@ -29,7 +29,7 @@
         @if ($bookable)
             <a href="{{ $bookUrl($day['key'], $cell['time']) }}" class="cs-slot-link">
                 <span class="cs-slot-title">Diajukan</span>
-                <span class="cs-slot-meta">Ajukan juga<span class="sr-only"> {{ $range }}; slot ini sudah diajukan peminjam lain dan bisa bentrok</span></span>
+                <span class="cs-slot-meta">Ajukan juga<span class="sr-only"> {{ $range }}; slot ini sudah diajukan dan menunggu persetujuan, pengajuan baru bisa bentrok</span></span>
             </a>
         @else
             <span class="cs-slot-title">Diajukan</span>
