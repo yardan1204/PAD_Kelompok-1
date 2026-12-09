@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Data kalender mingguan untuk halaman Jadwal Ruangan. */
+/** Data kalender mingguan (CalendarService::week) — kegiatan per hari: jadwal kuliah + peminjaman disetujui. */
 class WeeklyCalendarTest extends TestCase
 {
     use RefreshDatabase;
@@ -47,8 +47,9 @@ class WeeklyCalendarTest extends TestCase
         $booking('2026-11-12 13:00', 'Masih pending', Booking::STATUS_PENDING);
         $booking('2026-11-12 15:00', 'Ditolak', Booking::STATUS_REJECTED);
 
-        $this->actingAs($user);
-        $week = $this->get(route('schedules.index'))->assertOk()->assertViewHas('eventTypes')->viewData('week');
+        // Halaman Jadwal Ruangan kini memakai kalender bulanan per ruang (MonthlyCalendarTest);
+        // aturan kegiatan per hari tetap diuji langsung di service.
+        $week = app(CalendarService::class)->week();
 
         $this->assertSame('2026-11-09', $week['start']->toDateString());
         $this->assertSame('2026-11-15', $week['end']->toDateString());

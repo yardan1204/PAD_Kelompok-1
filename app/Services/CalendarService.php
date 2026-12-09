@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Models\Schedule;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -89,9 +90,10 @@ class CalendarService
     }
 
     /**
-     * Kalender satu bulan dalam grid minggu penuh (Senin-Minggu, sama dengan week()).
-     * Jumlah dihitung dengan query agregat GROUP BY tanggal mulai dalam rentang grid
-     * (3 query, tanpa memuat model), opsional dibatasi satu ruang.
+     * Kalender satu bulan dalam grid minggu penuh (Senin-Minggu, sama dengan week()) untuk SATU ruang.
+     * Jumlah dihitung dengan query agregat GROUP BY tanggal mulai dalam rentang grid (3 query, tanpa
+     * memuat model). Tanpa ruang ($roomId null) tidak ada query: grid saja dengan jumlah 0, karena
+     * hitungan gabungan semua ruang tidak bisa dipakai untuk melihat apakah satu ruang kosong.
      *
      * @return array{month: CarbonInterface, start: CarbonInterface, end: CarbonInterface,
      *               totals: array{approved: int, pending: int},
@@ -104,18 +106,11 @@ class CalendarService
         $start = $month->copy()->startOfWeek();
         $end = $month->copy()->endOfMonth()->endOfWeek();
 
-        $schedules = $this->countPerDay(
-            Schedule::query()->where('status', '!=', 'cancelled'),
-            $start, $end, $roomId
-        );
-        $approved = $this->countPerDay(
-            Booking::query()->whereIn('status', self::VISIBLE_BOOKING_STATUSES),
-            $start, $end, $roomId
-        );
-        $pending = $this->countPerDay(
-            Booking::query()->where('status', Booking::STATUS_PENDING),
-            $start, $end, $roomId
-        );
+        [$schedules, $approved, $pending] = $roomId === null ? [[], [], []] : [
+            $this->countPerDay(Schedule::query()->where('status', '!=', 'cancelled'), $start, $end, $roomId),
+            $this->countPerDay(Booking::query()->whereIn('status', self::VISIBLE_BOOKING_STATUSES), $start, $end, $roomId),
+            $this->countPerDay(Booking::query()->where('status', Booking::STATUS_PENDING), $start, $end, $roomId),
+        ];
 
         $today = now()->startOfDay();
         $totals = [self::COUNT_APPROVED => 0, self::COUNT_PENDING => 0];
@@ -151,6 +146,41 @@ class CalendarService
             'totals' => $totals,
             'weeks' => array_values($weeks),
         ];
+    }
+
+    /**
+     * Kegiatan satu ruang per tanggal (Y-m-d => Collection kegiatan, urut jam) dalam grid bulan $date:
+     * jadwal kuliah + peminjaman disetujui (pending tidak dirinci). Untuk detail tanggal di kalender bulanan.
+     *
+     * @return array<string, Collection>
+     */
+    public function monthEvents(CarbonInterface $date, int $roomId): array
+    {
+        $start = $date->copy()->startOfMonth()->startOfDay()->startOfWeek();
+        $end = $date->copy()->endOfMonth()->endOfWeek();
+
+        return $this->events($start, $end, $roomId)
+            ->filter(fn (array $e) => $e['start']->between($start, $end))
+            ->groupBy(fn (array $e) => $e['start']->toDateString())
+            ->map(fn (Collection $events) => $events->values())
+            ->all();
+    }
+
+    /**
+     * Pilihan tahun kalender: dari tahun data jadwal/peminjaman paling awal sampai tahun ini + 1
+     * (tahun yang sedang ditampilkan selalu ikut).
+     *
+     * @return list<int>
+     */
+    public function yearRange(?CarbonInterface $include = null): array
+    {
+        $now = now()->year;
+        $first = collect([Schedule::query()->min('start_time'), Booking::query()->min('start_time')])
+            ->filter()
+            ->map(fn ($at) => CarbonImmutable::parse($at)->year)
+            ->min() ?? $now;
+
+        return range(min($first, $now, $include?->year ?? $now), max($now + 1, $include?->year ?? $now));
     }
 
     /**

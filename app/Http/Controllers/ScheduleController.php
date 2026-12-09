@@ -10,6 +10,7 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Services\CalendarService;
 use App\Services\ScheduleService;
+use App\Support\DateFormat;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -30,7 +31,8 @@ class ScheduleController extends Controller
     /**
      * Menampilkan daftar jadwal perkuliahan/praktikum terurut berdasarkan waktu mulai,
      * beserta daftar ruang untuk form tambah jadwal (A5 / BE-03).
-     * Kalender bulanan: ?month=YYYY-MM, ?date=YYYY-MM-DD (detail minggu tanggal itu), ?room_id=.
+     * Kalender bulanan satu ruang: ?month=YYYY-MM & ?room_id= (ScheduleIndexRequest).
+     * Tanpa ruang terpilih tidak ada query agregat; view menampilkan empty state.
      */
     public function index(ScheduleIndexRequest $request, CalendarService $calendar): View
     {
@@ -38,23 +40,21 @@ class ScheduleController extends Controller
             ->orderBy('start_time')
             ->paginate(10);
 
-        $roomId = $request->roomId();
         $month = $request->month();
-        // Detail kegiatan: tanggal terpilih, atau hari ini bila bulan berjalan, atau tanggal 1.
-        $selectedDate = $request->selectedDate()
-            ?? ($month->isSameMonth(now()) ? now()->startOfDay() : $month);
+        $calendarRooms = Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name', 'status']);
+        $selectedRoom = $calendarRooms->firstWhere('id', $request->roomId());
 
         return view('schedules.index', [
             'schedules' => $schedules,
             'rooms' => Room::orderBy('name')->get(),
-            'calendarRooms' => Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name']),
-            'month' => $calendar->month($month, $roomId),
-            'selectedDate' => $selectedDate,
-            'dateInput' => $request->selectedDate()?->toDateString(),
-            'roomId' => $roomId,
+            'month' => $month,
+            'monthNames' => DateFormat::monthNames(),
+            'years' => $calendar->yearRange($month),
+            'calendarRooms' => $calendarRooms,
+            'selectedRoom' => $selectedRoom,
+            'calendar' => $selectedRoom ? $calendar->month($month, $selectedRoom->id) : null,
+            'dayEvents' => $selectedRoom ? $calendar->monthEvents($month, $selectedRoom->id) : [],
             'countLabels' => CalendarService::COUNT_LABELS,
-            // Detail: minggu dari tanggal terpilih (jadwal kuliah + peminjaman disetujui per hari).
-            'week' => $calendar->week($selectedDate, $roomId),
             'eventTypes' => CalendarService::TYPE_LABELS,
         ]);
     }

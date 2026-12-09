@@ -52,14 +52,21 @@ class BorrowerPagesTest extends TestCase
             ->assertSee('placeholder="Jumlah"', false);
     }
 
-    public function test_kalender_minggu_berjalan_menandai_hari_ini_dan_legenda(): void
+    public function test_kalender_meminta_ruang_lalu_menandai_hari_ini_dan_jenis_kegiatan(): void
     {
         $this->get(route('schedules.index'))
-            ->assertSee('09 Nov – 15 Nov 2026')
-            ->assertSee('aria-current="date"', false)
-            ->assertSee('Jadwal kuliah')
-            ->assertSee('Peminjaman disetujui')
+            ->assertSee('November 2026')
+            ->assertSee('Pilih ruang untuk melihat jadwalnya.')
+            ->assertDontSee('aria-current="date"', false)
             ->assertDontSee('Kelola jadwal');
+
+        // R3 (TULT-0819) punya jadwal kuliah Statistika Industri minggu ini (DemoCampusSeeder).
+        $room = \App\Models\Room::where('code', 'TULT-0819')->firstOrFail();
+        $this->get(route('schedules.index', ['room_id' => $room->id]))
+            ->assertSee('aria-current="date"', false)
+            ->assertSee('di TULT-0819 — R3 · November 2026')
+            ->assertSee('Statistika Industri')
+            ->assertSee('Jadwal kuliah');
     }
 
     public function test_detail_peminjaman_menampilkan_timeline_dan_kode_cadangan(): void

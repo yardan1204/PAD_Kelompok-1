@@ -39,7 +39,9 @@
      "select" (filter lokal opsi <select>, mis. Fasilitas), "booking-rooms" (GET bookings.availability).
      Mode select: <select> asli tetap membawa nilai (data-capacity tetap dipakai cek kapasitas) dan tampil
      lagi sebagai fallback bila data gagal dimuat.
-   - <select data-auto-submit> mengirim form terkait saat berubah (urutan Jelajahi Ruangan).
+   - <select data-auto-submit> mengirim form terkait saat berubah (kalender, filter Jelajahi Ruangan).
+   - form[data-spa-submit] (GET) dimuat lewat navigasi SPA berskeleton; [data-month-form] menggabung Bulan+Tahun
+     menjadi month=YYYY-MM; [data-spa-announce] di halaman baru dibacakan lewat aria-live.
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -1166,6 +1168,37 @@
         document.querySelectorAll('[data-search-combobox]').forEach(setupCombobox);
     }
 
+    // form[data-spa-submit] (GET): query string rapi — kolom kosong tidak ikut, dan pada [data-month-form]
+    // dropdown Bulan (m) + Tahun (y) digabung menjadi month=YYYY-MM (URL bisa dibagikan). Tanpa JS, server
+    // tetap menerima m & y.
+    function initFormQuery() {
+        document.querySelectorAll('form[data-spa-submit]').forEach(function (form) {
+            if (form.dataset.formQueryReady === 'true') {
+                return;
+            }
+            form.dataset.formQueryReady = 'true';
+            form.addEventListener('formdata', function (event) {
+                var data = event.formData;
+                var entries = [];
+                data.forEach(function (value, key) { entries.push([key, value]); });
+                var month = null;
+                if (form.hasAttribute('data-month-form') && data.get('m') && data.get('y')) {
+                    month = data.get('y') + '-' + String(data.get('m')).padStart(2, '0');
+                }
+                entries.forEach(function (entry) { data.delete(entry[0]); });
+                if (month) {
+                    data.append('month', month);
+                }
+                entries.forEach(function (entry) {
+                    if (entry[1] === '' || (month && (entry[0] === 'm' || entry[0] === 'y'))) {
+                        return;
+                    }
+                    data.append(entry[0], entry[1]);
+                });
+            });
+        });
+    }
+
     // <select data-auto-submit>: kirim form terkait (atribut form="..") saat pilihan berubah (mis. urutan ruang).
     // Tanpa JS, pengguna menekan tombol kirim form seperti biasa.
     function initAutoSubmit() {
@@ -1380,7 +1413,27 @@
             initDialogs();
             initSearchComboboxes();
             initAutoSubmit();
+            initFormQuery();
             document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
+        }
+
+        // Halaman baru menandai ringkasannya dengan [data-spa-announce]; teks itu dibacakan lewat live region
+        // global (live region di dalam konten yang baru diganti tidak dibacakan pembaca layar).
+        function announcePage(root) {
+            var source = root.querySelector('[data-spa-announce]');
+            if (!source) {
+                return;
+            }
+            var live = document.getElementById('cs-spa-live');
+            if (!live) {
+                live = document.createElement('div');
+                live.id = 'cs-spa-live';
+                live.className = 'sr-only';
+                live.setAttribute('aria-live', 'polite');
+                document.body.appendChild(live);
+            }
+            live.textContent = '';
+            window.setTimeout(function () { live.textContent = source.textContent.replace(/\s+/g, ' ').trim(); }, 50);
         }
 
         var currentAbortController = null;
@@ -1413,7 +1466,11 @@
             }
 
             if (pushState !== false) {
-                window.history.pushState({ url: url }, '', url);
+                // Hash dipasang setelah konten dimuat (focusTarget) agar CSS :target ikut aktif.
+                var pageUrl = url.split('#')[0];
+                window.history.pushState({ url: pageUrl }, '', pageUrl);
+                var parsed = new URL(pageUrl, window.location.origin);
+                lastPage = parsed.pathname + parsed.search;
             }
 
             // Tutup drawer ponsel bila sedang terbuka
@@ -1469,6 +1526,9 @@
                 var focusTarget = function () {
                     var hash = new URL(url, window.location.origin).hash;
                     var target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+                    if (target && window.location.hash !== hash) {
+                        window.location.hash = hash;
+                    }
                     if (target && target.hasAttribute('tabindex')) {
                         target.focus();
                         target.scrollIntoView({ block: 'start' });
@@ -1486,6 +1546,7 @@
                 }
 
                 reinitializeUi();
+                announcePage(mainContent);
             })
             .catch(function (err) {
                 if (err.name === 'AbortError') {
@@ -1539,7 +1600,27 @@
             navigateTo(anchor.href, true);
         });
 
+        // Form GET [data-spa-submit] (filter kalender & Jelajahi Ruangan): muat hasil lewat navigasi SPA
+        // berskeleton, URL ikut berubah sehingga bisa dibagikan dan tombol Back berfungsi.
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (e.defaultPrevented || !form.matches('form[data-spa-submit]')
+                || (form.getAttribute('method') || 'get').toLowerCase() !== 'get') {
+                return;
+            }
+            e.preventDefault();
+            var params = new URLSearchParams(new FormData(form)).toString(); // memicu event formdata
+            navigateTo(form.action.split('?')[0] + (params ? '?' + params : ''), true);
+        });
+
+        var lastPage = window.location.pathname + window.location.search;
         window.addEventListener('popstate', function () {
+            var page = window.location.pathname + window.location.search;
+            // Back/Forward yang hanya berganti hash (#hari-...): biarkan browser, tidak perlu memuat ulang.
+            if (page === lastPage) {
+                return;
+            }
+            lastPage = page;
             navigateTo(window.location.href, false);
         });
     }
@@ -1557,6 +1638,7 @@
         initDialogs();
         initSearchComboboxes();
         initAutoSubmit();
+        initFormQuery();
         document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
 
         // Fokus ke field pertama yang ditandai galat oleh server setelah redirect.

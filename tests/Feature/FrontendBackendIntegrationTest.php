@@ -281,7 +281,7 @@ class FrontendBackendIntegrationTest extends TestCase
             ->assertViewHasAll(['rooms', 'liveStatuses', 'filters', 'types', 'facilityNames']);
         $this->get(route('rooms.create'))->assertOk()->assertViewHasAll(['academicUnits', 'types']);
         $this->get(route('schedules.index'))->assertOk()
-            ->assertViewHasAll(['schedules', 'rooms', 'week', 'eventTypes']);
+            ->assertViewHasAll(['schedules', 'rooms', 'month', 'monthNames', 'years', 'calendarRooms', 'calendar', 'eventTypes']);
         $this->get(route('dashboard.utilization'))->assertOk()
             ->assertViewHasAll(['period', 'summary', 'rooms', 'underutilized', 'overutilized']);
         $this->getJson(route('dashboard.utilization'))->assertOk()

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
@@ -61,6 +62,17 @@ final class DateFormat
     public static function monthYearLong(CarbonInterface $at): string
     {
         return $at->locale('id')->isoFormat('MMMM YYYY');
+    }
+
+    /** [1 => 'Januari', ..., 12 => 'Desember'] (dropdown bulan kalender) */
+    public static function monthNames(): array
+    {
+        $names = [];
+        foreach (range(1, 12) as $month) {
+            $names[$month] = CarbonImmutable::create(2000, $month, 1)->locale('id')->isoFormat('MMMM');
+        }
+
+        return $names;
     }
 
     /** Senin, 7 Desember 2026 (label aksesibel sel kalender) */

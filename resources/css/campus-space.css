@@ -992,6 +992,8 @@
         color: var(--cs-color-text-primary);
         font-size: var(--cs-text-body);
         line-height: 1.25rem;
+        /* Tinggi sama untuk input & select (select memakai line-height bawaan browser), agar label sebaris. */
+        min-height: calc(1.25rem + 2 * var(--cs-space-2) + 2px);
     }
 
     .cs-form-control::placeholder {
@@ -1787,12 +1789,6 @@
         background-color: var(--cs-color-primary-soft);
     }
 
-    /* Hari terpilih di detail minggu (dari klik sel kalender bulanan) */
-    .cs-calendar-day[data-selected='true'] {
-        border-color: var(--cs-color-secondary);
-        box-shadow: inset 0 0 0 1px var(--cs-color-secondary);
-    }
-
     /* ---------- Kalender bulanan (schedules.index) ----------
        Toolbar (Hari ini, ‹ ›, judul, lompat tanggal, filter ruang, muat ulang) + grid 7 kolom.
        < 768px: grid menjadi daftar tanggal yang memiliki kegiatan (sel kosong & di luar bulan disembunyikan).
@@ -1806,21 +1802,7 @@
         margin-bottom: var(--cs-space-4);
     }
 
-    .cs-month-nav {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--cs-space-2);
-    }
-
-    .cs-month-arrow {
-        min-width: 2.25rem;
-        font-size: 1.25rem;
-        line-height: 1;
-    }
-
     .cs-month-title {
-        margin-left: var(--cs-space-2);
         color: var(--cs-color-text-primary);
         font-size: 1.5rem;
         font-weight: var(--cs-font-weight-extrabold);
@@ -1835,7 +1817,7 @@
     @media (width >= 40rem) {
         .cs-month-filter {
             width: auto;
-            grid-template-columns: auto minmax(12rem, 16rem) auto;
+            grid-template-columns: auto auto minmax(14rem, 22rem) auto;
             align-items: end;
         }
     }
@@ -1934,11 +1916,6 @@
         color: var(--cs-color-surface);
     }
 
-    .cs-month-cell[data-selected='true'] .cs-month-link {
-        border-color: var(--cs-color-secondary);
-        box-shadow: inset 0 0 0 1px var(--cs-color-secondary);
-    }
-
     .cs-month-cell[data-in-month='false'] .cs-month-link {
         background-color: var(--cs-color-surface-muted);
     }
@@ -1951,6 +1928,25 @@
         margin-top: var(--cs-space-3);
         color: var(--cs-color-text-muted);
         font-size: var(--cs-text-caption);
+    }
+
+    /* Detail tanggal: satu panel per tanggal, tampil saat dipilih lewat anchor (#hari-YYYY-MM-DD, tanpa JS). */
+    .cs-day-detail {
+        display: none;
+        scroll-margin-top: var(--cs-space-6);
+    }
+
+    .cs-day-detail:target {
+        display: block;
+    }
+
+    .cs-day-details-hint {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-day-details:has(.cs-day-detail:target) .cs-day-details-hint {
+        display: none;
     }
 
     /* < 768px: daftar tanggal yang memiliki kegiatan di bulan aktif */

@@ -8,9 +8,10 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Query string kalender Jadwal Ruangan: month=YYYY-MM, date=YYYY-MM-DD, room_id.
- * Nilai yang formatnya salah TIDAK menggagalkan halaman (tanpa redirect/500): nilai itu
- * diabaikan sehingga kalender kembali ke bulan berjalan / semua ruang.
+ * Query string kalender Jadwal Ruangan: month=YYYY-MM (bisa dibagikan), room_id.
+ * Tanpa JavaScript, dropdown Bulan & Tahun terkirim sebagai m=1..12 & y=YYYY dan digabung menjadi month.
+ * Nilai yang tidak valid diabaikan (tanpa redirect/500): kembali ke bulan berjalan / belum ada ruang terpilih.
+ * Parameter lama `date` tidak dipakai lagi (detail tanggal memakai anchor #hari-YYYY-MM-DD).
  */
 class ScheduleIndexRequest extends FormRequest
 {
@@ -23,35 +24,29 @@ class ScheduleIndexRequest extends FormRequest
     {
         return [
             'month' => ['nullable', 'date_format:Y-m', 'after_or_equal:2000-01', 'before_or_equal:2100-12'],
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2100-12-31'],
+            'm' => ['nullable', 'integer', 'between:1,12'],
+            'y' => ['nullable', 'integer', 'between:2000,2100'],
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
         ];
     }
 
-    // Kalender hanya tampilan baca: query yang salah cukup diabaikan (lihat filters()).
+    // Kalender hanya tampilan baca: query yang salah cukup diabaikan.
     protected function failedValidation(Validator $validator): void
     {
     }
 
-    /** Tanggal terpilih (detail kegiatan), null bila tidak ada / tidak valid. */
-    public function selectedDate(): ?CarbonInterface
-    {
-        $date = $this->validValue('date');
-
-        return $date ? CarbonImmutable::createFromFormat('!Y-m-d', $date) : null;
-    }
-
-    /** Bulan yang ditampilkan: dari date, lalu month, lalu bulan berjalan. */
+    /** Bulan yang ditampilkan: ?month, lalu ?m & ?y, lalu bulan berjalan. */
     public function month(): CarbonInterface
     {
-        if ($date = $this->selectedDate()) {
-            return $date->startOfMonth();
+        if ($month = $this->validValue('month')) {
+            return CarbonImmutable::createFromFormat('!Y-m', $month);
         }
 
-        $month = $this->validValue('month');
+        $m = $this->validValue('m');
+        $y = $this->validValue('y');
 
-        return $month
-            ? CarbonImmutable::createFromFormat('!Y-m', $month)
+        return $m !== null && $y !== null
+            ? CarbonImmutable::create((int) $y, (int) $m, 1)
             : CarbonImmutable::now()->startOfMonth();
     }
 
