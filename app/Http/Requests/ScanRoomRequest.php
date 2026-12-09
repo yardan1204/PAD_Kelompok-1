@@ -6,8 +6,8 @@ use App\Models\Booking;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Check-in / check-out hasil scan QR ruangan. auto=1: dikirim otomatis (pemindai / halaman hasil), bukan tombol.
- * Kepemilikan booking dicek BookingService::scanRoom (hanya booking milik user login).
+ * Tombol konfirmasi check-in / check-out di halaman scan (R3): confirm_token sekali pakai dari halaman konfirmasi.
+ * Kepemilikan, kedaluwarsa, dan status booking dicek BookingService::confirmScan.
  */
 class ScanRoomRequest extends FormRequest
 {
@@ -19,7 +19,15 @@ class ScanRoomRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'auto' => ['nullable', 'boolean'],
+            'confirm_token' => ['required', 'string', 'size:40'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'confirm_token.required' => 'Konfirmasi tidak valid. Pindai ulang QR ruangan untuk melanjutkan.',
+            'confirm_token.size' => 'Konfirmasi tidak valid. Pindai ulang QR ruangan untuk melanjutkan.',
         ];
     }
 }

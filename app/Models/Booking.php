@@ -268,7 +268,7 @@ class Booking extends BaseCampusEntity
     }
 
     // Check-in tanpa token booking: dipakai alur scan QR ruangan, yang sudah
-    // memastikan pemilik booking & ruangannya di BookingService::scanRoom.
+    // memastikan pemilik booking & ruangannya di BookingService::confirmScan.
     public function performCheckIn(?CarbonInterface $at = null): void
     {
         if ($this->getStatus() !== self::STATUS_APPROVED) {

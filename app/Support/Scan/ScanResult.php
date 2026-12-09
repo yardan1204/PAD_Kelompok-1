@@ -13,36 +13,38 @@ final class ScanResult
     public const ACTION_CHECK_IN = 'check_in';
     public const ACTION_CHECK_OUT = 'check_out';
 
-    // Jeda pengaman: scan ulang dalam jeda ini setelah check-in tidak langsung check-out (cegah dobel).
-    public const RECENT_CHECK_IN_SECONDS = 60;
+    public const ACTION_LABELS = [
+        self::ACTION_CHECK_IN => 'Check-in',
+        self::ACTION_CHECK_OUT => 'Check-out',
+    ];
+
+    // Umur token konfirmasi (R3): tombol "Ya, check-in/check-out sekarang" hanya berlaku sesingkat ini.
+    public const CONFIRM_TTL_SECONDS = 120;
 
     /**
-     * @param bool $autoConfirm aksi boleh dijalankan otomatis oleh scan (false: butuh tombol manual,
-     *                          mis. baru saja check-in)
-     * @param bool $performed   aksi sudah tercatat (hasil BookingService::scanRoom)
+     * @param bool $performed aksi sudah tercatat (hasil BookingService::confirmScan)
      */
     private function __construct(
         public readonly ?string $action,
         public readonly ?Booking $booking,
         public readonly string $message,
-        public readonly bool $autoConfirm = true,
         public readonly bool $performed = false,
     ) {
     }
 
     public static function checkIn(Booking $booking, string $message, bool $performed = false): self
     {
-        return new self(self::ACTION_CHECK_IN, $booking, $message, true, $performed);
+        return new self(self::ACTION_CHECK_IN, $booking, $message, $performed);
     }
 
-    public static function checkOut(Booking $booking, string $message, bool $autoConfirm = true, bool $performed = false): self
+    public static function checkOut(Booking $booking, string $message, bool $performed = false): self
     {
-        return new self(self::ACTION_CHECK_OUT, $booking, $message, $autoConfirm, $performed);
+        return new self(self::ACTION_CHECK_OUT, $booking, $message, $performed);
     }
 
     public static function denied(string $message, ?Booking $booking = null): self
     {
-        return new self(null, $booking, $message, false);
+        return new self(null, $booking, $message);
     }
 
     public function isAllowed(): bool

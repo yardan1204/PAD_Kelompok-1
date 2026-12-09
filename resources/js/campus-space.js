@@ -1940,22 +1940,6 @@
 
     // Per halaman: elemen di dalam root (#main-content setelah navigasi SPA, atau document saat dimuat).
     // Setiap fungsi aman dipanggil berulang (penanda data-*-ready / data-enhanced per elemen).
-    // Halaman hasil pindai QR (scan.room): form[data-auto-confirm] (POST auto=1) dikirim sendiri saat dimuat,
-    // sehingga check-in / check-out tercatat tanpa klik tambahan. GET halaman itu sendiri tidak mengubah data.
-    function initAutoConfirm(root) {
-        root.querySelectorAll('form[data-auto-confirm]').forEach(function (form) {
-            if (form.dataset.autoConfirmReady === 'true') {
-                return;
-            }
-            form.dataset.autoConfirmReady = 'true';
-            window.setTimeout(function () {
-                if (form.isConnected) {
-                    form.submit();
-                }
-            }, 300);
-        });
-    }
-
     // Form booking/jadwal [data-booking-slots] (R2): setelah ruang & tanggal dipilih, ambil rooms.slots lalu
     // nonaktifkan jam mulai yang terisi (jadwal/booking disetujui) atau sudah lewat; jam selesai tidak boleh melewati
     // slot terisi berikutnya. "Diajukan" (pending orang lain) tetap bisa dipilih dengan label peringatan.
@@ -2069,7 +2053,6 @@
     }
 
     function initPage(root) {
-        initAutoConfirm(root);
         initBookingSlots(root);
         initPhotoPreview(root);
         initPrint(root);

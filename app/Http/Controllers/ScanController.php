@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Alur QR per ruangan (check-in & check-out otomatis):
- *   GET  /scan                 halaman pemindai kamera + input manual; QR terbaca -> POST langsung (auto=1)
- *   GET  /scan/{room:qr_token} hasil pindai (kamera bawaan ponsel / kode cadangan). TIDAK mengubah data;
- *                              halaman mengirim POST auto=1 sendiri saat dimuat bila evaluasinya boleh otomatis
- *   POST /scan/{room:qr_token} jalankan check-in / check-out; auto=1 tidak check-out bila baru saja check-in
+ * Alur QR per ruangan dengan konfirmasi tombol (R3):
+ *   GET  /scan                 halaman pemindai kamera + input manual; QR terbaca -> buka halaman konfirmasi (GET)
+ *   GET  /scan/{room:qr_token} halaman KONFIRMASI (dari pemindai, kamera bawaan ponsel, atau kode cadangan).
+ *                              TIDAK mengubah data; membuat token konfirmasi sekali pakai (±2 menit)
+ *   POST /scan/{room:qr_token} tombol "Ya, check-in/check-out sekarang": validasi token lalu jalankan aksinya
  * Hasil (berhasil / ditolak + alasan) tampil di halaman hasil beserta tautan ke detail peminjaman.
+ * Check-out otomatis & ghost booking tetap oleh BookingStatusSweeper.
  * Seluruh logika ada di BookingService; controller hanya meneruskan dan merespons.
  */
 class ScanController extends Controller
@@ -66,26 +67,31 @@ class ScanController extends Controller
             ]);
         }
 
+        $result = $this->bookingService->evaluateScan($request->user(), $room);
+
         return view('scan.show', [
             'room' => $room,
-            'result' => $this->bookingService->evaluateScan($request->user(), $room),
+            'result' => $result,
             'done' => null,
+            // Token sekali pakai untuk tombol konfirmasi (hanya bila ada aksi yang boleh dilakukan).
+            'confirmToken' => $result->isAllowed()
+                ? $this->bookingService->issueScanConfirmation($request->user(), $room, $result)
+                : null,
         ]);
     }
 
     public function confirm(ScanRoomRequest $request, Room $room): RedirectResponse
     {
         try {
-            $result = $this->bookingService->scanRoom($request->user(), $room, null, $request->boolean('auto'));
+            $result = $this->bookingService->confirmScan(
+                $request->user(),
+                $room,
+                $request->validated('confirm_token')
+            );
         } catch (BookingException $exception) {
             return redirect()
                 ->route('scan.room', $room)
                 ->with('error', $exception->getMessage());
-        }
-
-        // Scan otomatis yang tidak dijalankan (baru saja check-in): kembali ke hasil evaluasi + tombol manual.
-        if (! $result->performed) {
-            return redirect()->route('scan.room', $room);
         }
 
         return redirect()

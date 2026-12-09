@@ -134,13 +134,15 @@ class BookingQrFlowTest extends TestCase
         $booking = $this->booking(Booking::STATUS_APPROVED);
         $this->at('13:50');
 
-        // Halaman hasil (GET) mengirim POST otomatis; tombol konfirmasi hanya di <noscript>.
-        $this->actingAs($this->owner)->get(route('scan.room', $this->room))
+        // Halaman konfirmasi (GET) tidak mengubah data; tombol "Ya, check-in sekarang" membawa token sekali pakai.
+        $token = $this->actingAs($this->owner)->get(route('scan.room', $this->room))
             ->assertOk()
-            ->assertSee('data-auto-confirm', false)
-            ->assertSee('Konfirmasi Check-in');
+            ->assertDontSee('data-auto-confirm', false)
+            ->assertSee('Ya, check-in sekarang')
+            ->viewData('confirmToken');
+        $this->assertSame(Booking::STATUS_APPROVED, $booking->fresh()->status);
 
-        $this->post(route('scan.confirm', $this->room), ['auto' => 1])
+        $this->post(route('scan.confirm', $this->room), ['confirm_token' => $token])
             ->assertRedirect(route('scan.room', $this->room))
             ->assertSessionHas('scan_done');
 
@@ -159,9 +161,9 @@ class BookingQrFlowTest extends TestCase
         $this->actingAs($intruder)->get(route('scan.room', $this->room))
             ->assertOk()
             ->assertSee('Tidak ada peminjaman Anda yang disetujui untuk ruang R1 hari ini.')
-            ->assertDontSee('Konfirmasi Check-in');
+            ->assertDontSee('Ya, check-in sekarang');
 
-        $this->post(route('scan.confirm', $this->room))
+        $this->post(route('scan.confirm', $this->room), ['confirm_token' => str_repeat('x', 40)])
             ->assertRedirect(route('scan.room', $this->room))
             ->assertSessionHas('error');
 
@@ -178,10 +180,9 @@ class BookingQrFlowTest extends TestCase
         $this->at('13:30');
 
         $this->actingAs($this->owner)->get(route('scan.room', $this->room))
-            ->assertSee('Belum waktunya check-in, mulai 13.45 WIB.');
-
-        $this->post(route('scan.confirm', $this->room))
-            ->assertSessionHas('error', 'Belum waktunya check-in, mulai 13.45 WIB.');
+            ->assertSee('Belum waktunya check-in, mulai 13.45 WIB.')
+            ->assertViewHas('confirmToken', null)
+            ->assertDontSee('name="confirm_token"', false);
 
         $this->assertSame(Booking::STATUS_APPROVED, $booking->fresh()->status);
     }
@@ -211,11 +212,11 @@ class BookingQrFlowTest extends TestCase
         ]);
         $this->at('15:30');
 
-        $this->actingAs($this->owner)->get(route('scan.room', $this->room))
-            ->assertSee('data-auto-confirm', false)
-            ->assertSee('Konfirmasi Check-out');
+        $token = $this->actingAs($this->owner)->get(route('scan.room', $this->room))
+            ->assertSee('Ya, check-out sekarang')
+            ->viewData('confirmToken');
 
-        $this->post(route('scan.confirm', $this->room), ['auto' => 1])
+        $this->post(route('scan.confirm', $this->room), ['confirm_token' => $token])
             ->assertRedirect(route('scan.room', $this->room));
 
         $booking->refresh();

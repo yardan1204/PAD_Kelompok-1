@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -373,19 +374,10 @@ class BookingService
             ->first();
 
         if ($checkedIn) {
-            // Scan ulang tepat setelah check-in (mis. QR terbaca dua kali): jangan langsung check-out.
-            if ($checkedIn->checked_in_at && $checkedIn->checked_in_at->gt($now->copy()->subSeconds(ScanResult::RECENT_CHECK_IN_SECONDS))) {
-                return ScanResult::checkOut(
-                    $checkedIn,
-                    "Anda baru saja check-in di ruang {$roomName} pukul {$checkedIn->checked_in_at->format('H.i')}. "
-                    . 'Tekan tombol di bawah hanya bila ingin check-out sekarang.',
-                    autoConfirm: false
-                );
-            }
-
             return ScanResult::checkOut(
                 $checkedIn,
-                "Anda sedang memakai ruang {$roomName}. Pindai untuk check-out bila sudah selesai."
+                "Anda sedang memakai ruang {$roomName} sejak pukul {$checkedIn->checked_in_at?->format('H.i')}. "
+                . 'Konfirmasi check-out bila sudah selesai.'
             );
         }
 
@@ -447,40 +439,70 @@ class BookingService
     }
 
     /**
-     * Jalankan check-in / check-out hasil scan QR ruangan.
-     * $automatic = dikirim otomatis oleh pemindai / halaman hasil (bukan tombol): aksi yang tidak boleh
-     * otomatis (scan ulang < 60 detik setelah check-in) TIDAK dijalankan dan hasil evaluasi dikembalikan
-     * apa adanya (performed = false), sehingga peminjam memilih lewat tombol manual.
-     *
-     * @throws BookingException bila tidak ada aksi yang boleh dilakukan
+     * Token konfirmasi sekali pakai untuk halaman konfirmasi scan (R3). Disimpan di cache selama
+     * ScanResult::CONFIRM_TTL_SECONDS dan berisi user, ruang, booking, aksi, serta status booking saat halaman
+     * konfirmasi dibuat. Data baru berubah setelah token ini dikirim lewat tombol konfirmasi (confirmScan).
      */
-    public function scanRoom(User $user, Room $room, ?CarbonInterface $now = null, bool $automatic = false): ScanResult
+    public function issueScanConfirmation(User $user, Room $room, ScanResult $result, ?CarbonInterface $now = null): string
     {
         $now ??= now();
+        $token = Str::random(40);
 
-        return DB::transaction(function () use ($user, $room, $now, $automatic) {
-            $result = $this->evaluateScan($user, $room, $now);
+        Cache::put(self::scanTokenKey($token), [
+            'user_id' => (int) $user->id,
+            'room_id' => (int) $room->id,
+            'booking_id' => (int) $result->booking->id,
+            'action' => $result->action,
+            'status' => $result->booking->getStatus(),
+            'expires_at' => $now->copy()->addSeconds(ScanResult::CONFIRM_TTL_SECONDS)->getTimestamp(),
+        ], ScanResult::CONFIRM_TTL_SECONDS);
 
-            if (! $result->isAllowed()) {
-                throw new BookingException($result->message);
+        return $token;
+    }
+
+    /**
+     * Jalankan check-in / check-out setelah tombol konfirmasi ditekan (POST scan.confirm). Token diambil
+     * (sekali pakai) lalu divalidasi: milik user & ruang ini, belum kedaluwarsa, dan status booking belum berubah
+     * sejak halaman konfirmasi dibuat. Aturan check-in (jendela waktu, ruang perawatan) dicek ulang.
+     *
+     * @throws BookingException token tidak valid / kedaluwarsa / dipakai ulang, status berubah, atau aturan gagal
+     */
+    public function confirmScan(User $user, Room $room, string $token, ?CarbonInterface $now = null): ScanResult
+    {
+        $now ??= now();
+        $data = Cache::pull(self::scanTokenKey($token));
+
+        if (! is_array($data) || $data['expires_at'] < $now->getTimestamp()) {
+            throw BookingException::scanConfirmationExpired();
+        }
+
+        if ($data['user_id'] !== (int) $user->id || $data['room_id'] !== (int) $room->id) {
+            throw BookingException::scanConfirmationExpired();
+        }
+
+        return DB::transaction(function () use ($data, $room, $now) {
+            $booking = Booking::query()->lockForUpdate()->findOrFail($data['booking_id']);
+
+            if ($booking->getStatus() !== $data['status']) {
+                throw BookingException::scanStatusChanged($booking->getStatus());
             }
 
-            if ($automatic && ! $result->autoConfirm) {
-                return $result;
-            }
-
-            $booking = Booking::query()->lockForUpdate()->findOrFail($result->booking->id);
-
-            if ($result->action === ScanResult::ACTION_CHECK_OUT) {
+            if ($data['action'] === ScanResult::ACTION_CHECK_OUT) {
                 $booking->performCheckOut($now);
-            } else {
-                $booking->performCheckIn($now);
+
+                return ScanResult::checkOut($booking, "Check-out ruang {$room->name} berhasil. Ruangan kembali tersedia.", performed: true);
             }
 
-            return $result->action === ScanResult::ACTION_CHECK_OUT
-                ? ScanResult::checkOut($booking, "Check-out ruang {$room->name} berhasil. Ruangan kembali tersedia.", performed: true)
-                : ScanResult::checkIn($booking, "Check-in ruang {$room->name} berhasil. Selamat menggunakan ruangan.", performed: true);
+            $this->checkRoomAvailability($room);
+            $booking->performCheckIn($now);
+
+            return ScanResult::checkIn($booking, "Check-in ruang {$room->name} berhasil. Selamat menggunakan ruangan.", performed: true);
         });
+    }
+
+    private static function scanTokenKey(string $token): string
+    {
+        return 'scan-confirm:' . hash('sha256', $token);
     }
 
     /**

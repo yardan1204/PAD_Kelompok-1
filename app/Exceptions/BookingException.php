@@ -136,6 +136,20 @@ class BookingException extends RuntimeException
         );
     }
 
+    // R3: tombol konfirmasi scan dipakai setelah kedaluwarsa (±2 menit), dipakai ulang, atau bukan milik user/ruang ini.
+    public static function scanConfirmationExpired(): self
+    {
+        return new self('Konfirmasi sudah kedaluwarsa atau sudah dipakai. Pindai ulang QR ruangan untuk melanjutkan.');
+    }
+
+    public static function scanStatusChanged(string $status): self
+    {
+        return new self(
+            'Status peminjaman sudah berubah menjadi "' . (\App\Models\Booking::STATUS_LABELS[$status] ?? $status)
+            . '" sejak halaman konfirmasi dibuka, sehingga tidak ada yang dicatat. Periksa detail peminjaman Anda.'
+        );
+    }
+
     public static function unknownScanCode(): self
     {
         return new self(

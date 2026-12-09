@@ -1,11 +1,11 @@
-{{-- Hasil pindai QR ruangan (scan.room). Dibuka dari kamera bawaan ponsel, kode cadangan, atau setelah POST.
+{{-- Konfirmasi pindai QR ruangan (scan.room). Dibuka dari pemindai di aplikasi, kamera bawaan ponsel, atau kode cadangan.
      Variabel dari ScanController@show:
-       $room    Room yang QR-nya dipindai
-       $result  ?ScanResult evaluasi (action check_in | check_out | null, booking, message, autoConfirm); null bila $done
-       $done    ?array hasil POST yang berhasil: action, message, booking (tautan ke detail peminjaman)
-     GET tidak mengubah data. Bila evaluasi boleh otomatis, form POST (auto=1) dikirim sendiri saat halaman dimuat
-     (campus-space.js, form[data-auto-confirm]); tombolnya hanya di <noscript>. Tidak dikirim ulang bila ada galat
-     flash (cegah loop). Baru saja check-in (< 60 detik): tombol check-out manual (tanpa auto). --}}
+       $room          Room yang QR-nya dipindai
+       $result        ?ScanResult evaluasi (action check_in | check_out | null, booking, message); null bila $done
+       $done          ?array hasil POST yang berhasil: action, message, booking (tautan ke detail peminjaman)
+       $confirmToken  ?string token sekali pakai (±2 menit, BookingService::issueScanConfirmation) untuk tombol konfirmasi
+     GET tidak mengubah data (R3): tidak ada kiriman otomatis. Data baru berubah setelah tombol
+     "Ya, check-in/check-out sekarang" (POST scan.confirm + CSRF + confirm_token). "Batal" kembali ke pemindai. --}}
 @extends('layouts.app')
 
 @use('App\Support\DateFormat')
@@ -58,56 +58,48 @@
         @elseif ($result->isAllowed())
             @php
                 $isCheckOut = $result->action === ScanResult::ACTION_CHECK_OUT;
-                // Kirim otomatis hanya bila boleh otomatis dan tidak sedang menampilkan galat POST sebelumnya.
-                $autoSubmit = $result->autoConfirm && ! session()->has('error');
+                $actionLabel = ScanResult::ACTION_LABELS[$result->action];
             @endphp
             <span class="cs-icon-chip mx-auto h-14 w-14" data-status="{{ $isCheckOut ? 'checked_in' : 'completed' }}">
                 <x-icon name="{{ $isCheckOut ? 'logout' : 'door' }}" />
             </span>
             <div>
-                <p class="text-xl font-extrabold text-ink">
-                    @if (! $result->autoConfirm)
-                        Anda baru saja check-in
-                    @elseif ($autoSubmit)
-                        {{ $isCheckOut ? 'Memproses check-out…' : 'Memproses check-in…' }}
-                    @else
-                        {{ $isCheckOut ? 'Siap check-out' : 'Peminjaman ditemukan' }}
-                    @endif
-                </p>
+                <h2 id="scan-confirm-heading" class="text-xl font-extrabold text-ink">Konfirmasi {{ mb_strtolower($actionLabel) }}</h2>
                 <p class="mt-1 text-ink-soft">{{ $result->message }}</p>
             </div>
 
-            <dl class="grid gap-3 rounded-xl bg-[color:var(--cs-color-surface-muted)] p-4 text-left text-sm sm:grid-cols-2">
+            <dl class="grid gap-3 rounded-xl bg-[color:var(--cs-color-surface-muted)] p-4 text-left text-sm sm:grid-cols-2" aria-labelledby="scan-confirm-heading">
+                <div>
+                    <dt class="cs-caption">Ruang</dt>
+                    <dd class="font-semibold text-ink">{{ $room->code }} — {{ $room->name }}</dd>
+                </div>
+                <div>
+                    <dt class="cs-caption">Jam peminjaman</dt>
+                    <dd class="font-semibold text-ink">{{ DateFormat::range($result->booking->start_time, $result->booking->end_time) }}</dd>
+                </div>
                 <div>
                     <dt class="cs-caption">Keperluan</dt>
                     <dd class="font-semibold text-ink">{{ $result->booking->purpose }}</dd>
                 </div>
                 <div>
-                    <dt class="cs-caption">Waktu</dt>
-                    <dd class="font-semibold text-ink">{{ DateFormat::range($result->booking->start_time, $result->booking->end_time) }}</dd>
+                    <dt class="cs-caption">Aksi yang akan dilakukan</dt>
+                    <dd class="font-semibold text-ink">{{ $actionLabel }} sekarang</dd>
                 </div>
             </dl>
 
-            @if ($autoSubmit)
-                <form method="POST" action="{{ route('scan.confirm', $room) }}" data-auto-confirm>
-                    @csrf
-                    <input type="hidden" name="auto" value="1">
-                    <noscript>
-                        <button type="submit" class="cs-btn cs-btn-primary w-full">
-                            {{ $isCheckOut ? 'Konfirmasi Check-out' : 'Konfirmasi Check-in' }}
-                        </button>
-                    </noscript>
-                </form>
-            @else
-                {{-- Konfirmasi manual (baru saja check-in, atau setelah galat): tanpa auto --}}
-                <form method="POST" action="{{ route('scan.confirm', $room) }}">
-                    @csrf
-                    <button type="submit" class="cs-btn {{ $result->autoConfirm ? 'cs-btn-primary' : 'cs-btn-secondary' }} w-full">
-                        {{ $isCheckOut ? 'Check-out sekarang' : 'Konfirmasi Check-in' }}
+            <form method="POST" action="{{ route('scan.confirm', $room) }}" class="space-y-3">
+                @csrf
+                <input type="hidden" name="confirm_token" value="{{ $confirmToken }}">
+                <div class="flex flex-col gap-2 sm:flex-row sm:justify-center">
+                    <button type="submit" class="cs-btn cs-btn-primary">
+                        {{ $isCheckOut ? 'Ya, check-out sekarang' : 'Ya, check-in sekarang' }}
                     </button>
-                </form>
-                <a href="{{ route('bookings.show', $result->booking) }}" class="cs-link inline-block text-sm">Lihat detail peminjaman</a>
-            @endif
+                    <a href="{{ route('scan.index') }}" class="cs-btn cs-btn-ghost">Batal</a>
+                </div>
+                <p class="cs-form-hint">Belum ada yang dicatat sampai tombol di atas ditekan. Konfirmasi berlaku
+                    {{ intdiv(ScanResult::CONFIRM_TTL_SECONDS, 60) }} menit; setelah itu pindai ulang QR ruangan.</p>
+            </form>
+            <a href="{{ route('bookings.show', $result->booking) }}" class="cs-link inline-block text-sm">Lihat detail peminjaman</a>
         @else
             <span class="cs-icon-chip mx-auto h-14 w-14" data-status="booked"><x-icon name="alert" /></span>
             <div>

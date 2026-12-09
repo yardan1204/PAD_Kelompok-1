@@ -23,28 +23,6 @@ document.addEventListener('cs:before-navigate', () => {
     scanners.clear();
 });
 
-// POST auto=1 ke /scan/{token} (scan.confirm) lewat form biasa, sehingga hasil & redirect ditangani server.
-function submitScan(action) {
-    const token = document.querySelector('meta[name="csrf-token"]')?.content;
-    if (!token) {
-        window.location.href = action; // tanpa token: halaman hasil (GET) akan mengirim sendiri
-        return;
-    }
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = action;
-    form.hidden = true;
-    [['_token', token], ['auto', '1']].forEach(([name, value]) => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = value;
-        form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    form.submit();
-}
-
 function initScanner(element, root) {
     const title = root.querySelector('[data-qr-scanner-title]');
     const status = root.querySelector('[data-qr-scanner-status]');
@@ -70,10 +48,10 @@ function initScanner(element, root) {
 
         if (url && SCAN_PATH.test(url.pathname)) {
             handled = true;
-            say('QR terbaca', 'Mencatat check-in / check-out Anda di ruangan ini…');
-            // Check-in/out otomatis: kirim POST (CSRF) langsung ke scan.confirm di origin yang sedang dipakai,
-            // agar QR tetap jalan walau dicetak dengan alamat lain. Server menolak check-out bila baru check-in.
-            const go = () => submitScan(window.location.origin + url.pathname);
+            say('QR terbaca', 'Membuka halaman konfirmasi check-in / check-out…');
+            // Buka halaman konfirmasi (GET, tidak mengubah data) di origin yang sedang dipakai, agar QR tetap jalan
+            // walau dicetak dengan alamat lain. Check-in/out baru dicatat setelah tombol konfirmasi ditekan (R3).
+            const go = () => { window.location.href = window.location.origin + url.pathname; };
             scanner.isScanning ? scanner.stop().finally(go) : go();
             return;
         }
