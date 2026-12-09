@@ -31,7 +31,7 @@ class ScheduleController extends Controller
     /**
      * Menampilkan daftar jadwal perkuliahan/praktikum terurut berdasarkan waktu mulai,
      * beserta daftar ruang untuk form tambah jadwal (A5 / BE-03).
-     * Kalender bulanan satu ruang: ?month=YYYY-MM & ?room_id= (ScheduleIndexRequest).
+     * Kalender bulanan satu ruang: ?month=YYYY-MM & ?room_id= (ScheduleIndexRequest); ?date= membuka grid jam.
      * Tanpa ruang terpilih tidak ada query agregat; view menampilkan empty state.
      */
     public function index(ScheduleIndexRequest $request, CalendarService $calendar): View
@@ -41,8 +41,9 @@ class ScheduleController extends Controller
             ->paginate(10);
 
         $month = $request->month();
-        $calendarRooms = Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name', 'status']);
+        $calendarRooms = Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name', 'type', 'status']);
         $selectedRoom = $calendarRooms->firstWhere('id', $request->roomId());
+        $date = $request->selectedDate();
 
         return view('schedules.index', [
             'schedules' => $schedules,
@@ -53,7 +54,8 @@ class ScheduleController extends Controller
             'calendarRooms' => $calendarRooms,
             'selectedRoom' => $selectedRoom,
             'calendar' => $selectedRoom ? $calendar->month($month, $selectedRoom->id) : null,
-            'dayEvents' => $selectedRoom ? $calendar->monthEvents($month, $selectedRoom->id) : [],
+            // Grid jam 30 menit minggu tanggal terpilih (klik sel tanggal -> ?date=..#grid).
+            'week' => $selectedRoom && $date ? $calendar->weekSlots($selectedRoom, $date) : null,
             'countLabels' => CalendarService::COUNT_LABELS,
             'eventTypes' => CalendarService::TYPE_LABELS,
         ]);

@@ -8,10 +8,9 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Query string kalender Jadwal Ruangan: month=YYYY-MM (bisa dibagikan), room_id.
+ * Query string kalender Jadwal Ruangan: month=YYYY-MM (bisa dibagikan), room_id, date=YYYY-MM-DD (grid jam minggu itu).
  * Tanpa JavaScript, dropdown Bulan & Tahun terkirim sebagai m=1..12 & y=YYYY dan digabung menjadi month.
  * Nilai yang tidak valid diabaikan (tanpa redirect/500): kembali ke bulan berjalan / belum ada ruang terpilih.
- * Parameter lama `date` tidak dipakai lagi (detail tanggal memakai anchor #hari-YYYY-MM-DD).
  */
 class ScheduleIndexRequest extends FormRequest
 {
@@ -27,6 +26,7 @@ class ScheduleIndexRequest extends FormRequest
             'm' => ['nullable', 'integer', 'between:1,12'],
             'y' => ['nullable', 'integer', 'between:2000,2100'],
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2100-12-31'],
         ];
     }
 
@@ -35,7 +35,7 @@ class ScheduleIndexRequest extends FormRequest
     {
     }
 
-    /** Bulan yang ditampilkan: ?month, lalu ?m & ?y, lalu bulan berjalan. */
+    /** Bulan yang ditampilkan: ?month, lalu ?m & ?y, lalu bulan ?date, lalu bulan berjalan. */
     public function month(): CarbonInterface
     {
         if ($month = $this->validValue('month')) {
@@ -45,9 +45,19 @@ class ScheduleIndexRequest extends FormRequest
         $m = $this->validValue('m');
         $y = $this->validValue('y');
 
-        return $m !== null && $y !== null
-            ? CarbonImmutable::create((int) $y, (int) $m, 1)
-            : CarbonImmutable::now()->startOfMonth();
+        if ($m !== null && $y !== null) {
+            return CarbonImmutable::create((int) $y, (int) $m, 1);
+        }
+
+        return ($this->selectedDate() ?? CarbonImmutable::now())->startOfMonth();
+    }
+
+    /** Tanggal terpilih untuk grid jam (?date=YYYY-MM-DD), null bila tidak ada / tidak valid. */
+    public function selectedDate(): ?CarbonImmutable
+    {
+        $date = $this->validValue('date');
+
+        return $date === null ? null : CarbonImmutable::createFromFormat('!Y-m-d', $date);
     }
 
     public function roomId(): ?int

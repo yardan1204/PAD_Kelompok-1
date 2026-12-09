@@ -1,6 +1,6 @@
 {{-- Jadwal Ruangan (schedules.index) — referensi 04-mhs-jadwal / 12-pengelola-jadwal.
-     Variabel dari ScheduleController@index (query ?month=YYYY-MM & ?room_id= lewat ScheduleIndexRequest;
-     tanpa JS dropdown terkirim sebagai ?m=&y= lalu digabung server; parameter lama ?date diabaikan):
+     Variabel dari ScheduleController@index (query ?month=YYYY-MM, ?room_id=, ?date=YYYY-MM-DD lewat ScheduleIndexRequest;
+     tanpa JS dropdown terkirim sebagai ?m=&y= lalu digabung server):
        $month          awal bulan yang ditampilkan (judul kalender, bukan kontrol)
        $monthNames     DateFormat::monthNames() [1..12 => nama bulan] untuk dropdown Bulan
        $years          CalendarService::yearRange(): tahun data paling awal s.d. tahun ini + 1 (dropdown Tahun)
@@ -8,7 +8,8 @@
        $selectedRoom   ?Room terpilih. Null -> empty state "Pilih ruang untuk melihat jadwalnya." tanpa hitungan.
        $calendar       ?CalendarService::month($month, room): start, end, totals[approved|pending],
                        weeks[][7] (date, is_today, in_month, is_past, counts[approved|pending]) — hanya bila ada ruang
-       $dayEvents      [Y-m-d => kegiatan disetujui ruang itu] untuk detail tanggal (#hari-YYYY-MM-DD, CSS :target)
+       $week           ?CalendarService::weekSlots(room, date): grid jam 30 menit minggu tanggal terpilih (partial week-grid);
+                       hanya bila ruang & ?date= ada. Sel tanggal = tautan ?month=&room_id=&date=…#grid
        $countLabels    CalendarService::COUNT_LABELS (Disetujui / Menunggu); $eventTypes TYPE_LABELS (legenda)
        $schedules      paginator Schedule (relasi room) — tabel "Kelola jadwal" khusus pengelola/admin
        $rooms          collection Room untuk form tambah jadwal (pengelola/admin)
@@ -47,10 +48,10 @@
         $monthHasEvents = $cells->contains(fn ($cell) => $cell['in_month'] && array_sum($cell['counts']) > 0);
         $canBook = auth()->user()->can('create', \App\Models\Booking::class);
         $maintenanceMark = ' · sedang ' . mb_strtolower(\App\Models\Room::LIVE_STATUS_LABELS[\App\Models\Room::LIVE_MAINTENANCE]);
-        // Sel di luar bulan aktif membuka bulan tanggal itu (ruang tetap), lalu detail tanggalnya.
-        $cellUrl = fn ($cell) => ($cell['in_month'] ? '' : route('schedules.index', [
-            'month' => $cell['date']->format('Y-m'), 'room_id' => $selectedRoom->id,
-        ])) . '#hari-' . $cell['date']->toDateString();
+        // Sel tanggal membuka grid jam minggu tanggal itu (query string: bisa dibagikan & Back berfungsi).
+        $cellUrl = fn ($cell) => route('schedules.index', [
+            'month' => $cell['date']->format('Y-m'), 'room_id' => $selectedRoom->id, 'date' => $cell['date']->toDateString(),
+        ]) . '#grid';
     @endphp
 
     <section aria-labelledby="month-heading" class="mb-10">
@@ -116,7 +117,7 @@
                 <span class="text-ink-soft">di {{ $roomLabel }} · {{ DateFormat::monthYearLong($month) }}</span>
             </p>
 
-            {{-- Grid bulan: 7 kolom (desktop). Setiap sel = tautan ke detail tanggal (#hari-YYYY-MM-DD). --}}
+            {{-- Grid bulan: 7 kolom (desktop). Setiap sel = tautan ke grid jam minggu tanggal itu (?date=…#grid). --}}
             <div class="cs-month">
                 <div class="cs-month-weekdays" aria-hidden="true">
                     @foreach ($calendar['weeks'][0] as $cell)
@@ -137,6 +138,7 @@
                         <li class="cs-month-cell" data-in-month="{{ $cell['in_month'] ? 'true' : 'false' }}"
                             data-empty="{{ $approved + $pending > 0 ? 'false' : 'true' }}"
                             @if ($cell['is_today']) data-today="true" @endif
+                            @if ($week && $cell['date']->isSameDay($week['selected'])) data-selected="true" @endif
                             @if ($cell['is_past']) data-past="true" @endif>
                             <a href="{{ $cellUrl($cell) }}" class="cs-month-link" aria-label="{{ $label }}"
                                @if ($cell['is_today']) aria-current="date" @endif>
@@ -163,57 +165,10 @@
         @endif
     </section>
 
-    @if ($selectedRoom)
-        {{-- Detail tanggal: satu panel per tanggal di bulan aktif, tampil lewat anchor (#hari-..., CSS :target),
-             jadi tetap berfungsi tanpa JavaScript dan tanpa parameter query. Pending hanya jumlah. --}}
-        <section aria-labelledby="day-detail-heading" class="cs-day-details mb-10">
-            <h2 id="day-detail-heading" class="sr-only">Detail tanggal di {{ $roomLabel }}</h2>
-            <p class="cs-day-details-hint">Pilih tanggal pada kalender untuk melihat detail kegiatan di {{ $roomLabel }}.</p>
-
-            @foreach ($cells->where('in_month', true) as $cell)
-                @php
-                    $key = $cell['date']->toDateString();
-                    $events = $dayEvents[$key] ?? collect();
-                @endphp
-                <article id="hari-{{ $key }}" class="cs-day-detail cs-card cs-card-body" tabindex="-1" aria-labelledby="hari-{{ $key }}-title">
-                    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h3 id="hari-{{ $key }}-title" class="cs-section-title">{{ DateFormat::fullDate($cell['date']) }}</h3>
-                            <p class="text-sm text-ink-soft">
-                                {{ $roomLabel }} · {{ $events->count() }} kegiatan disetujui
-                                · {{ $cell['counts']['pending'] }} pengajuan menunggu persetujuan · {{ now()->format('T') }}
-                            </p>
-                        </div>
-                        @if ($canBook && ! $cell['is_past'] && $selectedRoom->getStatus() !== \App\Models\Room::LIVE_MAINTENANCE)
-                            <a href="{{ route('bookings.create', ['date' => $key, 'room_id' => $selectedRoom->id]) }}" class="cs-btn cs-btn-primary">
-                                Ajukan peminjaman di tanggal ini
-                            </a>
-                        @endif
-                    </div>
-
-                    @if ($events->isEmpty())
-                        <p class="cs-calendar-empty text-left">Belum ada jadwal kuliah atau peminjaman yang disetujui.</p>
-                    @else
-                        <ul class="grid gap-2 sm:grid-cols-2" aria-label="Kegiatan {{ DateFormat::fullDate($cell['date']) }}">
-                            @foreach ($events as $event)
-                                <li class="cs-calendar-event" data-type="{{ $event['type'] }}">
-                                    <p class="text-xs font-bold tabular-nums">{{ DateFormat::time($event['start']) }}–{{ DateFormat::time($event['end']) }}</p>
-                                    <p class="mt-0.5 text-sm font-semibold leading-snug">{{ $event['title'] }}</p>
-                                    <p class="text-xs">{{ $eventTypes[$event['type']] }}</p>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-
-                    <a href="#month-heading" class="cs-link mt-4 inline-block text-sm">Kembali ke kalender</a>
-                </article>
-            @endforeach
-
-            <p class="cs-alert cs-alert-info mt-6 mb-0">
-                Kalender hanya merinci jadwal kuliah dan peminjaman yang disetujui; pengajuan yang menunggu persetujuan
-                hanya dihitung jumlahnya. Pengajuan baru tetap melalui pemeriksaan pengelola.
-            </p>
-        </section>
+    @if ($week)
+        @include('schedules.partials.week-grid', ['canBook' => $canBook && $selectedRoom->getStatus() !== \App\Models\Room::LIVE_MAINTENANCE])
+    @elseif ($selectedRoom)
+        <p class="cs-day-details-hint mb-10">Pilih tanggal pada kalender untuk melihat grid jam {{ $roomLabel }} per {{ \App\Support\OperatingHours::slotMinutes() }} menit.</p>
     @endif
 
     @if ($canManage)

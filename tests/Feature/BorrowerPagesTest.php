@@ -73,6 +73,10 @@ class BorrowerPagesTest extends TestCase
         $this->get(route('schedules.index', ['room_id' => $room->id]))
             ->assertSee('aria-current="date"', false)
             ->assertSee('di TULT-0819 — R3 · November 2026')
+            ->assertDontSee('id="grid"', false);
+        // Klik tanggal (?date=) membuka grid jam minggu itu.
+        $this->get(route('schedules.index', ['room_id' => $room->id, 'date' => '2026-11-11']))
+            ->assertSee('id="grid"', false)
             ->assertSee('Statistika Industri')
             ->assertSee('Jadwal kuliah');
     }

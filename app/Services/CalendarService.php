@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Strategies\UtilizationCalculatorContext;
+use App\Support\OperatingHours;
+use App\Support\Utilization\UtilizationPeriod;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +47,183 @@ class CalendarService
         self::COUNT_APPROVED => 'Disetujui',
         self::COUNT_PENDING => 'Menunggu',
     ];
+
+    // Isi sel grid jam (weekSlots / daySlots): satu slot = OperatingHours::slotMinutes() menit.
+    public const SLOT_AVAILABLE = 'available';
+    public const SLOT_SCHEDULE = 'schedule';
+    public const SLOT_BOOKING = 'booking';
+    public const SLOT_PENDING = 'pending';
+    public const SLOT_CLOSED = 'closed';
+
+    public const SLOT_LABELS = [
+        self::SLOT_AVAILABLE => 'Tersedia',
+        self::SLOT_SCHEDULE => 'Jadwal kuliah',
+        self::SLOT_BOOKING => 'Peminjaman disetujui',
+        self::SLOT_PENDING => 'Diajukan',
+        self::SLOT_CLOSED => 'Libur',
+    ];
+
+    public const SLOT_PAST_LABEL = 'Sudah lewat';
+
+    // Booking yang menempati slot (disetujui/berlangsung/selesai) — pending ditandai terpisah ("Diajukan").
+    private const SLOT_BOOKING_STATUSES = [
+        Booking::STATUS_APPROVED,
+        Booking::STATUS_CHECKED_IN,
+        Booking::STATUS_COMPLETED,
+    ];
+
+    public function __construct(
+        private readonly UtilizationCalculatorContext $calculator
+    ) {
+    }
+
+    /**
+     * Grid jam satu minggu (Senin–Minggu yang memuat $date) untuk SATU ruang, slot 30 menit dari config/campus.php.
+     * Satu query jadwal + satu query booking untuk seluruh minggu. Okupansi = utilisasi terjadwal ruang pada minggu
+     * itu (Strategy yang sama dengan Laporan Utilisasi/XLSX), dihitung untuk minggu penuh.
+     *
+     * @return array{start: CarbonImmutable, end: CarbonImmutable, selected: CarbonImmutable, week_number: int,
+     *               occupancy: float, times: list<string>,
+     *               days: list<array{date: CarbonImmutable, key: string, closed: bool, is_today: bool, selected: bool}>,
+     *               grid: array<string, list<array<string, mixed>>>}
+     */
+    public function weekSlots(Room $room, CarbonInterface $date, ?CarbonInterface $now = null): array
+    {
+        $now ??= now();
+        $selected = CarbonImmutable::instance($date)->startOfDay();
+        $start = $selected->startOfWeek();
+        $end = $selected->endOfWeek();
+
+        $days = [];
+        for ($day = $start; $day->lte($end); $day = $day->addDay()) {
+            $days[] = [
+                'date' => $day,
+                'key' => $day->toDateString(),
+                'closed' => ! OperatingHours::isOperatingDay($day),
+                'is_today' => $day->isSameDay($now),
+                'selected' => $day->isSameDay($selected),
+            ];
+        }
+
+        return [
+            'start' => $start,
+            'end' => $end,
+            'selected' => $selected,
+            'week_number' => $start->isoWeek(),
+            'occupancy' => $this->calculator->calculate($room, new UtilizationPeriod($start, $end))->scheduledRate,
+            'times' => OperatingHours::startSlots(),
+            'days' => $days,
+            'grid' => $this->slotGrid($room, $start, 7, $now),
+        ];
+    }
+
+    /**
+     * Slot satu tanggal untuk endpoint rooms.slots (form booking). Sama dengan satu kolom weekSlots.
+     * $exceptBookingId: booking yang sedang diubah tidak menandai slotnya sendiri.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function daySlots(Room $room, CarbonInterface $date, ?CarbonInterface $now = null, ?int $exceptBookingId = null): array
+    {
+        $day = CarbonImmutable::instance($date)->startOfDay();
+
+        return $this->slotGrid($room, $day, 1, $now ?? now(), $exceptBookingId)[$day->toDateString()];
+    }
+
+    /**
+     * Sel per tanggal (Y-m-d => list sel urut jam). Satu sel: time, end, state (SLOT_*), title, key (kegiatan),
+     * booking_status, past, rowspan (0 = tertutup sel di atasnya; kegiatan berurutan & kolom libur digabung).
+     * Kegiatan yang tidak pas kelipatan slot menandai semua slot yang beririsan.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function slotGrid(Room $room, CarbonImmutable $from, int $days, CarbonInterface $now, ?int $exceptBookingId = null): array
+    {
+        $to = $from->addDays($days);
+
+        $schedules = Schedule::query()
+            ->where('room_id', $room->id)
+            ->where('status', '!=', 'cancelled')
+            ->where('start_time', '<', $to)
+            ->where('end_time', '>', $from)
+            ->orderBy('start_time')
+            ->get(['id', 'title', 'start_time', 'end_time']);
+
+        $bookings = Booking::query()
+            ->where('room_id', $room->id)
+            ->whereIn('status', [...self::SLOT_BOOKING_STATUSES, Booking::STATUS_PENDING])
+            ->where('start_time', '<', $to)
+            ->where('end_time', '>', $from)
+            ->when($exceptBookingId, fn (Builder $q) => $q->whereKeyNot($exceptBookingId))
+            ->orderBy('start_time')
+            ->get(['id', 'purpose', 'status', 'start_time', 'end_time']);
+
+        [$approved, $pending] = $bookings->partition(fn (Booking $b) => $b->getStatus() !== Booking::STATUS_PENDING);
+        $slot = OperatingHours::slotMinutes();
+        $grid = [];
+
+        for ($i = 0; $i < $days; $i++) {
+            $day = $from->addDays($i);
+            $closed = ! OperatingHours::isOperatingDay($day);
+            $cells = [];
+
+            foreach (OperatingHours::startSlots() as $time) {
+                $slotStart = $day->setTimeFromTimeString($time);
+                $slotEnd = $slotStart->addMinutes($slot);
+                $overlaps = fn ($item) => $item->start_time->lt($slotEnd) && $item->end_time->gt($slotStart);
+
+                $cell = [
+                    'time' => $time,
+                    'end' => $slotEnd->format('H:i'),
+                    'state' => self::SLOT_AVAILABLE,
+                    'title' => null,
+                    'key' => null,
+                    'booking_status' => null,
+                    'past' => $slotEnd->lte($now),
+                    'rowspan' => 1,
+                ];
+
+                if ($closed) {
+                    $cell = ['state' => self::SLOT_CLOSED, 'key' => 'closed'] + $cell;
+                } elseif ($schedule = $schedules->first($overlaps)) {
+                    $cell = ['state' => self::SLOT_SCHEDULE, 'title' => (string) $schedule->title, 'key' => 's' . $schedule->id] + $cell;
+                } elseif ($booking = $approved->first($overlaps)) {
+                    $cell = ['state' => self::SLOT_BOOKING, 'title' => (string) $booking->purpose, 'key' => 'b' . $booking->id,
+                        'booking_status' => $booking->getStatus()] + $cell;
+                } elseif ($request = $pending->first($overlaps)) {
+                    // Pengajuan orang lain: hanya "Diajukan", tanpa nama/keperluan.
+                    $cell = ['state' => self::SLOT_PENDING, 'key' => 'p' . $request->id] + $cell;
+                }
+
+                $cells[] = $cell;
+            }
+
+            $grid[$day->toDateString()] = $this->mergeSlots($cells);
+        }
+
+        return $grid;
+    }
+
+    /** Gabungkan sel berurutan dengan kegiatan & status lewat yang sama (rowspan). */
+    private function mergeSlots(array $cells): array
+    {
+        $head = null;
+
+        foreach ($cells as $index => $cell) {
+            $same = $head !== null && $cell['key'] !== null
+                && $cells[$head]['key'] === $cell['key']
+                && ($cell['state'] === self::SLOT_CLOSED || $cells[$head]['past'] === $cell['past']);
+
+            if ($same) {
+                $cells[$head]['rowspan']++;
+                $cells[$index]['rowspan'] = 0;
+            } else {
+                $head = $index;
+            }
+        }
+
+        return $cells;
+    }
 
     /** Kegiatan terdekat sebuah ruang yang belum selesai (untuk detail ruang). */
     public function upcomingForRoom(Room $room, int $limit = 5, ?CarbonInterface $now = null): Collection
@@ -146,24 +326,6 @@ class CalendarService
             'totals' => $totals,
             'weeks' => array_values($weeks),
         ];
-    }
-
-    /**
-     * Kegiatan satu ruang per tanggal (Y-m-d => Collection kegiatan, urut jam) dalam grid bulan $date:
-     * jadwal kuliah + peminjaman disetujui (pending tidak dirinci). Untuk detail tanggal di kalender bulanan.
-     *
-     * @return array<string, Collection>
-     */
-    public function monthEvents(CarbonInterface $date, int $roomId): array
-    {
-        $start = $date->copy()->startOfMonth()->startOfDay()->startOfWeek();
-        $end = $date->copy()->endOfMonth()->endOfWeek();
-
-        return $this->events($start, $end, $roomId)
-            ->filter(fn (array $e) => $e['start']->between($start, $end))
-            ->groupBy(fn (array $e) => $e['start']->toDateString())
-            ->map(fn (Collection $events) => $events->values())
-            ->all();
     }
 
     /**

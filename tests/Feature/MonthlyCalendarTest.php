@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 /**
  * Kalender bulanan Jadwal Ruangan per ruang: dropdown Bulan & Tahun, ruang wajib dipilih,
- * jumlah per status hanya untuk ruang itu, detail tanggal lewat anchor (#hari-YYYY-MM-DD).
+ * jumlah per status hanya untuk ruang itu, klik tanggal membuka grid jam (?date=YYYY-MM-DD#grid, lihat WeekSlotsTest).
  */
 class MonthlyCalendarTest extends TestCase
 {
@@ -122,7 +122,7 @@ class MonthlyCalendarTest extends TestCase
         $this->assertContains(2030, $this->get(route('schedules.index', ['month' => '2030-05']))->viewData('years'));
     }
 
-    public function test_bulan_tahun_tidak_valid_dan_parameter_date_lama_diabaikan(): void
+    public function test_bulan_tahun_dan_tanggal_tidak_valid_diabaikan(): void
     {
         $this->actingAs($this->other);
 
@@ -136,7 +136,8 @@ class MonthlyCalendarTest extends TestCase
             ['m' => 5],
             ['room_id' => 'xyz'],
             ['room_id' => 999],
-            ['date' => '2027-02-17'],
+            ['date' => '2027-02-30'],
+            ['date' => 'besok'],
         ] as $query) {
             $response = $this->get(route('schedules.index', $query))->assertOk();
 
@@ -183,9 +184,9 @@ class MonthlyCalendarTest extends TestCase
             ->assertSee('Disetujui: 2')
             ->assertSee('Menunggu: 1')
             ->assertSee('aria-current="date"', false)
-            ->assertSee('href="#hari-2026-11-09"', false)
+            ->assertSee('href="' . e(route('schedules.index', ['month' => '2026-11', 'room_id' => $this->r1->id, 'date' => '2026-11-09'])) . '#grid"', false)
             // Sel di luar bulan membuka bulan itu dengan ruang yang sama.
-            ->assertSee('href="' . e(route('schedules.index', ['month' => '2026-12', 'room_id' => $this->r1->id])) . '#hari-2026-12-02"', false);
+            ->assertSee('href="' . e(route('schedules.index', ['month' => '2026-12', 'room_id' => $this->r1->id, 'date' => '2026-12-02'])) . '#grid"', false);
 
         $r2 = $this->cells($this->get(route('schedules.index', ['month' => '2026-11', 'room_id' => $this->r2->id]))->viewData('calendar'));
         $this->assertSame(['approved' => 1, 'pending' => 0], $r2['2026-11-09']['counts']);
@@ -208,28 +209,33 @@ class MonthlyCalendarTest extends TestCase
         $this->assertSame(40, $calendar['totals']['approved']);
     }
 
-    public function test_detail_tanggal_pending_tidak_bocor_dan_tombol_ajukan_membawa_ruang(): void
+    public function test_grid_tanggal_pending_tidak_bocor_dan_slot_ajukan_membawa_ruang(): void
     {
         $this->booking($this->r1, '2026-11-12 08:00', Booking::STATUS_PENDING, 'Rahasia acara himpunan');
         $this->booking($this->r1, '2026-11-12 13:00', Booking::STATUS_APPROVED, 'Kegiatan disetujui');
 
         $this->actingAs($this->other);
-        $response = $this->get(route('schedules.index', ['room_id' => $this->r1->id]))->assertOk();
+        $response = $this->get(route('schedules.index', ['room_id' => $this->r1->id, 'date' => '2026-11-12']))->assertOk();
+        $create = fn (string $date, string $start) => e(route('bookings.create', ['room_id' => $this->r1->id, 'date' => $date, 'start' => $start]));
 
-        $response->assertSee('id="hari-2026-11-12"', false)
+        $response->assertSee('id="grid"', false)
             ->assertSee('Kegiatan disetujui')
-            ->assertSee('1 pengajuan menunggu persetujuan')
+            ->assertSee('Diajukan')
             ->assertDontSee('Rahasia acara himpunan')
             ->assertDontSee('Pemilik Pending')
-            ->assertSee(e(route('bookings.create', ['date' => '2026-11-12', 'room_id' => $this->r1->id])), false)
-            ->assertSee(e(route('bookings.create', ['date' => '2026-11-11', 'room_id' => $this->r1->id])), false)
-            // Tanggal lampau tidak punya tombol ajukan.
-            ->assertDontSee(e(route('bookings.create', ['date' => '2026-11-10', 'room_id' => $this->r1->id])), false);
+            ->assertSee($create('2026-11-12', '16:00'), false)
+            ->assertSee($create('2026-11-12', '08:00'), false)   // pending: tetap bisa diajukan, dengan peringatan
+            ->assertDontSee($create('2026-11-12', '13:00'), false) // sudah disetujui
+            ->assertSee($create('2026-11-11', '12:00'), false)
+            // Slot lampau tidak bisa diajukan.
+            ->assertDontSee($create('2026-11-11', '11:30'), false)
+            ->assertDontSee($create('2026-11-10', '16:00'), false);
 
         // Pimpinan tidak mengajukan peminjaman.
         $this->actingAs(User::factory()->create(['role' => User::ROLE_LEADER]))
-            ->get(route('schedules.index', ['room_id' => $this->r1->id]))
-            ->assertDontSee('Ajukan peminjaman di tanggal ini');
+            ->get(route('schedules.index', ['room_id' => $this->r1->id, 'date' => '2026-11-12']))
+            ->assertSee('id="grid"', false)
+            ->assertDontSee('bookings/create', false);
     }
 
     public function test_ruang_perawatan_tetap_tampil_dengan_tanda(): void
