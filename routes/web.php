@@ -193,6 +193,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             'create',
         ])->name('bookings.create');
 
+        // JSON combobox ruang di form peminjaman: pencarian + tersedia/bentrok pada slot terpilih.
+        Route::get('/bookings/availability', [
+            BookingController::class,
+            'availability',
+        ])->name('bookings.availability');
+
         Route::post('/bookings', [
             BookingController::class,
             'store',

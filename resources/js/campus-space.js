@@ -31,6 +31,12 @@
      dialog berform sendiri lewat [data-dialog-open="id"] / [data-dialog-close];
    - pratinjau foto ruang sebelum diunggah            (input[data-photo-input] -> img[data-photo-preview]);
    - status loading tombol submit form POST            ("Menyimpan...", nonaktif; teks lain lewat data-loading-text).
+   PR 3 (data banyak):
+   - combobox pencarian ruang di form peminjaman      ([data-room-combobox]; pola ARIA combobox + listbox:
+                                                      role, aria-expanded, aria-activedescendant, panah/Enter/Esc).
+     Data dari GET bookings.availability (q, min_capacity, start, end); ruang tersedia diutamakan,
+     ruang perawatan tidak bisa dipilih. <select id="room_id"> tetap membawa nilai (data-capacity tetap dipakai
+     cek kapasitas) dan tampil lagi sebagai fallback bila pencarian gagal dimuat.
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -518,6 +524,329 @@
         });
     }
 
+    // Combobox pencarian ruang (form peminjaman). Tanpa JS, <select id="room_id"> dipakai apa adanya.
+    function initRoomCombobox() {
+        document.querySelectorAll('[data-room-combobox]').forEach(function (box) {
+            if (box.dataset.enhanced === 'true' || !window.fetch) {
+                return;
+            }
+            var form = box.closest('form');
+            var select = document.getElementById(box.dataset.select);
+            var input = box.querySelector('[role="combobox"]');
+            var list = box.querySelector('[role="listbox"]');
+            var status = box.querySelector('[data-combobox-status]');
+            var capacity = box.querySelector('[data-combobox-capacity]');
+            var start = document.getElementById(box.dataset.start);
+            var end = document.getElementById(box.dataset.end);
+            var label = form && form.querySelector('label[for="' + select.id + '"]');
+            if (!form || !select || !input || !list) {
+                return;
+            }
+            box.dataset.enhanced = 'true';
+
+            var items = [];
+            var active = -1;
+            var timer = null;
+            var request = null;
+            var requestId = 0;
+
+            // <select> tetap di form (nilai + validasi + data-capacity), tetapi disembunyikan dari pengguna.
+            box.hidden = false;
+            select.classList.add('sr-only');
+            select.setAttribute('tabindex', '-1');
+            select.setAttribute('aria-hidden', 'true');
+            if (label) {
+                label.setAttribute('for', input.id);
+                label.id = label.id || input.id + '-label';
+                list.setAttribute('aria-labelledby', label.id);
+            }
+
+            // Fokus/galat validasi pada <select> dialihkan ke input pencarian.
+            select.addEventListener('focus', function () { input.focus(); });
+            function mirrorValidity() {
+                ['aria-invalid', 'aria-describedby'].forEach(function (name) {
+                    if (select.hasAttribute(name)) {
+                        input.setAttribute(name, select.getAttribute(name));
+                    } else {
+                        input.removeAttribute(name);
+                    }
+                });
+            }
+            mirrorValidity();
+            if (window.MutationObserver) {
+                new MutationObserver(mirrorValidity).observe(select, { attributes: true, attributeFilter: ['aria-invalid', 'aria-describedby'] });
+            }
+
+            function selectedOption() {
+                return select.value ? select.querySelector('option[value="' + select.value + '"]') : null;
+            }
+
+            function syncInputFromSelect() {
+                var option = selectedOption();
+                input.value = option ? (option.dataset.label || option.textContent.trim()) : '';
+            }
+            syncInputFromSelect();
+
+            function announce(text) {
+                if (status) {
+                    status.textContent = text;
+                }
+            }
+
+            function setOpen(open) {
+                list.hidden = !open || !items.length;
+                input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
+                if (list.hidden) {
+                    setActive(-1);
+                }
+            }
+
+            function setActive(index) {
+                active = index;
+                Array.prototype.forEach.call(list.children, function (li, i) {
+                    li.dataset.active = i === index ? 'true' : 'false';
+                });
+                if (index >= 0 && list.children[index]) {
+                    input.setAttribute('aria-activedescendant', list.children[index].id);
+                    list.children[index].scrollIntoView({ block: 'nearest' });
+                } else {
+                    input.removeAttribute('aria-activedescendant');
+                }
+            }
+
+            function slot() {
+                // Format datetime-local bisa dibandingkan sebagai teks; slot hanya dikirim bila valid.
+                if (start && end && start.value && end.value && end.value > start.value) {
+                    return { start: start.value, end: end.value };
+                }
+                return null;
+            }
+
+            function render() {
+                list.innerHTML = '';
+                items.forEach(function (room) {
+                    var li = document.createElement('li');
+                    li.id = input.id + '-option-' + room.id;
+                    li.className = 'cs-combobox-option';
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('aria-selected', String(select.value === String(room.id)));
+                    li.dataset.availability = room.availability;
+                    if (!room.selectable) {
+                        li.setAttribute('aria-disabled', 'true');
+                    }
+
+                    var title = document.createElement('span');
+                    title.className = 'cs-combobox-option-title';
+                    var code = document.createElement('span');
+                    code.className = 'cs-code';
+                    code.textContent = room.code;
+                    title.appendChild(code);
+                    title.appendChild(document.createTextNode(' ' + room.name));
+
+                    var meta = document.createElement('span');
+                    meta.className = 'cs-combobox-option-meta';
+                    meta.textContent = ['Kapasitas ' + room.capacity, room.type_label, room.unit, room.building]
+                        .filter(Boolean).join(' · ');
+
+                    var state = document.createElement('span');
+                    state.className = 'cs-combobox-option-status';
+                    state.textContent = room.availability_label;
+
+                    li.appendChild(title);
+                    li.appendChild(meta);
+                    li.appendChild(state);
+                    li.addEventListener('mousedown', function (event) { event.preventDefault(); });
+                    li.addEventListener('click', function () { choose(room); });
+                    list.appendChild(li);
+                });
+            }
+
+            function describe(room) {
+                return room.code + ' — ' + room.name + ' (' + room.availability_label.toLowerCase() + ')';
+            }
+
+            function load(openAfter) {
+                var params = new URLSearchParams();
+                var range = slot();
+                var term = input.value.trim();
+                var option = selectedOption();
+                // Saat teks input = ruang terpilih, tampilkan semua ruang (bukan hanya ruang itu).
+                if (term && !(option && term === (option.dataset.label || ''))) {
+                    params.set('q', term);
+                }
+                if (capacity && capacity.value) {
+                    params.set('min_capacity', capacity.value);
+                }
+                if (range) {
+                    params.set('start', range.start);
+                    params.set('end', range.end);
+                }
+                if (request) {
+                    request.abort();
+                }
+                request = new AbortController();
+                var id = ++requestId;
+                announce('Mencari ruang…');
+
+                fetch(box.dataset.endpoint + '?' + params.toString(), {
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: request.signal
+                })
+                    .then(function (res) {
+                        if (res.status === 422) {
+                            return res.json().then(function (body) {
+                                throw new Error((body && body.message) || 'Isian pencarian tidak valid.');
+                            });
+                        }
+                        if (!res.ok) {
+                            throw new Error('fallback');
+                        }
+                        return res.json();
+                    })
+                    .then(function (body) {
+                        if (id !== requestId) {
+                            return;
+                        }
+                        items = body.data || [];
+                        render();
+                        if (openAfter) {
+                            setOpen(document.activeElement === input);
+                        }
+                        var current = items.filter(function (room) { return String(room.id) === select.value; })[0];
+                        var summary = items.length
+                            ? items.length + ' ruang ditemukan' + (body.meta && body.meta.slot_checked
+                                ? ', ' + body.meta.available + ' tersedia pada slot terpilih.'
+                                : '. Isi waktu mulai & selesai untuk cek ketersediaan.')
+                            : 'Tidak ada ruang yang cocok. Ubah kata kunci atau kapasitas minimal.';
+                        announce(current ? 'Terpilih: ' + describe(current) + '. ' + summary : summary);
+                    })
+                    .catch(function (error) {
+                        if (error.name === 'AbortError') {
+                            return;
+                        }
+                        if (error.message !== 'fallback') {
+                            announce(error.message);
+                            return;
+                        }
+                        // Pencarian gagal: kembalikan <select> asli agar pengajuan tetap bisa dilakukan.
+                        box.hidden = true;
+                        select.classList.remove('sr-only');
+                        select.removeAttribute('tabindex');
+                        select.removeAttribute('aria-hidden');
+                        if (label) {
+                            label.setAttribute('for', select.id);
+                        }
+                        announce('');
+                    });
+            }
+
+            function schedule(openAfter) {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(function () { load(openAfter); }, 250);
+            }
+
+            function choose(room) {
+                if (!room || !room.selectable) {
+                    announce(room ? room.code + ' sedang perawatan dan tidak dapat dipilih.' : '');
+                    return;
+                }
+                var option = select.querySelector('option[value="' + room.id + '"]');
+                if (!option) {
+                    option = document.createElement('option');
+                    option.value = String(room.id);
+                    option.textContent = room.code + ' — ' + room.name;
+                    select.appendChild(option);
+                }
+                option.disabled = false;
+                option.dataset.capacity = String(room.capacity);
+                option.dataset.label = room.code + ' — ' + room.name;
+                select.value = String(room.id);
+                // Picu listener form (cek kapasitas, sembunyikan galat server) seperti memilih <select> biasa.
+                select.dispatchEvent(new Event('input', { bubbles: true }));
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                input.value = option.dataset.label;
+                setOpen(false);
+                render();
+                announce('Terpilih: ' + describe(room) + '.');
+            }
+
+            input.addEventListener('input', function () {
+                // Teks diubah: pilihan lama dilepas agar yang terkirim selalu sama dengan yang tampil.
+                if (select.value) {
+                    select.value = '';
+                }
+                schedule(true);
+            });
+
+            input.addEventListener('click', function () {
+                if (list.hidden) {
+                    load(true);
+                }
+            });
+
+            input.addEventListener('keydown', function (event) {
+                var open = !list.hidden;
+                switch (event.key) {
+                    case 'ArrowDown':
+                        event.preventDefault();
+                        if (!open) {
+                            load(true);
+                            return;
+                        }
+                        setActive(Math.min(active + 1, items.length - 1));
+                        break;
+                    case 'ArrowUp':
+                        event.preventDefault();
+                        if (open) {
+                            setActive(Math.max(active - 1, 0));
+                        }
+                        break;
+                    case 'Home':
+                    case 'End':
+                        if (open) {
+                            event.preventDefault();
+                            setActive(event.key === 'Home' ? 0 : items.length - 1);
+                        }
+                        break;
+                    case 'Enter':
+                        if (open && active >= 0) {
+                            event.preventDefault();
+                            choose(items[active]);
+                        }
+                        break;
+                    case 'Escape':
+                        if (open) {
+                            event.preventDefault();
+                            setOpen(false);
+                        } else if (!select.value && input.value) {
+                            input.value = '';
+                        }
+                        break;
+                    case 'Tab':
+                        setOpen(false);
+                        break;
+                }
+            });
+
+            // Klik opsi memakai mousedown.preventDefault, jadi blur di sini berarti fokus benar-benar pindah.
+            input.addEventListener('blur', function () { setOpen(false); });
+
+            if (capacity) {
+                capacity.addEventListener('input', function () { schedule(false); });
+            }
+            [start, end].forEach(function (field) {
+                if (field) {
+                    field.addEventListener('change', function () { schedule(false); });
+                }
+            });
+
+            // Form edit / old() / ?room_id: tampilkan status ketersediaan ruang terpilih sejak awal.
+            if (select.value) {
+                load(false);
+            }
+        });
+    }
+
     // Deteksi koneksi jaringan lambat & kontrol affordance skeleton loading
     function initNetworkAwareSkeleton() {
         var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -712,6 +1041,7 @@
             initDrawer();
             initDismiss();
             initDialogs();
+            initRoomCombobox();
             document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
         }
 
@@ -887,6 +1217,7 @@
         initDrawer();
         initDismiss();
         initDialogs();
+        initRoomCombobox();
         document.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
 
         // Fokus ke field pertama yang ditandai galat oleh server setelah redirect.

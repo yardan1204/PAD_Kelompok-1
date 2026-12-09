@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\BookingException;
 use App\Http\Requests\ApproveBookingRequest;
+use App\Http\Requests\BookingAvailabilityRequest;
 use App\Http\Requests\QrScanRequest;
 use App\Http\Requests\RejectBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
@@ -11,9 +12,12 @@ use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
 use App\Services\BookingService;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 /**
@@ -82,13 +86,58 @@ class BookingController extends Controller
     {
         $rooms = $this->bookingService->roomsForBooking();
 
-        // ?room_id=.. dari detail ruang: ruang langsung terpilih bila ada & tidak maintenance.
+        // ?room_id=.. dari detail ruang / kalender: ruang langsung terpilih bila ada & tidak maintenance.
         $selected = $rooms->firstWhere('id', $request->integer('room_id'));
 
         return view('bookings.create', [
             'rooms' => $rooms,
             'selectedRoomId' => $selected && $selected->getStatus() !== 'maintenance' ? $selected->id : null,
+            'prefill' => $this->prefillFromDate($request),
         ]);
+    }
+
+    /**
+     * JSON ruang untuk combobox form peminjaman: hasil pencarian + tersedia/bentrok pada slot terpilih.
+     * Cek bentrok memakai aturan yang sama dengan pengajuan (BookingService::roomAvailability).
+     */
+    public function availability(BookingAvailabilityRequest $request): JsonResponse
+    {
+        $filters = $request->filters();
+        $rooms = $this->bookingService->roomAvailability($filters);
+
+        return response()->json([
+            'data' => $rooms,
+            'meta' => [
+                'total' => $rooms->count(),
+                'available' => $rooms->where('availability', BookingService::AVAILABILITY_AVAILABLE)->count(),
+                'slot_checked' => $filters['start'] !== null && $filters['end'] !== null,
+            ],
+        ]);
+    }
+
+    /**
+     * ?date=YYYY-MM-DD dari kalender mengisi tanggal waktu mulai/selesai (jam awal 08.00–10.00;
+     * hari ini: jam bulat berikutnya). Format salah / tanggal lampau diabaikan.
+     *
+     * @return array{start: Carbon, end: Carbon}|null
+     */
+    private function prefillFromDate(Request $request): ?array
+    {
+        $valid = Validator::make($request->only('date'), [
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+        ])->passes();
+
+        if (! $valid) {
+            return null;
+        }
+
+        $start = Carbon::createFromFormat('!Y-m-d', (string) $request->input('date'))->setTime(8, 0);
+
+        if ($start->lte(now())) {
+            $start = now()->addHour()->startOfHour();
+        }
+
+        return ['start' => $start, 'end' => $start->copy()->addHours(2)];
     }
 
     /**

@@ -1,7 +1,8 @@
 {{-- Form Ajukan Peminjaman (bookings.create -> POST bookings.store).
      Variabel dari BookingController@create:
        $rooms           collection Room (option membawa data-capacity untuk peringatan kapasitas di klien)
-       $selectedRoomId  ?int, dari ?room_id= (tombol "Ajukan Peminjaman" di detail ruang)
+       $selectedRoomId  ?int, dari ?room_id= (tombol "Ajukan Peminjaman" di detail ruang / kalender)
+       $prefill         ?array start/end, dari ?date=YYYY-MM-DD (tombol "Ajukan peminjaman di tanggal ini" di kalender)
      Field ada di bookings/partials/form.blade.php (dipakai juga bookings/edit). Pemohon & peran baca-saja dari akun.
      Galat server (kapasitas, bentrok, waktu lampau, maintenance) tampil di bawah field (x-field-error). --}}
 @extends('layouts.app')

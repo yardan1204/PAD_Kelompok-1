@@ -10,6 +10,7 @@ use App\Support\Scan\ScanResult;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,19 @@ use Illuminate\Support\Str;
  */
 class BookingService
 {
+    // Ketersediaan ruang pada slot terpilih untuk combobox form peminjaman (bookings.availability).
+    public const AVAILABILITY_AVAILABLE = 'available';
+    public const AVAILABILITY_CONFLICT = 'conflict';
+    public const AVAILABILITY_MAINTENANCE = 'maintenance';
+    public const AVAILABILITY_UNKNOWN = 'unknown';
+
+    public const AVAILABILITY_LABELS = [
+        self::AVAILABILITY_AVAILABLE => 'Tersedia pada slot ini',
+        self::AVAILABILITY_UNKNOWN => 'Isi waktu untuk cek ketersediaan',
+        self::AVAILABILITY_CONFLICT => 'Bentrok pada slot ini',
+        self::AVAILABILITY_MAINTENANCE => 'Sedang perawatan',
+    ];
+
     /** Daftar peminjaman terbaru untuk halaman index (controller tanpa query). */
     public function paginateBookings(int $perPage = 10): LengthAwarePaginator
     {
@@ -59,6 +73,61 @@ class BookingService
     public function roomsForBooking(): EloquentCollection
     {
         return Room::orderBy('name')->get();
+    }
+
+    /**
+     * Ruang yang cocok dengan pencarian, ditandai tersedia/bentrok pada [start, end), ruang tersedia lebih dulu.
+     * Bentrok memakai aturan yang sama dengan pengajuan (Booking::overlappingSchedules / overlappingBookings),
+     * dihitung untuk semua ruang dalam 2 query (bukan per ruang). Ruang perawatan tidak bisa dipilih.
+     *
+     * @param array{q?:?string,min_capacity?:?int,start?:?CarbonInterface,end?:?CarbonInterface} $filters
+     * @return SupportCollection<int, array<string, mixed>>
+     */
+    public function roomAvailability(array $filters): SupportCollection
+    {
+        $start = $filters['start'] ?? null;
+        $end = $filters['end'] ?? null;
+        $hasSlot = $start && $end && $end->gt($start);
+
+        $conflicts = $hasSlot
+            ? Booking::overlappingSchedules($start, $end)->distinct()->pluck('room_id')
+                ->merge(Booking::overlappingBookings($start, $end)->distinct()->pluck('room_id'))
+                ->flip()
+            : collect();
+
+        $order = array_flip(array_keys(self::AVAILABILITY_LABELS));
+
+        return Room::query()
+            ->with(['academicUnit', 'facilities'])
+            ->search($filters['q'] ?? null)
+            ->when($filters['min_capacity'] ?? null, fn ($q, $min) => $q->where('capacity', '>=', (int) $min))
+            ->orderBy('code')
+            ->get()
+            ->map(function (Room $room) use ($hasSlot, $conflicts) {
+                $availability = match (true) {
+                    $room->getStatus() === 'maintenance' => self::AVAILABILITY_MAINTENANCE,
+                    ! $hasSlot => self::AVAILABILITY_UNKNOWN,
+                    $conflicts->has($room->id) => self::AVAILABILITY_CONFLICT,
+                    default => self::AVAILABILITY_AVAILABLE,
+                };
+
+                return [
+                    'id' => $room->id,
+                    'code' => (string) $room->code,
+                    'name' => (string) $room->name,
+                    'capacity' => $room->getCapacity(),
+                    'type' => (string) $room->type,
+                    'type_label' => $room->typeLabel(),
+                    'unit' => $room->academicUnit?->name,
+                    'building' => $room->building,
+                    'facilities' => $room->facilities->pluck('name')->unique()->values()->all(),
+                    'availability' => $availability,
+                    'availability_label' => self::AVAILABILITY_LABELS[$availability],
+                    'selectable' => $availability !== self::AVAILABILITY_MAINTENANCE,
+                ];
+            })
+            ->sortBy(fn (array $room) => sprintf('%d|%s', $order[$room['availability']], $room['code']))
+            ->values();
     }
 
     /**

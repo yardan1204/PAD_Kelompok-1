@@ -1626,6 +1626,100 @@
         background-color: var(--cs-event-soft);
     }
 
+    /* ---------- Combobox pencarian ruang (form peminjaman, [data-room-combobox]) ----------
+       Daftar hasil melayang di bawah input; opsi aktif (keyboard) disorot, opsi perawatan diredupkan. */
+    .cs-combobox {
+        position: relative;
+        margin-bottom: var(--cs-space-1);
+    }
+
+    .cs-combobox-fields {
+        display: grid;
+        gap: var(--cs-space-2);
+        grid-template-columns: minmax(0, 1fr) 8.5rem;
+    }
+
+    .cs-combobox-input {
+        position: relative;
+    }
+
+    .cs-combobox-list {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 0.25rem);
+        right: 0;
+        left: 0;
+        max-height: 20rem;
+        overflow-y: auto;
+        margin: 0;
+        border: 1px solid var(--cs-color-border-strong);
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-1);
+        list-style: none;
+        box-shadow: 0 12px 24px rgb(11 37 69 / 0.12);
+    }
+
+    .cs-combobox-option {
+        display: grid;
+        gap: 0.125rem;
+        border-left: 3px solid transparent;
+        border-radius: var(--cs-radius-md);
+        padding: var(--cs-space-2) var(--cs-space-3);
+        color: var(--cs-color-text-body);
+        cursor: pointer;
+    }
+
+    .cs-combobox-option[data-active='true'] {
+        background-color: var(--cs-color-primary-soft);
+        outline: 2px solid var(--cs-color-focus);
+        outline-offset: -2px;
+    }
+
+    .cs-combobox-option[aria-selected='true'] {
+        border-left-color: var(--cs-color-primary);
+    }
+
+    .cs-combobox-option[aria-disabled='true'] {
+        color: var(--cs-color-text-muted);
+        cursor: not-allowed;
+    }
+
+    .cs-combobox-option-title {
+        color: var(--cs-color-text-primary);
+        font-weight: var(--cs-font-weight-semibold);
+    }
+
+    .cs-combobox-option-meta {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-combobox-option-status {
+        justify-self: start;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-tone-soft, var(--cs-color-neutral-soft));
+        padding: 0 0.5rem;
+        color: var(--cs-tone, var(--cs-color-neutral));
+        font-size: 0.75rem;
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-combobox-option[data-availability='available'] {
+        --cs-tone: var(--cs-color-success);
+        --cs-tone-soft: var(--cs-color-success-soft);
+    }
+
+    .cs-combobox-option[data-availability='conflict'] {
+        --cs-tone: var(--cs-color-warning);
+        --cs-tone-soft: var(--cs-color-warning-soft);
+    }
+
+    .cs-combobox-option[data-availability='maintenance'] {
+        --cs-tone: var(--cs-color-danger);
+        --cs-tone-soft: var(--cs-color-danger-soft);
+    }
+
     /* Hari terpilih di detail minggu (dari klik sel kalender bulanan) */
     .cs-calendar-day[data-selected='true'] {
         border-color: var(--cs-color-secondary);

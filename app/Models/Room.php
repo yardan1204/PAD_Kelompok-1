@@ -133,6 +133,33 @@ class Room extends BaseCampusEntity
             ));
     }
 
+    /**
+     * Pencarian combobox ruang di form peminjaman: kode, nama, tipe (kunci atau label),
+     * gedung, unit akademik (kode/nama), dan nama fasilitas.
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = "%{$term}%";
+        $types = collect(self::TYPE_LABELS)
+            ->filter(fn (string $label, string $type) => str_contains(mb_strtolower($label . ' ' . $type), mb_strtolower($term)))
+            ->keys()
+            ->all();
+
+        return $query->where(fn (Builder $w) => $w
+            ->where('code', 'like', $like)
+            ->orWhere('name', 'like', $like)
+            ->orWhere('building', 'like', $like)
+            ->when($types, fn (Builder $q) => $q->orWhereIn('type', $types))
+            ->orWhereHas('academicUnit', fn (Builder $u) => $u->where('name', 'like', $like)->orWhere('code', 'like', $like))
+            ->orWhereHas('facilities', fn (Builder $f) => $f->where('name', 'like', $like)));
+    }
+
     // Aksi "Perbarui QR": QR lama yang sudah tercetak tidak berlaku lagi.
     public function regenerateQrToken(): void
     {

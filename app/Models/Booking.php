@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\BookingException;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use InvalidArgumentException;
 
@@ -154,31 +155,46 @@ class Booking extends BaseCampusEntity
             return false;
         }
 
-        $overlapsSchedule = Schedule::query()
+        $overlapsSchedule = self::overlappingSchedules($start, $end)
             ->where('room_id', $this->getAttribute('room_id'))
-            ->where('status', '!=', 'cancelled')
-            ->where('start_time', '<', $end)
-            ->where('end_time', '>', $start)
             ->exists();
 
         if ($overlapsSchedule) {
             return true;
         }
 
-        $bookings = static::query()
-            ->where('room_id', $this->getAttribute('room_id'))
-            ->whereIn('status', [
-                self::STATUS_APPROVED,
-                self::STATUS_CHECKED_IN,
-            ])
-            ->where('start_time', '<', $end)
-            ->where('end_time', '>', $start);
+        $bookings = self::overlappingBookings($start, $end)
+            ->where('room_id', $this->getAttribute('room_id'));
 
         if ($this->exists) {
             $bookings->whereKeyNot($this->getKey());
         }
 
         return $bookings->exists();
+    }
+
+    /**
+     * Aturan bentrok (satu sumber): jadwal kuliah yang tidak dibatalkan dan beririsan dengan [start, end).
+     * Dipakai hasScheduleConflict() per ruang dan BookingService::roomAvailability() untuk banyak ruang sekaligus.
+     */
+    public static function overlappingSchedules(CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        return Schedule::query()
+            ->where('status', '!=', 'cancelled')
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start);
+    }
+
+    /** Aturan bentrok (satu sumber): booking approved/checked_in yang beririsan dengan [start, end). */
+    public static function overlappingBookings(CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        return static::query()
+            ->whereIn('status', [
+                self::STATUS_APPROVED,
+                self::STATUS_CHECKED_IN,
+            ])
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start);
     }
 
     /**
