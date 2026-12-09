@@ -75,20 +75,26 @@
 
 @section('content')
     {{-- ===================== FILTER PERIODE ===================== --}}
+    {{-- R7: diterapkan otomatis saat tanggal berubah (data-auto-submit + navigasi SPA) bila kedua tanggal valid dan
+         dari ≤ sampai; bila tidak, pesan galat tampil di bawah field. Tombol kirim hanya di <noscript>. --}}
     <x-filter-bar :action="route('dashboard.utilization')" :reset="route('dashboard.utilization')" :active="$isFiltered"
-                  :cols="3" submit="Tampilkan Laporan" label="Filter periode laporan">
+                  :cols="3" submit="Tampilkan Laporan" label="Filter periode laporan" auto-apply
+                  data-spa-submit data-cs-validate aria-describedby="period-hint">
         <div>
             <label for="start_date" class="cs-form-label">Dari tanggal</label>
             <input type="date" id="start_date" name="start" value="{{ old('start', request('start', $period['start'])) }}" class="cs-form-control"
+                   required min="2000-01-01" max="2100-12-31" data-auto-submit data-auto-submit-delay="600"
                    @error('start') aria-invalid="true" aria-describedby="start-error" @enderror>
             <x-field-error for="start" />
         </div>
         <div>
             <label for="end_date" class="cs-form-label">Sampai tanggal</label>
             <input type="date" id="end_date" name="end" value="{{ old('end', request('end', $period['end'])) }}" class="cs-form-control"
+                   required min="2000-01-01" max="2100-12-31" data-auto-submit data-auto-submit-delay="600" data-min-from="start_date"
                    @error('end') aria-invalid="true" aria-describedby="end-error" @enderror>
             <x-field-error for="end" />
         </div>
+        <p id="period-hint" class="cs-form-hint md:self-center">Laporan diperbarui otomatis saat tanggal diubah.</p>
     </x-filter-bar>
 
     {{-- ===================== RINGKASAN (BE-09, dari summary) ===================== --}}

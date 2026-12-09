@@ -173,6 +173,13 @@
             end.setCustomValidity(invalid ? (end.tagName === 'SELECT' ? 'Jam selesai harus setelah jam mulai.' : 'Waktu selesai harus setelah waktu mulai.') : '');
         });
 
+        // Tanggal akhir tidak boleh sebelum tanggal awal (data-min-from = id input tanggal awal, format Y-m-d).
+        form.querySelectorAll('[data-min-from]').forEach(function (end) {
+            var from = document.getElementById(end.dataset.minFrom);
+            var before = from && from.value && end.value && end.value < from.value;
+            end.setCustomValidity(before ? 'Tanggal akhir tidak boleh sebelum tanggal awal.' : '');
+        });
+
         // Jumlah peserta tidak boleh melebihi kapasitas ruang terpilih.
         form.querySelectorAll('[data-capacity-from]').forEach(function (input) {
             var select = document.getElementById(input.dataset.capacityFrom);
@@ -1485,17 +1492,33 @@
 
     // <select data-auto-submit>: kirim form terkait (atribut form="..") saat pilihan berubah (mis. urutan ruang).
     // Tanpa JS, pengguna menekan tombol kirim form seperti biasa.
+    // [data-auto-submit] mengirim form saat berubah. data-auto-submit-delay (ms): tunggu sampai pengguna berhenti
+    // mengetik (input tanggal memicu change per bagian tanggal). requestSubmit menjalankan validasi form lebih dulu,
+    // jadi isian tidak valid tidak dikirim dan pesannya tampil di bawah field (form[data-cs-validate]).
     function initAutoSubmit(root) {
         root.querySelectorAll('[data-auto-submit]').forEach(function (field) {
             if (field.dataset.autoSubmitReady === 'true' || !field.form) {
                 return;
             }
             field.dataset.autoSubmitReady = 'true';
-            field.addEventListener('change', function () {
+            var timer = null;
+            var send = function () {
+                if (!field.isConnected) {
+                    return;
+                }
                 if (typeof field.form.requestSubmit === 'function') {
                     field.form.requestSubmit();
-                } else {
+                } else if (field.form.checkValidity()) {
                     field.form.submit();
+                }
+            };
+            field.addEventListener('change', function () {
+                var delay = Number(field.dataset.autoSubmitDelay || 0);
+                window.clearTimeout(timer);
+                if (delay > 0) {
+                    timer = window.setTimeout(send, delay);
+                } else {
+                    send();
                 }
             });
         });
