@@ -46,7 +46,7 @@
    - filter faset Jelajahi Ruangan (form[data-facets-endpoint]) diambil ulang dari GET rooms.facets.
    Inisialisasi: initGlobal() sekali per dokumen (listener document/window & elemen layout: konfirmasi, submit
    loading, drawer, navigasi SPA); initPage(root) saat dimuat dan setelah tiap navigasi SPA (elemen di #main-content,
-   aman dipanggil berulang).
+   aman dipanggil berulang). Event: cs:before-navigate (sebelum konten diganti).
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -424,7 +424,8 @@
         var desktop = window.matchMedia('(min-width: 64rem)');
         var focusable = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-        function setOpen(open) {
+        // restoreFocus=false saat penutupan dipicu navigasi (fokus pindah ke konten baru, bukan tombol menu).
+        function setOpen(open, restoreFocus) {
             drawer.setAttribute('data-open', open ? 'true' : 'false');
             overlay.hidden = !open;
             openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -434,7 +435,7 @@
                 if (first) {
                     first.focus();
                 }
-            } else {
+            } else if (restoreFocus !== false) {
                 openButton.focus();
             }
         }
@@ -444,6 +445,12 @@
         }
 
         openButton.addEventListener('click', function () { setOpen(true); });
+        // Navigasi SPA (klik menu di drawer): tutup drawer & lepas kunci scroll body.
+        document.addEventListener('cs:before-navigate', function () {
+            if (isOpen()) {
+                setOpen(false, false);
+            }
+        });
         overlay.addEventListener('click', function () { setOpen(false); });
         drawer.querySelectorAll('[data-drawer-close]').forEach(function (button) {
             button.addEventListener('click', function () { setOpen(false); });
@@ -1638,6 +1645,10 @@
             }
             currentAbortController = new AbortController();
 
+            // Beri tahu komponen global sebelum konten diganti: drawer ponsel menutup,
+            // pemindai QR mematikan kamera (lihat qr.js).
+            document.dispatchEvent(new CustomEvent('cs:before-navigate', { detail: { url: url } }));
+
             // Beri feedback visual langsung pada sidebar
             updateActiveSidebar(url);
 
@@ -1659,16 +1670,6 @@
                 window.history.pushState({ url: pageUrl }, '', pageUrl);
                 var parsed = new URL(pageUrl, window.location.origin);
                 lastPage = parsed.pathname + parsed.search;
-            }
-
-            // Tutup drawer ponsel bila sedang terbuka
-            var sidebar = document.getElementById('cs-sidebar');
-            var overlay = document.querySelector('[data-drawer-overlay]');
-            if (sidebar && sidebar.classList.contains('is-open')) {
-                sidebar.classList.remove('is-open');
-                if (overlay) {
-                    overlay.hidden = true;
-                }
             }
 
             window.scrollTo({ top: 0, behavior: 'instant' });
