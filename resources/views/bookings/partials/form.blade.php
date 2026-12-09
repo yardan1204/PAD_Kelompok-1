@@ -6,6 +6,8 @@
        $maintenanceRoom (opsional) ruang perawatan dari ?room_id= (diabaikan, tampil pesan; R5)
        $prefill   (opsional, bookings.create?date=YYYY-MM-DD[&start=HH:MM] dari kalender/grid) ['date', 'start', 'end']
                   nilai awal tanggal & jam bila belum ada old() / data booking.
+       $slotAdjustment (opsional, form Ubah) ['date', 'start', 'end', 'message']: booking lama yang tidak pas slot
+                  langsung diisi slot terdekat yang valid + peringatan (BookingController::slotAdjustment).
      Pemilihan ruang: <x-search-combobox source="booking-rooms"> (komponen yang sama dengan Jelajahi Ruangan) memanggil
      bookings.availability (cari kode/nama/tipe/unit/gedung/fasilitas, tersedia/bentrok pada slot terpilih).
      <select id="room_id"> di slot komponen tetap pembawa nilai & fallback bila JavaScript mati.
@@ -114,14 +116,23 @@
 
 {{-- Waktu: tanggal + slot 30 menit (OperatingHours / config/campus.php) --}}
 @php
-    $slotDate = old('date', $booking?->start_time?->toDateString() ?? ($prefill['date'] ?? null));
-    $slotStart = old('start_slot', $booking?->start_time?->format('H:i') ?? ($prefill['start'] ?? null));
-    $slotEnd = old('end_slot', $booking?->end_time?->format('H:i') ?? ($prefill['end'] ?? null));
+    $slotAdjustment = $slotAdjustment ?? null;
+    // Prioritas: old() setelah validasi gagal -> slot hasil penyesuaian booking lama -> data booking -> prefill.
+    $slotDate = old('date', $slotAdjustment ? $slotAdjustment['date'] : ($booking?->start_time?->toDateString() ?? ($prefill['date'] ?? null)));
+    $slotStart = old('start_slot', $slotAdjustment['start'] ?? $booking?->start_time?->format('H:i') ?? ($prefill['start'] ?? null));
+    $slotEnd = old('end_slot', $slotAdjustment['end'] ?? $booking?->end_time?->format('H:i') ?? ($prefill['end'] ?? null));
+    $adjustNote = $slotAdjustment ? 'slot-adjust-note' : '';
     $dotted = fn (string $time) => str_replace(':', '.', $time);
 @endphp
 <fieldset class="cs-fieldset" data-booking-slots data-room="room_id" data-date="date" data-start="start_slot" data-end="end_slot"
           data-endpoint="{{ route('rooms.slots', ['room' => '__ROOM__']) }}" @if ($booking) data-except="{{ $booking->id }}" @endif>
     <legend class="cs-legend">Waktu Peminjaman</legend>
+    @if ($slotAdjustment)
+        <div id="slot-adjust-note" role="status" class="cs-alert cs-alert-warning">
+            <span aria-hidden="true" class="cs-alert-icon">!</span>
+            <p>{{ $slotAdjustment['message'] }}</p>
+        </div>
+    @endif
     <div class="grid gap-5 sm:grid-cols-3">
         <div>
             <label for="date" class="cs-form-label">
@@ -132,7 +143,7 @@
                    data-operating-days="{{ implode(',', \App\Support\OperatingHours::operatingDays()) }}"
                    data-closed-message="{{ \App\Http\Requests\StoreBookingRequest::closedDayMessage() }}"
                    class="cs-form-control"
-                   aria-describedby="date-hint @error('date') date-error @enderror"
+                   aria-describedby="{{ $adjustNote }} date-hint @error('date') date-error @enderror"
                    @error('date') aria-invalid="true" @enderror>
             <p id="date-hint" class="cs-form-hint">{{ \App\Support\OperatingHours::daysLabel() }}, {{ \App\Support\OperatingHours::label() }}.</p>
             <x-field-error for="date" />
@@ -143,7 +154,8 @@
                 Jam mulai <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
             <select id="start_slot" name="start_slot" required class="cs-form-control"
-                    @if ($errors->hasAny(['start_slot', 'start_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('start_slot') ? 'start_slot-error' : 'start_time-error' }}" @endif>
+                    @if ($errors->hasAny(['start_slot', 'start_time'])) aria-invalid="true" aria-describedby="{{ $adjustNote }} {{ $errors->has('start_slot') ? 'start_slot-error' : 'start_time-error' }}"
+                    @elseif ($slotAdjustment) aria-describedby="slot-adjust-note" @endif>
                 <option value="">— Pilih jam —</option>
                 @foreach (\App\Support\OperatingHours::startSlots() as $time)
                     <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotStart === $time)>{{ $dotted($time) }}</option>
@@ -158,7 +170,8 @@
                 Jam selesai <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
             <select id="end_slot" name="end_slot" required data-after="start_slot" class="cs-form-control"
-                    @if ($errors->hasAny(['end_slot', 'end_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('end_slot') ? 'end_slot-error' : 'end_time-error' }}" @endif>
+                    @if ($errors->hasAny(['end_slot', 'end_time'])) aria-invalid="true" aria-describedby="{{ $adjustNote }} {{ $errors->has('end_slot') ? 'end_slot-error' : 'end_time-error' }}"
+                    @elseif ($slotAdjustment) aria-describedby="slot-adjust-note" @endif>
                 <option value="">— Pilih jam —</option>
                 @foreach (\App\Support\OperatingHours::endSlots() as $time)
                     <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotEnd === $time)>{{ $dotted($time) }}</option>

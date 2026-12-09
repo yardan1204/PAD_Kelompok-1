@@ -1997,7 +1997,9 @@
                     var s = byStart[option.value];
                     var suffix = closed ? 'libur' : s && s.blocked ? 'terisi' : s && s.past ? 'sudah lewat'
                         : s && s.state === 'pending' ? 'diajukan' : '';
-                    option.disabled = closed || !!(s && (s.blocked || s.past));
+                    // Pilihan yang sedang terpilih tidak dinonaktifkan/dikosongkan (mis. slot hasil penyesuaian booking
+                    // lama): cukup diberi label, validasi bentrok di server yang menampilkan pesannya.
+                    option.disabled = !option.selected && (closed || !!(s && (s.blocked || s.past)));
                     setLabel(option, suffix);
                 });
 
@@ -2018,15 +2020,8 @@
                         disabled = !!(before && before.blocked);
                         suffix = disabled ? 'terisi' : '';
                     }
-                    option.disabled = disabled;
+                    option.disabled = disabled && !option.selected;
                     setLabel(option, suffix);
-                });
-
-                [start, end].forEach(function (select) {
-                    var chosen = select.options[select.selectedIndex];
-                    if (chosen && chosen.value && chosen.disabled) {
-                        select.value = '';
-                    }
                 });
             }
 
@@ -2055,9 +2050,14 @@
                     slots = body.slots || [];
                     apply();
                     var taken = slots.filter(function (s) { return s.blocked; }).length;
-                    announce(closed ? (body.message || '') : taken
+                    var clash = [start, end].some(function (select) {
+                        var chosen = select.options[select.selectedIndex];
+                        return chosen && chosen.value && / \((terisi|sudah lewat|libur)\)$/.test(chosen.textContent);
+                    });
+                    announce((closed ? (body.message || '') : taken
                         ? taken + ' slot terisi pada tanggal ini dan tidak dapat dipilih.'
-                        : 'Semua slot pada tanggal ini masih tersedia.');
+                        : 'Semua slot pada tanggal ini masih tersedia.')
+                        + (clash ? ' Jam yang terpilih tidak tersedia; pilih jam lain.' : ''));
                 }).catch(function (error) {
                     if (error.name === 'AbortError') {
                         return;

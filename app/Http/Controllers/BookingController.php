@@ -238,7 +238,35 @@ class BookingController extends Controller
         return view('bookings.edit', [
             'booking' => $booking,
             'rooms' => $this->bookingService->roomsForBooking(),
+            'slotAdjustment' => $this->slotAdjustment($booking),
         ]);
+    }
+
+    /**
+     * Booking lama (sebelum aturan slot) yang jamnya tidak pas slot / di luar jam operasional / di hari libur:
+     * form Ubah langsung memilih slot terdekat yang valid (OperatingHours::snapToSlots) dengan peringatan.
+     * Aturan server tidak dilonggarkan. Null bila booking sudah pas slot.
+     *
+     * @return array{date: ?string, start: string, end: string, message: string}|null
+     */
+    private function slotAdjustment(Booking $booking): ?array
+    {
+        if (OperatingHours::fitsSlots($booking->start_time, $booking->end_time)) {
+            return null;
+        }
+
+        $snap = OperatingHours::snapToSlots($booking->start_time, $booking->end_time);
+        $dotted = fn (string $time) => str_replace(':', '.', $time);
+        $old = $booking->start_time->format('H.i') . '–' . $booking->end_time->format('H.i');
+        $new = $dotted($snap['start']) . '–' . $dotted($snap['end']);
+
+        $message = $snap['date'] === null
+            ? 'Tanggal lama (' . \App\Support\DateFormat::longDate($booking->start_time) . ') jatuh di hari libur. '
+                . 'Pilih tanggal ' . OperatingHours::daysLabel() . "; jam sudah disesuaikan menjadi {$new}."
+            : "Jam lama {$old} tidak sesuai slot " . OperatingHours::slotMinutes() . ' menit atau jam operasional '
+                . OperatingHours::label() . ". Sudah disesuaikan menjadi {$new}; periksa sebelum menyimpan.";
+
+        return [...$snap, 'message' => $message];
     }
 
     public function update(UpdateBookingRequest $request, Booking $booking): RedirectResponse

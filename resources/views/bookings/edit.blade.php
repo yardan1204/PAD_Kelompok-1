@@ -57,7 +57,7 @@
             <a href="{{ route('bookings.mine') }}" class="cs-btn cs-btn-secondary">Kembali ke Peminjaman Saya</a>
         @elseif (Route::has('bookings.update'))
             <x-route-form route="bookings.update" :params="$booking" class="cs-card cs-card-body space-y-6" data-cs-validate>
-                @include('bookings.partials.form', ['booking' => $booking])
+                @include('bookings.partials.form', ['booking' => $booking, 'slotAdjustment' => $slotAdjustment ?? null])
 
                 <div class="cs-form-actions">
                     <a href="{{ route('bookings.show', $booking) }}" class="cs-btn cs-btn-ghost">Batal</a>
