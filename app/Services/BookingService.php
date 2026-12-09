@@ -33,28 +33,23 @@ class BookingService
         self::AVAILABILITY_MAINTENANCE => 'Sedang perawatan',
     ];
 
-    /**
-     * Daftar peminjaman terbaru untuk halaman index (controller tanpa query).
-     * $filters = BookingIndexRequest::filters() (Booking::filter()); query string ikut di link paginasi.
-     */
-    public function paginateBookings(int $perPage = 10, array $filters = []): LengthAwarePaginator
+    /** Daftar peminjaman untuk Kelola Peminjaman: pengajuan terbaru lebih dulu (id sebagai pemecah seri). */
+    public function paginateBookings(int $perPage = 10): LengthAwarePaginator
     {
         return Booking::with(['room', 'user'])
-            ->filter($filters)
-            ->orderByDesc('start_time')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
-    /** Riwayat peminjaman milik satu user (halaman "Peminjaman Saya"); filter hanya di data miliknya. */
-    public function paginateBookingsOf(User $owner, int $perPage = 10, array $filters = []): LengthAwarePaginator
+    /** Riwayat peminjaman milik satu user (Peminjaman Saya): pengajuan terbaru lebih dulu. */
+    public function paginateBookingsOf(User $owner, int $perPage = 10): LengthAwarePaginator
     {
         return Booking::with(['room', 'user'])
             ->where('user_id', $owner->id)
-            ->filter($filters)
-            ->orderByDesc('start_time')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
     /** Jumlah pengajuan yang menunggu persetujuan pengelola. */

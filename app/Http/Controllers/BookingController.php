@@ -5,19 +5,16 @@ namespace App\Http\Controllers;
 use App\Exceptions\BookingException;
 use App\Http\Requests\ApproveBookingRequest;
 use App\Http\Requests\BookingAvailabilityRequest;
-use App\Http\Requests\BookingIndexRequest;
 use App\Http\Requests\QrScanRequest;
 use App\Http\Requests\RejectBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
-use App\Models\Room;
 use App\Services\BookingService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -36,49 +33,30 @@ class BookingController extends Controller
     }
 
     /**
-     * Menampilkan daftar semua peminjaman (pengelola, admin, pimpinan) dengan filter
-     * q, status, room_id, from, to (BookingIndexRequest).
+     * Menampilkan daftar semua peminjaman (pengelola, admin, pimpinan), pengajuan terbaru lebih dulu.
      * Peminjam diarahkan ke "Peminjaman Saya" agar tidak melihat data orang lain.
      */
-    public function index(BookingIndexRequest $request): View|RedirectResponse
+    public function index(Request $request): View|RedirectResponse
     {
         if ($request->user()->cannot('viewAll', Booking::class)) {
-            return redirect()->route('bookings.mine', $request->query());
+            return redirect()->route('bookings.mine');
         }
 
-        $filters = $request->filters();
-
-        return view('bookings.index', $this->listData(
-            $this->bookingService->paginateBookings(10, $filters),
-            'all',
-            $filters
-        ));
+        return view('bookings.index', [
+            'bookings' => $this->bookingService->paginateBookings(),
+            'scope' => 'all',
+        ]);
     }
 
     /**
-     * Riwayat peminjaman milik user yang login (filter hanya berlaku pada data miliknya).
+     * Riwayat peminjaman milik user yang login, pengajuan terbaru lebih dulu.
      */
-    public function mine(BookingIndexRequest $request): View
+    public function mine(Request $request): View
     {
-        $filters = $request->filters();
-
-        return view('bookings.index', $this->listData(
-            $this->bookingService->paginateBookingsOf($request->user(), 10, $filters),
-            'mine',
-            $filters
-        ));
-    }
-
-    /** Data view daftar peminjaman: paginator, mode, filter aktif, dan opsi filter. */
-    private function listData(LengthAwarePaginator $bookings, string $scope, array $filters): array
-    {
-        return [
-            'bookings' => $bookings,
-            'scope' => $scope,
-            'filters' => $filters,
-            'statusLabels' => Booking::STATUS_LABELS,
-            'filterRooms' => Room::orderBy('code')->orderBy('name')->get(['id', 'code', 'name']),
-        ];
+        return view('bookings.index', [
+            'bookings' => $this->bookingService->paginateBookingsOf($request->user()),
+            'scope' => 'mine',
+        ]);
     }
 
     /**
