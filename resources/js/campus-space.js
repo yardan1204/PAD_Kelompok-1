@@ -46,7 +46,7 @@
    - filter faset Jelajahi Ruangan (form[data-facets-endpoint]) diambil ulang dari GET rooms.facets.
    Inisialisasi: initGlobal() sekali per dokumen (listener document/window & elemen layout: konfirmasi, submit
    loading, drawer, navigasi SPA); initPage(root) saat dimuat dan setelah tiap navigasi SPA (elemen di #main-content,
-   aman dipanggil berulang). Event: cs:before-navigate (sebelum konten diganti).
+   aman dipanggil berulang). Event: cs:before-navigate (sebelum konten diganti) & cs:page-load {root} (sesudahnya).
    Script ini TIDAK mengubah status booking apa pun; semua transaksi tetap lewat server.
    ============================================================================= */
 (function () {
@@ -1719,10 +1719,11 @@
                 }
 
                 // Inisialisasi elemen halaman baru tepat setelah konten diganti (di dalam callback View Transition,
-                // yang berjalan asinkron).
+                // yang berjalan asinkron), lalu beri tahu modul lain (app.js memuat qr.js bila perlu).
                 var applyContent = function () {
                     mainContent.innerHTML = newMain.innerHTML;
                     initPage(mainContent);
+                    document.dispatchEvent(new CustomEvent('cs:page-load', { detail: { root: mainContent } }));
                     announcePage(mainContent);
                 };
 

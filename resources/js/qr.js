@@ -1,4 +1,6 @@
-// Fitur QR ruangan, dimuat dinamis oleh app.js hanya bila halaman membutuhkannya:
+// Fitur QR ruangan, dimuat dinamis oleh app.js hanya bila halaman membutuhkannya, lalu app.js memanggil
+// initQr(root) saat halaman dimuat DAN setelah setiap navigasi SPA (event cs:page-load). Modul hanya dieksekusi
+// sekali, jadi semua inisialisasi ada di initQr (tanpa efek samping import), aman dipanggil berulang.
 //  - [data-qr-scanner]  pemindai (html5-qrcode) di halaman scan.index: tombol "Izinkan Kamera" & "Pindai dari Foto"
 //  - canvas[data-qr-path] gambar QR (qrcode) di halaman Cetak QR Ruangan
 // Antarmuka bawaan html5-qrcode (berbahasa Inggris) tidak dipakai; semua teks dibuat sendiri dalam Bahasa Indonesia.
@@ -8,13 +10,26 @@ import QRCode from 'qrcode';
 
 const SCAN_PATH = /\/scan\/[A-Za-z0-9]+\/?$/;
 
-function initScanner(element) {
-    const title = document.querySelector('[data-qr-scanner-title]');
-    const status = document.querySelector('[data-qr-scanner-status]');
-    const startButton = document.querySelector('[data-qr-start]');
-    const fileLabel = document.querySelector('[data-qr-file-label]');
-    const fileInput = document.querySelector('[data-qr-file]');
-    const placeholder = document.querySelector('[data-qr-placeholder]');
+// Pemindai yang kameranya sedang/pernah dinyalakan. Kamera (MediaStream) tetap menyala walau elemennya
+// dibuang navigasi SPA, jadi dihentikan sebelum konten diganti (cs:before-navigate dari campus-space.js).
+const scanners = new Set();
+
+document.addEventListener('cs:before-navigate', () => {
+    scanners.forEach((scanner) => {
+        if (scanner.isScanning) {
+            scanner.stop().catch(() => {});
+        }
+    });
+    scanners.clear();
+});
+
+function initScanner(element, root) {
+    const title = root.querySelector('[data-qr-scanner-title]');
+    const status = root.querySelector('[data-qr-scanner-status]');
+    const startButton = root.querySelector('[data-qr-start]');
+    const fileLabel = root.querySelector('[data-qr-file-label]');
+    const fileInput = root.querySelector('[data-qr-file]');
+    const placeholder = root.querySelector('[data-qr-placeholder]');
 
     const say = (heading, message) => {
         if (title) title.textContent = heading;
@@ -22,6 +37,7 @@ function initScanner(element) {
     };
 
     const scanner = new Html5Qrcode(element.id);
+    scanners.add(scanner);
     let handled = false;
 
     const onDecoded = (text) => {
@@ -86,22 +102,22 @@ function initScanner(element) {
     }
 }
 
-function initQrCards() {
-    const base = document.querySelector('[data-qr-base]');
-    const canvases = document.querySelectorAll('canvas[data-qr-path]');
+function initQrCards(root) {
+    const base = root.querySelector('[data-qr-base]');
+    const canvases = root.querySelectorAll('canvas[data-qr-path]');
 
     const render = () => {
-        const root = (base?.value || window.location.origin).trim().replace(/\/+$/, '');
+        const origin = (base?.value || window.location.origin).trim().replace(/\/+$/, '');
 
         canvases.forEach((canvas) => {
-            const url = root + canvas.dataset.qrPath;
+            const url = origin + canvas.dataset.qrPath;
             QRCode.toCanvas(canvas, url, { width: Number(canvas.getAttribute('width')) || 180, margin: 1 }, () => {
                 // qrcode menulis ukuran inline; hapus agar ukuran tampil/cetak diatur CSS (.cs-qr-canvas).
                 canvas.style.removeProperty('width');
                 canvas.style.removeProperty('height');
             });
 
-            const label = document.querySelector(`[data-qr-url-for="${canvas.dataset.qrPath}"]`);
+            const label = root.querySelector(`[data-qr-url-for="${canvas.dataset.qrPath}"]`);
             if (label) label.textContent = url;
         });
     };
@@ -110,7 +126,20 @@ function initQrCards() {
     render();
 }
 
-const scannerElement = document.querySelector('[data-qr-scanner]');
-if (scannerElement) initScanner(scannerElement);
+/**
+ * Aktifkan pemindai & gambar QR di dalam root (document saat dimuat, #main-content setelah navigasi SPA).
+ * Elemen yang sudah diaktifkan ditandai data-qr-ready sehingga tidak diinisialisasi dua kali.
+ */
+export function initQr(root = document) {
+    const scannerElement = root.querySelector('[data-qr-scanner]');
+    if (scannerElement && scannerElement.dataset.qrReady !== 'true') {
+        scannerElement.dataset.qrReady = 'true';
+        initScanner(scannerElement, root);
+    }
 
-if (document.querySelector('canvas[data-qr-path]')) initQrCards();
+    const firstCanvas = root.querySelector('canvas[data-qr-path]');
+    if (firstCanvas && firstCanvas.dataset.qrReady !== 'true') {
+        root.querySelectorAll('canvas[data-qr-path]').forEach((canvas) => { canvas.dataset.qrReady = 'true'; });
+        initQrCards(root);
+    }
+}
