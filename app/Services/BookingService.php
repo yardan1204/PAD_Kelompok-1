@@ -254,6 +254,8 @@ class BookingService
             // Baca ulang SETELAH kunci: approval lain mungkin sudah memprosesnya.
             $booking->refresh();
             $this->assertPending($booking, 'disetujui');
+            // Pengajuan yang waktu mulainya sudah lewat tidak boleh disetujui.
+            $this->checkStartInFuture($booking, BookingException::approvalStartPassed());
 
             $this->checkRoomAvailability($room);
             $this->checkCapacity($room, $booking->participant_count);
@@ -501,13 +503,14 @@ class BookingService
         }
     }
 
-    // D3: dicek ulang di service walau FormRequest sudah memakai after:now.
-    private function checkStartInFuture(Booking $booking): void
+    // D3: dicek ulang di service walau FormRequest sudah memakai after:now. Juga dipakai approve()
+    // dengan pesan khusus persetujuan.
+    private function checkStartInFuture(Booking $booking, ?BookingException $error = null): void
     {
         $start = $booking->getAttribute('start_time');
 
         if ($start === null || $start->lte(now())) {
-            throw BookingException::startInPast();
+            throw $error ?? BookingException::startInPast();
         }
     }
 

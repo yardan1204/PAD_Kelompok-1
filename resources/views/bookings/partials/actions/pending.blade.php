@@ -1,18 +1,23 @@
 {{-- Status pending -> aksi Setujui / Tolak untuk Kepala Lab / Admin Akademik.
-     Setujui : POST bookings.approve, dikonfirmasi lewat dialog umum (form data-confirm).
+     Setujui : POST bookings.approve, dikonfirmasi lewat dialog umum (form data-confirm). Tidak tampil bila
+               waktu mulai sudah lewat (diganti keterangan); BookingService::approve tetap menolaknya di server.
      Tolak   : POST bookings.reject + rejection_reason (wajib, maks 1000) di dalam x-confirm-dialog.
                Tanpa JS, tombol dialog tersembunyi dan form inline di <noscript> dipakai.
      Hanya tampil untuk role lab_head/admin (BookingPolicy::approve); server tetap menolak role lain (403). --}}
 <div class="space-y-2">
     @can('approve', $booking)
-        <div class="flex flex-wrap gap-2">
-            <form method="POST" action="{{ route('bookings.approve', $booking) }}"
-                  data-confirm="Setujui peminjaman {{ $booking->room?->name }} oleh {{ $booking->requester_name ?? $booking->user?->name }}? Kode QR cadangan akan diterbitkan untuk peminjam.">
-                @csrf
-                <button type="submit" class="cs-btn cs-btn-primary cs-btn-sm">
-                    <x-icon name="check" class="h-4 w-4" /> Setujui<span class="sr-only"> peminjaman {{ $booking->purpose }}</span>
-                </button>
-            </form>
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($booking->start_time->isFuture())
+                <form method="POST" action="{{ route('bookings.approve', $booking) }}"
+                      data-confirm="Setujui peminjaman {{ $booking->room?->name }} oleh {{ $booking->requester_name ?? $booking->user?->name }}? Kode QR cadangan akan diterbitkan untuk peminjam.">
+                    @csrf
+                    <button type="submit" class="cs-btn cs-btn-primary cs-btn-sm">
+                        <x-icon name="check" class="h-4 w-4" /> Setujui<span class="sr-only"> peminjaman {{ $booking->purpose }}</span>
+                    </button>
+                </form>
+            @else
+                <span class="text-xs font-semibold text-warning">Waktu pengajuan sudah lewat</span>
+            @endif
 
             <button type="button" class="cs-btn cs-btn-danger cs-btn-sm" data-dialog-open="reject-{{ $booking->id }}" hidden>
                 <x-icon name="close" class="h-4 w-4" /> Tolak<span class="sr-only"> peminjaman {{ $booking->purpose }}</span>

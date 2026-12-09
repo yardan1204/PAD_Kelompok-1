@@ -64,6 +64,12 @@ class BookingException extends RuntimeException
         return new self('Waktu mulai harus setelah saat ini.', 'start_time');
     }
 
+    // Approve pengajuan pending yang waktu mulainya sudah lewat (QR terbit lalu langsung jadi no-show).
+    public static function approvalStartPassed(): self
+    {
+        return new self('Waktu mulai peminjaman sudah lewat, pengajuan tidak dapat disetujui.', 'start_time');
+    }
+
     public static function notOwner(): self
     {
         return new self('Hanya pemilik peminjaman yang dapat melakukan tindakan ini.');
