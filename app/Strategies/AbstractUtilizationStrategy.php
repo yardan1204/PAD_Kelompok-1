@@ -26,6 +26,8 @@ abstract class AbstractUtilizationStrategy implements UtilizationStrategyInterfa
     /**
      * Booking disetujui (approved/checked_in/completed/no_show) yang
      * bersinggungan dengan periode.
+     * Bila relasi bookings sudah dimuat (ekspor XLSX per minggu, tanpa N+1), kriteria yang sama
+     * diterapkan di memori sehingga hasilnya identik dengan query.
      *
      * @return Collection<int, Booking>
      */
@@ -33,6 +35,14 @@ abstract class AbstractUtilizationStrategy implements UtilizationStrategyInterfa
         Room $room,
         UtilizationPeriod $period
     ): Collection {
+        if ($room->relationLoaded('bookings')) {
+            return $room->bookings
+                ->filter(fn (Booking $booking) => in_array($booking->getStatus(), Booking::APPROVED_STATUSES, true)
+                    && $booking->start_time->lte($period->end)
+                    && $booking->end_time->gte($period->start))
+                ->values();
+        }
+
         return $room->bookings()
             ->whereIn('status', Booking::APPROVED_STATUSES)
             ->where('start_time', '<=', $period->end)
@@ -53,11 +63,15 @@ abstract class AbstractUtilizationStrategy implements UtilizationStrategyInterfa
     ): float {
         $hours = 0.0;
 
-        $schedules = $room->schedules()
-            ->where('status', '!=', 'cancelled')
-            ->where('start_time', '<=', $period->end)
-            ->where('end_time', '>=', $period->start)
-            ->get();
+        $schedules = $room->relationLoaded('schedules')
+            ? $room->schedules->filter(fn ($schedule) => $schedule->status !== 'cancelled'
+                && $schedule->start_time->lte($period->end)
+                && $schedule->end_time->gte($period->start))
+            : $room->schedules()
+                ->where('status', '!=', 'cancelled')
+                ->where('start_time', '<=', $period->end)
+                ->where('end_time', '>=', $period->start)
+                ->get();
 
         foreach ($schedules as $schedule) {
             $hours += $period->operatingHoursWithin(

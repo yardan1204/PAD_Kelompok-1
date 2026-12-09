@@ -10,7 +10,9 @@
        $underutilized  daftar kode ruang underutilized;  $overutilized  daftar kode ruang overutilized
      Grafik "Terjadwal vs aktual": dua bar per ruang (persen 0–100, satu sumbu). Warna seri divalidasi
      (skill dataviz): terjadwal #2a78d6, aktual #1baf7a; label persen selalu tampil + tabel rincian sebagai tampilan teks.
-     Tombol "Cetak" saja (export CSV belum ada). Gaya @media print menyembunyikan sidebar/topbar/filter. --}}
+     Tombol utama "Unduh Excel (.xlsx)" -> dashboard.utilization.export (periode sama; angka dari Strategy yang sama).
+     Halaman tetap bisa dicetak lewat Ctrl+P: gaya @media print menyembunyikan sidebar/topbar/filter.
+     "Cara membaca angka" = UtilizationNotes::methodology() (sama dengan sheet Keterangan di XLSX). --}}
 @extends('layouts.app')
 
 @use('App\Support\DateFormat')
@@ -59,8 +61,6 @@
     ];
 
     // Konstanta aturan dari backend, agar teks penjelasan selalu sesuai kode.
-    $openingHour = \App\Support\Utilization\UtilizationPeriod::OPENING_HOUR;
-    $closingHour = \App\Support\Utilization\UtilizationPeriod::CLOSING_HOUR;
     $ghostTolerance = \App\Models\Booking::GHOST_TOLERANCE_MINUTES;
 
     $periodStart = \Carbon\CarbonImmutable::parse($period['start']);
@@ -72,9 +72,10 @@
     <x-page-header eyebrow="Analitik & evaluasi" title="Bagaimana ruang digunakan?" crumb="Laporan Utilisasi"
                    subtitle="Bandingkan alokasi jadwal dengan penggunaan yang tercatat lewat check-in dan check-out.">
         <x-slot:actions>
-            <button type="button" class="cs-btn cs-btn-primary" data-print hidden>
-                <x-icon name="printer" class="h-4 w-4" /> Cetak
-            </button>
+            <a href="{{ route('dashboard.utilization.export', ['start' => $period['start'], 'end' => $period['end']]) }}"
+               class="cs-btn cs-btn-primary" download>
+                <x-icon name="printer" class="h-4 w-4" /> Unduh Excel (.xlsx)
+            </a>
         </x-slot:actions>
     </x-page-header>
     {{-- Identitas laporan saat dicetak (navigasi & filter tidak ikut tercetak) --}}
@@ -474,13 +475,9 @@
         <div>
             <h2 id="method-heading" class="cs-alert-title">Cara membaca angka</h2>
             <ul class="mt-1 list-disc space-y-0.5 pl-5">
-                <li>Jam tersedia = jam operasional {{ sprintf('%02d.00', $openingHour) }}–{{ sprintf('%02d.00', $closingHour) }}, Senin–Jumat; jam yang belum terjadi tidak dihitung.</li>
-                <li>Terjadwal = jadwal resmi + peminjaman disetujui. Aktual = durasi check-in sampai check-out; rumus laboratorium ikut memperhitungkan waktu setup dan penalti peminjaman tidak hadir.</li>
-                <li>Efisiensi okupansi kursi = estimasi kursi-jam terpakai dibanding kapasitas kursi-jam tersedia. Okupansi saat ruang dipakai membandingkan kursi-jam terpakai dengan kapasitas selama jam aktual.</li>
-                <li>Tidak hadir (<i>ghost booking</i>) = peminjaman disetujui yang tidak check-in lebih dari {{ $ghostTolerance }} menit setelah jadwal mulai.</li>
-                <li>Efisiensi okupansi kursi dan kursi-jam ghost adalah estimasi dari jumlah peserta yang didaftarkan dan jam booking; sistem tidak mencatat jumlah hadir aktual atau permintaan lain yang gagal mendapat ruang.</li>
-                <li>Rekomendasi kapasitas memakai persentil ke-90 peserta terdaftar pada sesi check-in (minimal 5 sesi) ditambah buffer 10%; validasi manajemen tetap diperlukan sebelum mengubah kapasitas.</li>
-                <li>Konflik jadwal dicegah saat pengajuan (pengajuan yang bentrok ditolak), sehingga tidak muncul sebagai metrik di dashboard.</li>
+                @foreach (\App\Support\Utilization\UtilizationNotes::methodology() as $note)
+                    <li>{{ $note }}</li>
+                @endforeach
             </ul>
         </div>
     </aside>

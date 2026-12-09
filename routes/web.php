@@ -320,6 +320,12 @@ Route::middleware(['auth', 'active', 'sweep'])->group(function () {
         'index',
     ])->middleware('role:lab_head,admin,leader')->name('dashboard.utilization');
 
+    // Unduh Laporan Utilisasi (.xlsx) — role & periode sama dengan halaman.
+    Route::get('/dashboard/utilization/export', [
+        UtilizationDashboardController::class,
+        'export',
+    ])->middleware('role:lab_head,admin,leader')->name('dashboard.utilization.export');
+
     // ==========================================
     // 6. ADMIN: UNIT AKADEMIK & PENGGUNA (C5)
     // ==========================================
