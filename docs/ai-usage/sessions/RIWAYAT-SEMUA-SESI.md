@@ -2441,3 +2441,29 @@ Diff stat:
  docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md | 87 ++++++++++++++++++++++++++++
  3 files changed, 96 insertions(+)
 ```
+
+---
+
+## Sesi AI-20261209-055000 — 2026-12-09 05:50:00 +00:00
+
+- **Identitas Git**: aldikarmdhn (`aldikarmdhn@gmail.com`)
+- **Provider AI**: Claude Code
+- **Tujuan**: Perbaikan feedback presentasi PR 3: booking siap untuk data banyak
+
+### Prompt Asli
+> Kerjakan tugas 1-5 PR 3: kalender bulanan dengan navigasi dan filter ruang, combobox pencarian ruang + endpoint availability, filter daftar peminjaman, audit data dinamis + seeder volume, dan feature test
+
+### Output / Respons AI
+6 commit di branch feature/pr3-booking-data-banyak; 154 test lulus; npm run build sukses
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Kalender hanya minggu berjalan tanpa navigasi/filter; pilihan ruang berupa select tanpa pencarian; daftar peminjaman tanpa filter; beberapa data view ditulis manual; data demo hanya 19 ruang/21 booking
+- **Pekerjaan AI**: CalendarService::month (query agregat) + ScheduleIndexRequest + toolbar GET; endpoint bookings.availability memakai aturan bentrok bersama (Booking::overlappingSchedules/overlappingBookings) + combobox ARIA + prefill ?date; Booking::filter + BookingIndexRequest + withQueryString; audit docs/audit-data-dinamis.md + perbaikan view; DemoVolumeSeeder; 4 file feature test
+- **After (Kondisi Akhir)**: Kalender bulanan dengan jumlah disetujui/menunggu per tanggal, daftar di mobile; pencarian ruang dengan status tersedia/bentrok; filter peminjaman dengan reset & empty state; data demo 35 ruang/256 booking
+- **Pengujian**: php artisan test: 154 passed (1813 assertions); npm run build: sukses; uji browser headless Chrome untuk kalender & combobox keyboard
+
+### File Terdampak
+```text
+Untracked:
+PAD_Kelompok-1/
+```
