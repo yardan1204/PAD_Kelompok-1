@@ -1687,6 +1687,16 @@
                     window.location.href = url;
                     return null;
                 }
+                // fetch mengikuti redirect (mis. /bookings -> /bookings/mine): pakai URL akhir untuk riwayat & menu.
+                if (res.redirected && res.url) {
+                    var hash = new URL(url, window.location.origin).hash;
+                    var finalUrl = res.url.split('#')[0];
+                    var finalParsed = new URL(finalUrl, window.location.origin);
+                    window.history.replaceState({ url: finalUrl }, '', finalUrl);
+                    lastPage = finalParsed.pathname + finalParsed.search;
+                    updateActiveSidebar(finalUrl);
+                    url = finalUrl + hash;
+                }
                 return res.text();
             })
             .then(function (html) {
@@ -1701,8 +1711,9 @@
                     document.title = newTitle.innerText;
                 }
 
+                // Halaman di luar layout aplikasi (mis. login karena sesi habis): muat penuh URL akhirnya.
                 var newMain = doc.getElementById('main-content');
-                if (!newMain) {
+                if (!newMain || !doc.getElementById('cs-sidebar')) {
                     window.location.href = url;
                     return;
                 }
