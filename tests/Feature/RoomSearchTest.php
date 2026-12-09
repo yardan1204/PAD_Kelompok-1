@@ -220,7 +220,7 @@ class RoomSearchTest extends TestCase
         $this->get(route('rooms.index', ['unit' => 999]))->assertSessionHasErrors('unit');
     }
 
-    public function test_urutan_nama_kapasitas_dan_paling_sering_dipinjam(): void
+    public function test_urutan_selalu_nama_dan_parameter_sort_diabaikan_tetapi_filter_tetap_jalan(): void
     {
         $a = $this->room('A', 'Alpha', ['capacity' => 20]);
         $b = $this->room('B', 'Bravo', ['capacity' => 60]);
@@ -237,9 +237,21 @@ class RoomSearchTest extends TestCase
         $order = fn (array $query) => $this->get(route('rooms.index', $query))->viewData('rooms')->pluck('code')->all();
 
         $this->assertSame(['A', 'B', 'C'], $order([]));
-        $this->assertSame(['B', 'C', 'A'], $order(['sort' => 'capacity']));
-        $this->assertSame(['C', 'A', 'B'], $order(['sort' => 'popular']));
-        $this->get(route('rooms.index', ['sort' => 'acak']))->assertSessionHasErrors('sort');
+        // Parameter sort lama diabaikan (tanpa galat validasi), urutan tetap nama A–Z.
+        $this->assertSame(['A', 'B', 'C'], $order(['sort' => 'capacity']));
+        $this->assertSame(['A', 'B', 'C'], $order(['sort' => 'popular']));
+        $this->get(route('rooms.index', ['sort' => 'acak']))->assertOk()->assertSessionHasNoErrors();
+        // Filter lewat query string tetap jalan (bersama sort yang diabaikan).
+        $this->assertSame(['B', 'C'], $order(['min_capacity' => 30, 'sort' => 'capacity']));
+
+        $this->get(route('rooms.index'))
+            ->assertDontSee('id="rooms-sort"', false)
+            ->assertDontSee('Urutkan')
+            ->assertSee('Hasil diperbarui otomatis saat filter diubah.')
+            ->assertSee('data-live-results="rooms-results"', false)
+            ->assertSee('id="rooms-results" data-live-region', false)
+            // Tombol "Cari" hanya untuk tanpa JavaScript.
+            ->assertSee('<noscript><button type="submit" class="cs-btn cs-btn-primary">Cari</button></noscript>', false);
     }
 
     public function test_chip_filter_aktif_dapat_dihapus_satu_per_satu_dan_jumlah_per_fasilitas(): void
@@ -248,14 +260,14 @@ class RoomSearchTest extends TestCase
         Facility::create(['room_id' => $room->id, 'name' => 'Proyektor', 'quantity' => 1, 'status' => 'available']);
         $this->actingAs($this->user);
 
-        $response = $this->get(route('rooms.index', ['q' => 'kelas', 'type' => 'classroom', 'sort' => 'capacity']))->assertOk();
+        $response = $this->get(route('rooms.index', ['q' => 'kelas', 'type' => 'classroom']))->assertOk();
 
         $response->assertSee('Kata kunci: kelas')
             ->assertSee('Jenis: Class Lab')
             ->assertSee('Reset filter')
-            // Hapus kata kunci: filter lain & urutan tetap.
-            ->assertSee('href="' . e(route('rooms.index', ['type' => 'classroom', 'sort' => 'capacity'])) . '"', false)
-            ->assertSee('href="' . e(route('rooms.index', ['q' => 'kelas', 'sort' => 'capacity'])) . '"', false)
+            // Hapus satu filter: filter lain tetap.
+            ->assertSee('href="' . e(route('rooms.index', ['type' => 'classroom'])) . '"', false)
+            ->assertSee('href="' . e(route('rooms.index', ['q' => 'kelas'])) . '"', false)
             ->assertSee('Proyektor (1)');
 
         $this->get(route('rooms.index'))->assertDontSee('Filter aktif')->assertDontSee('Reset filter');

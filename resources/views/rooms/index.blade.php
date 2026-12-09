@@ -1,9 +1,8 @@
 {{-- Jelajahi Ruangan (rooms.index, semua user) — referensi 02-mhs-jelajahi-ruangan / 13-pengelola-jelajahi-ruangan.
      Variabel dari RoomController@index:
-       $rooms          paginator Room 12/halaman (relasi academicUnit & facilities, bookings_count), withQueryString()
+       $rooms          paginator Room 12/halaman urut nama A–Z (relasi academicUnit & facilities), withQueryString()
        $liveStatuses   [room_id => available|booked|occupied|maintenance] (RoomStatusService)
        $filters        ['q', 'type', 'min_capacity', 'facility', 'unit'] nilai filter aktif (E4)
-       $sort           urutan aktif (name | capacity | popular); $sortLabels Room::SORT_LABELS
        $types          Room::TYPE_LABELS (kunci => label)
        $units          AcademicUnit (id, code, name) untuk badge unit terfilter & chip
        $facets         RoomFacetService::facets(): types/units/facilities [{value,label,count}] (jumlah tanpa dimensinya
@@ -12,9 +11,10 @@
      "Cari ruangan" = <x-search-combobox source="rooms">: fokus/klik -> pencarian terakhir + "Semua ruangan (N)"
      (GET rooms.suggest, 20 per halaman, dimuat saat di-scroll, sesuai filter lain); mengetik -> saran toleran
      (huruf besar/kecil, spasi/tanda hubung/titik, singkatan). Tanpa JS tetap input pencarian GET biasa.
-     Jenis, Unit, Fasilitas, Urutkan diterapkan otomatis (data-auto-submit + navigasi SPA); tombol "Cari" untuk
-     kata kunci & Peserta. Facets diambil ulang dari GET rooms.facets saat Peserta/kata kunci diubah.
-     Urutan (sort) ikut form filter lewat atribut form="rooms-filter".
+     Semua filter diterapkan otomatis tanpa tombol (campus-space.js, form[data-live-results]): Jenis/Unit saat diubah,
+     Fasilitas saat opsi dipilih, Peserta & kata kunci setelah jeda ±500 ms (kata kunci kosong atau >= 2 karakter)
+     atau Enter. Hanya [data-live-region] (jumlah, chip, grid, paginasi) dan opsi faset yang diganti, jadi fokus
+     & kursor di bar filter tidak hilang; URL ikut diperbarui. Tombol "Cari" hanya di <noscript>.
      Chip filter aktif bisa dihapus satu per satu; semua filter lewat query string dan bertahan saat paginasi.
      Kelola ruang (ubah/hapus/fasilitas) ada di Ruangan & Foto (rooms.manage). --}}
 @extends('layouts.app')
@@ -23,12 +23,10 @@
 
 @php
     $filters = $filters ?? [];
-    $sort = $sort ?? 'name';
     $activeFilters = collect($filters)->filter(fn ($value) => filled($value));
     $hasFilters = $activeFilters->isNotEmpty();
-    // Query string saat ini (urutan non-bawaan ikut dibawa saat menghapus satu filter / reset).
-    $currentQuery = $activeFilters->all() + ($sort !== 'name' ? ['sort' => $sort] : []);
-    $resetUrl = route('rooms.index', $sort !== 'name' ? ['sort' => $sort] : []);
+    $currentQuery = $activeFilters->all();
+    $resetUrl = route('rooms.index');
     $activeUnit = ($units ?? collect())->firstWhere('id', $filters['unit'] ?? null);
     $chipLabels = [
         'q' => fn ($v) => "Kata kunci: {$v}",
@@ -51,14 +49,14 @@
 @section('content')
     {{-- Filter (E4): GET query string, bertahan saat paginasi --}}
     {{-- "Reset filter" ada di baris chip filter aktif (di bawah), agar kolom filter tetap satu baris. --}}
-    <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang"
-                  data-spa-submit data-facets-endpoint="{{ route('rooms.facets') }}">
+    <x-filter-bar id="rooms-filter" :action="route('rooms.index')" :cols="6" label="Filter ruang" auto-apply
+                  data-live-results="rooms-results" aria-describedby="rooms-filter-hint">
         <x-search-combobox class="md:col-span-2" id="filter-q" name="q" label="Cari ruangan" source="rooms"
                            :endpoint="route('rooms.suggest')" recent-key="cs-recent-room-searches"
                            :value="$filters['q'] ?? ''" placeholder="Nama, kode, jenis, unit, atau fasilitas…" />
         <div>
             <label for="filter-type" class="cs-form-label">Jenis</label>
-            <select id="filter-type" name="type" class="cs-form-control" data-auto-submit data-facet="types">
+            <select id="filter-type" name="type" class="cs-form-control" aria-describedby="rooms-filter-hint" data-facet="types">
                 <option value="">Semua jenis</option>
                 @foreach ($facets['types'] as $option)
                     @php $selected = ($filters['type'] ?? null) === $option['value']; @endphp
@@ -68,7 +66,7 @@
         </div>
         <div>
             <label for="filter-unit" class="cs-form-label">Unit / Gedung</label>
-            <select id="filter-unit" name="unit" class="cs-form-control" data-auto-submit data-facet="units">
+            <select id="filter-unit" name="unit" class="cs-form-control" aria-describedby="rooms-filter-hint" data-facet="units">
                 <option value="">Semua unit</option>
                 @foreach ($facets['units'] as $option)
                     @php $selected = ($filters['unit'] ?? null) === $option['value']; @endphp
@@ -79,13 +77,13 @@
         <div>
             <label for="filter-capacity" class="cs-form-label">Peserta</label>
             <input id="filter-capacity" name="min_capacity" type="number" min="1" step="1" inputmode="numeric"
-                   value="{{ $filters['min_capacity'] ?? '' }}" class="cs-form-control" data-facet-capacity
+                   value="{{ $filters['min_capacity'] ?? '' }}" class="cs-form-control" data-facet-capacity aria-describedby="rooms-filter-hint"
                    @if ($facets['capacity']['max']) max="{{ $facets['capacity']['max'] }}" placeholder="Maks. {{ $facets['capacity']['max'] }}"
                    @else placeholder="Jumlah" @endif>
         </div>
         <x-search-combobox id="filter-facility-search" label="Fasilitas" source="select" select="filter-facility"
                            :min-chars="0" placeholder="Semua fasilitas">
-            <select id="filter-facility" name="facility" class="cs-form-control" data-auto-submit data-facet="facilities">
+            <select id="filter-facility" name="facility" class="cs-form-control" data-facet="facilities" aria-describedby="rooms-filter-hint">
                 <option value="" data-label="">Semua fasilitas</option>
                 @foreach ($facets['facilities'] as $option)
                     @php $selected = ($filters['facility'] ?? null) === $option['value']; @endphp
@@ -93,26 +91,20 @@
                 @endforeach
             </select>
         </x-search-combobox>
+        <p id="rooms-filter-hint" class="cs-form-hint m-0 md:col-span-full">Hasil diperbarui otomatis saat filter diubah.</p>
+        {{-- Jumlah hasil diumumkan dari sini (di luar wilayah yang diganti, jadi pembaca layar membacanya). --}}
+        <p class="sr-only md:col-span-full" aria-live="polite" data-live-announce></p>
     </x-filter-bar>
 
-    <section aria-labelledby="rooms-heading">
+    <section aria-labelledby="rooms-heading" id="rooms-results" data-live-region aria-busy="false">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                <h2 id="rooms-heading" class="text-ink-soft" aria-live="polite" data-spa-announce data-facet-total>
+                <h2 id="rooms-heading" class="text-ink-soft" data-spa-announce>
                     {{ $rooms->total() }} ruangan ditemukan{{ filled($filters['q'] ?? null) ? " untuk '{$filters['q']}'" : '' }}
                 </h2>
                 @if ($activeUnit)
                     <span class="cs-badge" data-status="completed">{{ $activeUnit->name }}</span>
                 @endif
-            </div>
-            <div class="flex items-center gap-2 cs-no-print">
-                <label for="rooms-sort" class="text-sm text-ink-soft">Urutkan</label>
-                <select id="rooms-sort" name="sort" form="rooms-filter" class="cs-form-control w-auto" data-auto-submit>
-                    @foreach ($sortLabels ?? [] as $value => $label)
-                        <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <noscript><button type="submit" form="rooms-filter" class="cs-btn cs-btn-secondary cs-btn-sm">Terapkan</button></noscript>
             </div>
         </div>
 

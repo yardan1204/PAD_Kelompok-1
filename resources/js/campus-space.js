@@ -43,7 +43,7 @@
    - <select data-auto-submit> mengirim form terkait saat berubah (kalender, filter Jelajahi Ruangan).
    - form[data-spa-submit] (GET) dimuat lewat navigasi SPA berskeleton; [data-month-form] menggabung Bulan+Tahun
      menjadi month=YYYY-MM; [data-spa-announce] di halaman baru dibacakan lewat aria-live.
-   - filter faset Jelajahi Ruangan (form[data-facets-endpoint]) diambil ulang dari GET rooms.facets.
+   - filter Jelajahi Ruangan diterapkan otomatis (form[data-live-results]): hanya wilayah hasil & opsi faset diganti.
    Inisialisasi: initGlobal() sekali per dokumen (listener document/window & elemen layout: konfirmasi, submit
    loading, drawer, navigasi SPA); initPage(root) saat dimuat dan setelah tiap navigasi SPA (elemen di #main-content,
    aman dipanggil berulang). Event: cs:before-navigate (sebelum konten diganti) & cs:page-load {root} (sesudahnya).
@@ -1305,71 +1305,148 @@
         }
     }
 
-    // Filter faset Jelajahi Ruangan (form[data-facets-endpoint]): saat Peserta atau kata kunci diubah, jumlah per
-    // opsi Jenis/Unit/Fasilitas, batas Peserta, dan jumlah ruangan diambil ulang dari GET rooms.facets.
-    // Opsi berjumlah 0 dinonaktifkan & dipindah ke bawah; opsi terpilih tidak pernah dihapus.
-    // Dropdown faset sendiri diterapkan otomatis (data-auto-submit), sehingga hasilnya dirender ulang server.
-    function initRoomFacets(root) {
-        root.querySelectorAll('form[data-facets-endpoint]').forEach(function (form) {
-            if (form.dataset.facetsReady === 'true' || !window.fetch) {
+    // Jelajahi Ruangan (form[data-live-results="<id wilayah>"]): filter diterapkan otomatis tanpa tombol.
+    // Hanya wilayah hasil ([data-live-region]: jumlah, chip, grid, paginasi) serta opsi faset & batas Peserta yang
+    // diganti dari halaman hasil render server, sehingga bar filter (fokus & posisi kursor) tetap utuh.
+    // Dropdown -> pushState (bisa Back); mengetik -> replaceState. Permintaan lama dibatalkan (AbortController).
+    function initLiveResults(root) {
+        root.querySelectorAll('form[data-live-results]').forEach(function (form) {
+            if (form.dataset.liveReady === 'true' || !window.fetch || !window.DOMParser) {
                 return;
             }
-            form.dataset.facetsReady = 'true';
+            form.dataset.liveReady = 'true';
+            var regionId = form.dataset.liveResults;
+            var announce = form.querySelector('[data-live-announce]');
             var timer = null;
             var controller = null;
-            var heading = document.querySelector('[data-facet-total]');
-            var capacity = form.querySelector('[data-facet-capacity]');
 
-            function apply(facets) {
-                ['types', 'units', 'facilities'].forEach(function (dimension) {
-                    var select = form.querySelector('select[data-facet="' + dimension + '"]');
-                    if (!select || !facets[dimension]) {
-                        return;
+            function targetUrl() {
+                var params = new URLSearchParams();
+                new FormData(form).forEach(function (value, key) {
+                    if (String(value).trim() !== '') {
+                        params.append(key, value);
                     }
-                    facets[dimension].forEach(function (facet) {
-                        var value = String(facet.value);
-                        var option = Array.prototype.find.call(select.options, function (o) { return o.value === value; });
-                        if (!option) {
-                            option = document.createElement('option');
-                            option.value = value;
-                            option.dataset.label = facet.label;
-                        }
-                        option.textContent = facet.label + ' (' + facet.count + ')';
-                        option.disabled = facet.count === 0 && select.value !== value;
-                        select.appendChild(option); // urutan mengikuti server: opsi 0 di bawah
-                    });
                 });
-                if (capacity) {
-                    if (facets.capacity && facets.capacity.max) {
-                        capacity.max = String(facets.capacity.max);
-                        capacity.placeholder = 'Maks. ' + facets.capacity.max;
-                    } else {
-                        capacity.removeAttribute('max');
-                        capacity.placeholder = 'Jumlah';
-                    }
-                }
-                if (heading) {
-                    heading.textContent = facets.total + ' ruangan cocok — tekan Cari untuk menampilkan';
-                }
+                var query = params.toString();
+                return form.action.split('?')[0] + (query ? '?' + query : '');
             }
 
-            function refresh() {
+            function syncField(field, fresh, attributes) {
+                attributes.forEach(function (name) {
+                    if (fresh.hasAttribute(name)) {
+                        field.setAttribute(name, fresh.getAttribute(name));
+                    } else {
+                        field.removeAttribute(name);
+                    }
+                });
+            }
+
+            function apply(mode) {
+                window.clearTimeout(timer);
+                var url = targetUrl();
+                if (url === window.location.href.split('#')[0] && mode !== 'force') {
+                    return;
+                }
                 if (controller) {
                     controller.abort();
                 }
-                controller = window.AbortController ? new AbortController() : null;
-                var params = new URLSearchParams(new FormData(form));
-                params.delete('sort');
-                fetchJson(form.dataset.facetsEndpoint + '?' + params.toString(), controller ? controller.signal : undefined)
-                    .then(apply)
-                    .catch(function () { /* jumlah tetap dari render server; hasil tetap benar setelah Cari */ });
+                controller = new AbortController();
+                var region = document.getElementById(regionId);
+                if (region) {
+                    region.setAttribute('aria-busy', 'true');
+                }
+
+                fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                    signal: controller.signal
+                }).then(function (res) {
+                    if (!res.ok || res.redirected) {
+                        throw new Error('reload');
+                    }
+                    return res.text();
+                }).then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var fresh = doc.getElementById(regionId);
+                    var current = document.getElementById(regionId);
+                    if (!fresh || !current) {
+                        throw new Error('reload');
+                    }
+                    current.innerHTML = fresh.innerHTML;
+                    current.setAttribute('aria-busy', 'false');
+                    initPage(current);
+
+                    // Opsi faset (jumlah per opsi, opsi 0 nonaktif) & batas Peserta mengikuti render server;
+                    // nilai yang sedang dipilih/diketik tidak disentuh.
+                    form.querySelectorAll('select[data-facet]').forEach(function (select) {
+                        var next = doc.getElementById(select.id);
+                        if (next) {
+                            var value = select.value;
+                            select.innerHTML = next.innerHTML;
+                            select.value = value;
+                        }
+                    });
+                    form.querySelectorAll('[data-facet-capacity]').forEach(function (field) {
+                        var next = doc.getElementById(field.id);
+                        if (next) {
+                            syncField(field, next, ['max', 'placeholder']);
+                        }
+                    });
+
+                    if (mode === 'push') {
+                        window.history.pushState({ url: url }, '', url);
+                    } else {
+                        window.history.replaceState({ url: url }, '', url);
+                    }
+                    var parsed = new URL(url, window.location.origin);
+                    lastPage = parsed.pathname + parsed.search;
+
+                    var heading = current.querySelector('[data-spa-announce]');
+                    if (announce && heading) {
+                        announce.textContent = heading.textContent.replace(/\s+/g, ' ').trim();
+                    }
+                }).catch(function (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+                    window.location.href = url; // galat/redirect validasi: muat penuh agar pesan server tampil
+                });
             }
 
-            form.addEventListener('input', function (event) {
-                if (event.target.name === 'min_capacity' || event.target.name === 'q') {
-                    window.clearTimeout(timer);
-                    timer = window.setTimeout(refresh, 300);
+            function schedule(mode) {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(function () { apply(mode); }, 500);
+            }
+
+            // Jenis, Unit, Fasilitas (select di balik combobox) -> langsung; Peserta -> saat change.
+            form.addEventListener('change', function (event) {
+                var field = event.target;
+                if (field.matches('select[name]')) {
+                    apply('push');
+                } else if (field.name === 'min_capacity') {
+                    apply('replace');
                 }
+            });
+
+            // Mengetik Peserta / kata kunci -> jeda ±500 ms (kata kunci kosong atau >= 2 karakter).
+            form.addEventListener('input', function (event) {
+                var field = event.target;
+                if (field.name === 'min_capacity') {
+                    schedule('replace');
+                } else if (field.name === 'q') {
+                    var length = normalizeText(field.value).length;
+                    if (length === 0 || length >= 2) {
+                        schedule('replace');
+                    } else {
+                        window.clearTimeout(timer);
+                    }
+                }
+            });
+
+            // Enter / "Cari semua hasil" / tombol <noscript>: terapkan tanpa memuat ulang halaman.
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                apply('push');
             });
         });
     }
@@ -1465,6 +1542,10 @@
     }
 
     // SPA-Like Navigation with Contextual Skeleton Transitions
+    // path+query halaman yang sedang tampil (navigasi SPA & hasil live), untuk membedakan Back yang hanya
+    // berganti hash dari Back yang perlu memuat halaman.
+    var lastPage = window.location.pathname + window.location.search;
+
     function initSpaNavigation() {
         if (window.__csSpaInit) {
             return;
@@ -1839,7 +1920,6 @@
             navigateTo(form.action.split('?')[0] + (params ? '?' + params : ''), true);
         });
 
-        var lastPage = window.location.pathname + window.location.search;
         window.addEventListener('popstate', function () {
             var page = window.location.pathname + window.location.search;
             // Back/Forward yang hanya berganti hash (#hari-...): biarkan browser, tidak perlu memuat ulang.
@@ -1871,7 +1951,7 @@
         initSearchComboboxes(root);
         initAutoSubmit(root);
         initFormQuery(root);
-        initRoomFacets(root);
+        initLiveResults(root);
         root.querySelectorAll('form[data-cs-validate]').forEach(enhanceForm);
 
         // <details data-focus-on-open>: fokus ke isian pertama saat panel dibuka (form Reject).

@@ -53,13 +53,6 @@ class Room extends BaseCampusEntity
         ClassroomUtilizationStrategy::ROOM_TYPE => 'Class Lab',
     ];
 
-    // Pengurutan daftar ruang (rooms.index ?sort=). "popular" butuh withCount('bookings').
-    public const SORT_LABELS = [
-        'name' => 'Nama A–Z',
-        'capacity' => 'Kapasitas terbesar',
-        'popular' => 'Paling sering dipinjam',
-    ];
-
     // Token QR tidak pernah diisi dari form dan tidak ikut diserialisasi.
     protected $hidden = [
         'qr_token',
@@ -188,16 +181,6 @@ class Room extends BaseCampusEntity
         }
 
         return $query->orderBy($query->qualifyColumn('name'));
-    }
-
-    // rooms.index ?sort= ("popular" butuh withCount('bookings')); label di SORT_LABELS.
-    public function scopeSortBy(Builder $query, ?string $sort): Builder
-    {
-        return match ($sort) {
-            'capacity' => $query->orderByDesc('capacity')->orderBy('name'),
-            'popular' => $query->orderByDesc('bookings_count')->orderBy('name'),
-            default => $query->orderBy('name'),
-        };
     }
 
     /** Kata kunci ternormalisasi: huruf kecil, tanpa spasi, tanda hubung, dan titik. */

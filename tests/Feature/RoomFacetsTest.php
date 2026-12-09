@@ -152,7 +152,7 @@ class RoomFacetsTest extends TestCase
         $this->assertLessThan(strpos($html, 'value="Osiloskop"'), strpos($html, 'value="Proyektor"'));
         $this->assertMatchesRegularExpression('/<option value="' . $this->fte->id . '"\s*disabled\s*>Fakultas Teknik Elektro \(0\)</', $html);
         $this->assertStringContainsString('max="60" placeholder="Maks. 60"', $html);
-        $this->assertStringContainsString('data-facets-endpoint="' . route('rooms.facets') . '"', $html);
+        $this->assertStringContainsString('data-live-results="rooms-results"', $html); // faset ikut diperbarui otomatis
 
         // Nilai terpilih yang menjadi 0 tetap tampil (tidak dihapus diam-diam) dan tidak dinonaktifkan.
         $html = $this->get(route('rooms.index', ['type' => 'classroom', 'facility' => 'Osiloskop']))->getContent();

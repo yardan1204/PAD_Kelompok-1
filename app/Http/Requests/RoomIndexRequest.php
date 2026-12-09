@@ -7,8 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Filter daftar ruang lewat query string (E4): q, type, min_capacity, facility, unit (academic_unit_id),
- * serta urutan sort (Room::SORT_LABELS).
+ * Filter daftar ruang lewat query string (E4): q, type, min_capacity, facility, unit (academic_unit_id).
+ * Urutan selalu nama A–Z (parameter sort lama diabaikan).
  */
 class RoomIndexRequest extends FormRequest
 {
@@ -25,7 +25,6 @@ class RoomIndexRequest extends FormRequest
             'min_capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'facility' => ['nullable', 'string', 'max:150'],
             'unit' => ['nullable', 'integer', 'exists:academic_units,id'],
-            'sort' => ['nullable', Rule::in(array_keys(Room::SORT_LABELS))],
         ];
     }
 
@@ -39,11 +38,5 @@ class RoomIndexRequest extends FormRequest
             'facility' => $this->validated('facility'),
             'unit' => $this->validated('unit') !== null ? (int) $this->validated('unit') : null,
         ];
-    }
-
-    /** Urutan daftar (bukan filter: tidak dihitung sebagai filter aktif). */
-    public function sort(): string
-    {
-        return $this->validated('sort') ?? 'name';
     }
 }

@@ -37,17 +37,15 @@ class RoomController extends Controller
     /**
      * Menampilkan daftar master ruangan dan laboratorium beserta relasi
      * unit akademik dan fasilitas terkait menggunakan paginasi.
-     * Filter query string (q, type, min_capacity, facility, unit) & sort bertahan saat paginasi (E4).
+     * Filter query string (q, type, min_capacity, facility, unit) bertahan saat paginasi (E4); urut nama A–Z.
      */
     public function index(RoomIndexRequest $request, RoomFacetService $facetService): View
     {
         $filters = $request->filters();
-        $sort = $request->sort();
 
         $rooms = Room::with(['academicUnit', 'facilities'])
-            ->withCount('bookings')
             ->filter($filters)
-            ->sortBy($sort)
+            ->orderBy('name')
             ->paginate(12) // grid 3 kolom
             ->withQueryString();
 
@@ -59,8 +57,6 @@ class RoomController extends Controller
             'rooms' => $rooms,
             'liveStatuses' => $this->roomStatus->forRooms($rooms->getCollection()),
             'filters' => $filters,
-            'sort' => $sort,
-            'sortLabels' => Room::SORT_LABELS,
             'types' => Room::TYPE_LABELS,
             'units' => AcademicUnit::orderBy('name')->get(['id', 'code', 'name']),
             'facets' => $facets,
