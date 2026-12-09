@@ -49,7 +49,8 @@ class BorrowerPagesTest extends TestCase
             ->assertSee('19 ruangan ditemukan')
             ->assertSee('data-room-code="TULT-0805"', false)
             ->assertSee('Lihat Ruangan')
-            ->assertSee('placeholder="Jumlah"', false);
+            // Peserta mengikuti kapasitas terbesar ruang yang cocok (filter faset; KLS-201 = 60 orang).
+            ->assertSee('placeholder="Maks. 60"', false);
     }
 
     public function test_kalender_meminta_ruang_lalu_menandai_hari_ini_dan_jenis_kegiatan(): void

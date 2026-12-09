@@ -108,18 +108,62 @@ class RoomSearchTest extends TestCase
         $this->assertNotEmpty($json['rooms']);
     }
 
-    public function test_kata_kunci_pendek_atau_kosong_tidak_memberi_saran(): void
+    public function test_kata_kunci_pendek_atau_kosong_memberi_semua_ruang_berhalaman_sesuai_filter_lain(): void
     {
-        $this->room('A1', 'Aula');
+        foreach (range(1, 23) as $i) {
+            $this->room(sprintf('K-%02d', $i), sprintf('Kelas %02d', $i));
+        }
+        $this->room('FTE-1', 'Lab Elektro', ['academic_unit_id' => $this->fte->id, 'type' => 'laboratory']);
 
-        foreach ([null, '', ' ', 'a', ' a '] as $q) {
+        foreach ([null, '', ' ', 'a', ' - '] as $q) {
             $json = $this->suggest($q);
-            $this->assertSame([], $json['rooms'], var_export($q, true));
+            $this->assertSame('all', $json['mode'], var_export($q, true));
+            $this->assertSame(24, $json['total']);
+            $this->assertCount(20, $json['rooms']);
+            $this->assertTrue($json['has_more']);
             $this->assertSame([], $json['facilities']);
-            $this->assertSame(0, $json['total']);
         }
 
+        $page2 = $this->actingAs($this->user)->getJson(route('rooms.suggest', ['page' => 2]))->assertOk()->json();
+        $this->assertCount(4, $page2['rooms']);
+        $this->assertFalse($page2['has_more']);
+        $this->assertSame(2, $page2['page']);
+
+        // Filter lain ikut membatasi daftar.
+        $filtered = $this->actingAs($this->user)->getJson(route('rooms.suggest', ['unit' => $this->fte->id]))->json();
+        $this->assertSame(['FTE-1'], collect($filtered['rooms'])->pluck('code')->all());
+        $this->assertSame(1, $filtered['total']);
+        $this->assertSame(['FTE-1'], collect($this->actingAs($this->user)->getJson(route('rooms.suggest', ['q' => 'el', 'type' => 'laboratory']))->json('rooms'))->pluck('code')->all());
+
         $this->actingAs($this->user)->getJson(route('rooms.suggest', ['q' => str_repeat('x', 101)]))->assertStatus(422);
+        $this->actingAs($this->user)->getJson(route('rooms.suggest', ['unit' => 999]))->assertStatus(422);
+    }
+
+    public function test_pencocokan_toleran_dan_awalan_lebih_dulu(): void
+    {
+        $this->room('FTE-LAB-101', 'Lab Elektronika Dasar', ['type' => 'laboratory']);
+        $this->room('FIF-LAB-102', 'Lab Jaringan Komputer', ['type' => 'laboratory']);
+        $this->room('FTE-LAB-202', 'Lab Internet of Things', ['type' => 'laboratory']);
+        $this->room('KLS-301', 'Ruang Kelas 3.01');
+        $this->room('AUD-1', 'Auditorium Lab Bersama');
+
+        $this->assertSame(['FTE-LAB-101'], $this->codes('lab101'));        // tanda hubung diabaikan
+        $this->assertSame(['FTE-LAB-101'], $this->codes('LAB 101'));       // spasi & huruf besar
+        $this->assertSame(['FTE-LAB-202'], $this->codes('iot'));           // singkatan huruf awal kata
+        $this->assertSame(['KLS-301'], $this->codes('kelas 301'));         // titik & spasi diabaikan
+        $this->assertSame(['FTE-LAB-101', 'FTE-LAB-202'], $this->codes('fte-lab'));
+
+        // Awalan kode/nama di atas (nama "Lab ..."), lalu yang hanya mengandung kata kunci
+        // (label jenis "Class Lab" / nama "Auditorium Lab Bersama"); tiap kelompok urut nama.
+        $this->assertSame(
+            ['FTE-LAB-101', 'FTE-LAB-202', 'FIF-LAB-102', 'AUD-1', 'KLS-301'],
+            collect($this->suggest('lab')['rooms'])->pluck('code')->all()
+        );
+
+        // Kolom rooms.index memakai normalisasi yang sama.
+        $this->actingAs($this->user)->get(route('rooms.index', ['q' => 'lab101']))
+            ->assertSee('data-room-code="FTE-LAB-101"', false)
+            ->assertDontSee('data-room-code="FIF-LAB-102"', false);
     }
 
     public function test_karakter_wildcard_dicari_apa_adanya(): void
@@ -146,10 +190,13 @@ class RoomSearchTest extends TestCase
         $this->get(route('rooms.suggest', ['q' => 'lab']))->assertRedirect(route('login'));
 
         $this->actingAs($this->user);
+        // Batas 120 permintaan/menit dihitung bersama untuk rooms.suggest & rooms.facets.
         foreach (range(1, 60) as $i) {
             $this->getJson(route('rooms.suggest', ['q' => 'lab']))->assertOk();
+            $this->getJson(route('rooms.facets'))->assertOk();
         }
         $this->getJson(route('rooms.suggest', ['q' => 'lab']))->assertStatus(429);
+        $this->getJson(route('rooms.facets'))->assertStatus(429);
     }
 
     public function test_filter_unit_badge_dan_kata_kunci_di_judul_hasil(): void
