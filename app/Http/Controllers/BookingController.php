@@ -6,17 +6,21 @@ use App\Exceptions\BookingException;
 use App\Http\Requests\ApproveBookingRequest;
 use App\Http\Requests\BookingAvailabilityRequest;
 use App\Http\Requests\QrScanRequest;
+use App\Http\Requests\Concerns\ValidatesSlotTime;
 use App\Http\Requests\RejectBookingRequest;
+use App\Http\Requests\RoomSlotsRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Services\BookingService;
+use App\Services\CalendarService;
+use App\Support\OperatingHours;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
@@ -129,10 +133,47 @@ class BookingController extends Controller
     }
 
     /**
-     * ?date=YYYY-MM-DD dari kalender mengisi tanggal waktu mulai/selesai (jam awal 08.00–10.00;
-     * hari ini: jam bulat berikutnya). Format salah / tanggal lampau diabaikan.
+     * JSON slot satu ruang & tanggal untuk form booking/jadwal (R2): data dari CalendarService::daySlots(), sama
+     * dengan grid kalender. blocked = jadwal kuliah / booking disetujui (tidak bisa dipilih), pending = "diajukan"
+     * (boleh, dengan peringatan), past = jam mulai sudah lewat (hari ini). Ruang perawatan: 422 (R5).
+     */
+    public function slots(RoomSlotsRequest $request, Room $room, CalendarService $calendar): JsonResponse
+    {
+        if ($room->getStatus() === Room::LIVE_MAINTENANCE) {
+            return response()->json(['message' => \App\Exceptions\BookingException::roomUnderMaintenance()->getMessage()], 422);
+        }
+
+        $date = CarbonImmutable::createFromFormat('!Y-m-d', $request->validated('date'));
+
+        if (! OperatingHours::isOperatingDay($date)) {
+            return response()->json([
+                'date' => $date->toDateString(), 'closed' => true,
+                'message' => ValidatesSlotTime::closedDayMessage(), 'slots' => [],
+            ]);
+        }
+
+        $now = now();
+        $slots = collect($calendar->daySlots($room, $date, $now, $request->validated('except') ? (int) $request->validated('except') : null))
+            ->map(fn (array $cell) => [
+                'start' => $cell['time'],
+                'end' => $cell['end'],
+                'state' => $cell['state'],
+                'label' => CalendarService::SLOT_LABELS[$cell['state']],
+                'blocked' => in_array($cell['state'], [CalendarService::SLOT_SCHEDULE, CalendarService::SLOT_BOOKING], true),
+                'past' => $date->setTimeFromTimeString($cell['time'])->lte($now),
+            ])
+            ->values();
+
+        return response()->json([
+            'date' => $date->toDateString(), 'closed' => false, 'message' => null, 'slots' => $slots,
+        ]);
+    }
+
+    /**
+     * Prefill form dari kalender/grid: ?date=YYYY-MM-DD (hari ini atau setelahnya) dan ?start=HH:MM (slot mulai
+     * dari grid R4; jam selesai = 1 jam setelahnya, maks. jam tutup). Nilai tidak valid diabaikan.
      *
-     * @return array{start: Carbon, end: Carbon}|null
+     * @return array{date: string, start: ?string, end: ?string}|null
      */
     private function prefillFromDate(Request $request): ?array
     {
@@ -144,13 +185,16 @@ class BookingController extends Controller
             return null;
         }
 
-        $start = Carbon::createFromFormat('!Y-m-d', (string) $request->input('date'))->setTime(8, 0);
+        $start = $request->query('start');
+        $start = is_string($start) && in_array($start, OperatingHours::startSlots(), true) ? $start : null;
+        $end = null;
 
-        if ($start->lte(now())) {
-            $start = now()->addHour()->startOfHour();
+        if ($start !== null) {
+            $endMinutes = min(OperatingHours::toMinutes($start) + 60, OperatingHours::closingMinutes());
+            $end = OperatingHours::format($endMinutes);
         }
 
-        return ['start' => $start, 'end' => $start->copy()->addHours(2)];
+        return ['date' => (string) $request->input('date'), 'start' => $start, 'end' => $end];
     }
 
     /**

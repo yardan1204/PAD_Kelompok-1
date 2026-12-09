@@ -3,7 +3,7 @@
 @extends('layouts.app')
 
 @section('title', 'Ubah Jadwal')
-@section('inline_error_fields', 'room_id,title,start_time,end_time')
+@section('inline_error_fields', 'room_id,title,date,start_slot,end_slot,start_time,end_time')
 
 @section('page_header')
     <x-page-header eyebrow="Kalender laboratorium" title="Ubah jadwal." crumb="Jadwal Ruangan"

@@ -2,15 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesSlotTime;
 use App\Models\Schedule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Form Request untuk validasi pembuatan jadwal perkuliahan atau praktikum baru.
- * Memastikan ruangan valid dan waktu selesai harus lebih besar dari waktu mulai.
+ * Waktu: date + start_slot + end_slot (slot 30 menit, hari & jam operasional) digabung menjadi
+ * start_time/end_time (ValidatesSlotTime, R2); waktu selesai harus setelah waktu mulai.
  */
 class StoreScheduleRequest extends FormRequest
 {
+    use ValidatesSlotTime;
+
     public function authorize(): bool
     {
         return $this->user()->can('create', Schedule::class);
@@ -32,15 +36,7 @@ class StoreScheduleRequest extends FormRequest
                 'string',
                 'max:150',
             ],
-            'start_time' => [
-                'required',
-                'date',
-            ],
-            'end_time' => [
-                'required',
-                'date',
-                'after:start_time',
-            ],
+            ...$this->slotTimeRules(mustBeFuture: false),
         ];
     }
 
@@ -53,11 +49,7 @@ class StoreScheduleRequest extends FormRequest
             'title.required' => 'Nama kegiatan wajib diisi.',
             'title.string' => 'Nama kegiatan harus berupa teks.',
             'title.max' => 'Nama kegiatan maksimal 150 karakter.',
-            'start_time.required' => 'Waktu mulai wajib diisi.',
-            'start_time.date' => 'Waktu mulai harus berupa tanggal dan jam yang valid.',
-            'end_time.required' => 'Waktu selesai wajib diisi.',
-            'end_time.date' => 'Waktu selesai harus berupa tanggal dan jam yang valid.',
-            'end_time.after' => 'Waktu selesai harus setelah waktu mulai.',
+            ...$this->slotTimeMessages(),
         ];
     }
 }

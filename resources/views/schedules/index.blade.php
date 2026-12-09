@@ -24,7 +24,7 @@
 @use('App\Support\DateFormat')
 
 @section('title', 'Jadwal Ruangan')
-@section('inline_error_fields', 'room_id,title,start_time,end_time')
+@section('inline_error_fields', 'room_id,title,date,start_slot,end_slot,start_time,end_time')
 
 @php
     $canManage = auth()->user()->can('create', \App\Models\Schedule::class);

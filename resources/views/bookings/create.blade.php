@@ -8,7 +8,7 @@
 @extends('layouts.app')
 
 @section('title', 'Ajukan Peminjaman')
-@section('inline_error_fields', 'room_id,participant_count,start_time,end_time,purpose')
+@section('inline_error_fields', 'room_id,participant_count,date,start_slot,end_slot,start_time,end_time,purpose')
 
 @section('page_header')
     <x-page-header eyebrow="Pengajuan baru" title="Ajukan peminjaman." crumb="Ajukan Peminjaman"

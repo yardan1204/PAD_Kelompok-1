@@ -6,6 +6,7 @@ use App\Exceptions\BookingException;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
+use App\Support\OperatingHours;
 use App\Support\Scan\ScanResult;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -118,7 +119,7 @@ class BookingService
      * Bentrok memakai aturan yang sama dengan pengajuan (Booking::overlappingSchedules / overlappingBookings),
      * dihitung untuk semua ruang dalam 2 query (bukan per ruang). Ruang perawatan tidak ikut (R5).
      *
-     * @param array{q?:?string,min_capacity?:?int,start?:?CarbonInterface,end?:?CarbonInterface} $filters
+     * @param array{q?:?string,start?:?CarbonInterface,end?:?CarbonInterface} $filters
      * @return SupportCollection<int, array<string, mixed>>
      */
     public function roomAvailability(array $filters): SupportCollection
@@ -139,7 +140,6 @@ class BookingService
             ->with(['academicUnit', 'facilities'])
             ->bookable()
             ->search($filters['q'] ?? null)
-            ->when($filters['min_capacity'] ?? null, fn ($q, $min) => $q->where('capacity', '>=', (int) $min))
             ->orderBy('code')
             ->get()
             ->map(function (Room $room) use ($hasSlot, $conflicts) {
@@ -192,6 +192,7 @@ class BookingService
         ]);
 
         $this->checkStartInFuture($booking);
+        $this->checkOperatingHours($booking);
         $this->checkRoomAvailability($room);
         $this->checkCapacity($room, $booking->participant_count);
         $this->checkScheduleConflict($booking);
@@ -222,6 +223,7 @@ class BookingService
         ]);
 
         $this->checkStartInFuture($booking);
+        $this->checkOperatingHours($booking);
         $this->checkRoomAvailability($room);
         $this->checkCapacity($room, $booking->participant_count);
         $this->checkScheduleConflict($booking);
@@ -544,6 +546,18 @@ class BookingService
 
         if ($start === null || $start->lte(now())) {
             throw $error ?? BookingException::startInPast();
+        }
+    }
+
+    // R2 pertahanan kedua: satu hari operasional, dalam jam buka–tutup, kelipatan slot (sama dengan FormRequest).
+    private function checkOperatingHours(Booking $booking): void
+    {
+        $start = $booking->getAttribute('start_time');
+        $end = $booking->getAttribute('end_time');
+
+        if (! OperatingHours::isWithin($start, $end)
+            || ! OperatingHours::isOnSlotBoundary($start) || ! OperatingHours::isOnSlotBoundary($end)) {
+            throw BookingException::outsideOperatingHours();
         }
     }
 

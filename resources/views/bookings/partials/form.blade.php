@@ -3,14 +3,18 @@
        $rooms     collection Room (data ruang dari backend; option membawa data-capacity untuk cek kapasitas)
        $booking   (opsional) Booking yang diubah; nilai awal = old() lalu fallback ke data model.
        $selectedRoomId (opsional, bookings.create?room_id=..) ruang yang langsung terpilih.
-       $prefill   (opsional, bookings.create?date=YYYY-MM-DD dari kalender) ['start' => Carbon, 'end' => Carbon]
-                  nilai awal waktu mulai/selesai bila belum ada old() / data booking.
+       $maintenanceRoom (opsional) ruang perawatan dari ?room_id= (diabaikan, tampil pesan; R5)
+       $prefill   (opsional, bookings.create?date=YYYY-MM-DD[&start=HH:MM] dari kalender/grid) ['date', 'start', 'end']
+                  nilai awal tanggal & jam bila belum ada old() / data booking.
      Pemilihan ruang: <x-search-combobox source="booking-rooms"> (komponen yang sama dengan Jelajahi Ruangan) memanggil
-     bookings.availability (cari kode/nama/tipe/unit/gedung/fasilitas, kapasitas minimal, tersedia/bentrok pada slot).
+     bookings.availability (cari kode/nama/tipe/unit/gedung/fasilitas, tersedia/bentrok pada slot terpilih).
      <select id="room_id"> di slot komponen tetap pembawa nilai & fallback bila JavaScript mati.
+     Waktu (R2): Tanggal (type=date, Senin–Sabtu) + Jam mulai/selesai (select per 30 menit dari OperatingHours).
+     Setelah ruang & tanggal dipilih, campus-space.js ([data-booking-slots]) memanggil rooms.slots dan menonaktifkan
+     slot terisi "(terisi)" / lewat; jam selesai tidak boleh melewati slot terisi berikutnya.
      Data pemohon (nama & peran) tidak diinput: diambil dari akun login oleh BookingService (B2).
      Nama field = key StoreBookingRequest:
-       room_id, participant_count, start_time, end_time, purpose.
+       room_id, participant_count, date, start_slot, end_slot (digabung server menjadi start_time/end_time), purpose.
      Validasi HTML5 + campus-space.js hanya umpan balik awal; validasi utama tetap di server
      (FormRequest + BookingService: ruang maintenance, kapasitas, bentrok jadwal).
      Halaman pemakai wajib mendaftarkan @section('inline_error_fields', ...) dengan nama field di atas. --}}
@@ -73,16 +77,8 @@
 
             {{-- Combobox pencarian ruang (bagian pencarian tampil bila JavaScript aktif). --}}
             <x-search-combobox id="room_search" source="booking-rooms" select="room_id" :endpoint="route('bookings.availability')"
-                               data-start="start_time" data-end="end_time" :min-chars="0" live-visible
+                               data-date="date" data-start="start_slot" data-end="end_slot" :min-chars="0"
                                placeholder="Cari kode, nama, tipe, unit/gedung, atau fasilitas…">
-                <x-slot:aside>
-                    <div>
-                        <label for="room_min_capacity" class="sr-only">Kapasitas minimal</label>
-                        <input id="room_min_capacity" type="number" min="1" step="1" inputmode="numeric"
-                               class="cs-form-control" placeholder="Kapasitas min." data-combobox-capacity>
-                    </div>
-                </x-slot:aside>
-
                 <select id="room_id" name="room_id" required class="cs-form-control"
                         @error('room_id') aria-describedby="room_id-error" aria-invalid="true" @enderror>
                     <option value="">— Pilih ruang —</option>
@@ -106,47 +102,74 @@
             <input id="participant_count" name="participant_count" type="number" value="{{ old('participant_count', $booking?->participant_count) }}"
                    required min="1" step="1" inputmode="numeric" data-capacity-from="room_id"
                    class="cs-form-control"
-                   aria-describedby="participant_count-capacity @error('participant_count') participant_count-error @enderror"
+                   aria-describedby="participant_count-hint participant_count-capacity @error('participant_count') participant_count-error @enderror"
                    @error('participant_count') aria-invalid="true" @enderror>
-            <p id="participant_count-capacity" class="cs-form-hint" aria-live="polite"
-               data-default="Tidak boleh melebihi kapasitas ruang.">Tidak boleh melebihi kapasitas ruang.</p>
+            <p id="participant_count-hint" class="cs-form-hint">Tidak boleh melebihi kapasitas ruang.</p>
+            {{-- Kapasitas ruang terpilih hanya diumumkan ke pembaca layar (tidak tampil visual). --}}
+            <p id="participant_count-capacity" class="sr-only" aria-live="polite" data-default=""></p>
             <x-field-error for="participant_count" />
         </div>
     </div>
 </fieldset>
 
-{{-- Waktu --}}
-<fieldset class="cs-fieldset">
+{{-- Waktu: tanggal + slot 30 menit (OperatingHours / config/campus.php) --}}
+@php
+    $slotDate = old('date', $booking?->start_time?->toDateString() ?? ($prefill['date'] ?? null));
+    $slotStart = old('start_slot', $booking?->start_time?->format('H:i') ?? ($prefill['start'] ?? null));
+    $slotEnd = old('end_slot', $booking?->end_time?->format('H:i') ?? ($prefill['end'] ?? null));
+    $dotted = fn (string $time) => str_replace(':', '.', $time);
+@endphp
+<fieldset class="cs-fieldset" data-booking-slots data-room="room_id" data-date="date" data-start="start_slot" data-end="end_slot"
+          data-endpoint="{{ route('rooms.slots', ['room' => '__ROOM__']) }}" @if ($booking) data-except="{{ $booking->id }}" @endif>
     <legend class="cs-legend">Waktu Peminjaman</legend>
-    <div class="grid gap-5 sm:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-3">
         <div>
-            <label for="start_time" class="cs-form-label">
-                Waktu Mulai <span class="cs-form-required" aria-hidden="true">*</span>
+            <label for="date" class="cs-form-label">
+                Tanggal <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
-            <input id="start_time" name="start_time" type="datetime-local"
-                   value="{{ old('start_time', \App\Support\DateFormat::inputValue($booking?->start_time ?? $prefill['start'] ?? null)) }}" required
-                   min="{{ now()->format('Y-m-d\TH:i') }}"
-                   data-min-now
+            <input id="date" name="date" type="date" value="{{ $slotDate }}" required
+                   min="{{ now()->toDateString() }}"
+                   data-operating-days="{{ implode(',', \App\Support\OperatingHours::operatingDays()) }}"
+                   data-closed-message="{{ \App\Http\Requests\StoreBookingRequest::closedDayMessage() }}"
                    class="cs-form-control"
-                   aria-describedby="start_time-hint @error('start_time') start_time-error @enderror"
-                   @error('start_time') aria-invalid="true" @enderror>
-            <p id="start_time-hint" class="cs-form-hint">Tanggal mana pun ke depan; tidak boleh mundur dari hari atau waktu saat ini.</p>
+                   aria-describedby="date-hint @error('date') date-error @enderror"
+                   @error('date') aria-invalid="true" @enderror>
+            <p id="date-hint" class="cs-form-hint">{{ \App\Support\OperatingHours::daysLabel() }}, {{ \App\Support\OperatingHours::label() }}.</p>
+            <x-field-error for="date" />
+        </div>
+
+        <div>
+            <label for="start_slot" class="cs-form-label">
+                Jam mulai <span class="cs-form-required" aria-hidden="true">*</span>
+            </label>
+            <select id="start_slot" name="start_slot" required class="cs-form-control"
+                    @if ($errors->hasAny(['start_slot', 'start_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('start_slot') ? 'start_slot-error' : 'start_time-error' }}" @endif>
+                <option value="">— Pilih jam —</option>
+                @foreach (\App\Support\OperatingHours::startSlots() as $time)
+                    <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotStart === $time)>{{ $dotted($time) }}</option>
+                @endforeach
+            </select>
+            <x-field-error for="start_slot" />
             <x-field-error for="start_time" />
         </div>
 
         <div>
-            <label for="end_time" class="cs-form-label">
-                Waktu Selesai <span class="cs-form-required" aria-hidden="true">*</span>
+            <label for="end_slot" class="cs-form-label">
+                Jam selesai <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
-            <input id="end_time" name="end_time" type="datetime-local"
-                   value="{{ old('end_time', \App\Support\DateFormat::inputValue($booking?->end_time ?? $prefill['end'] ?? null)) }}" required
-                   data-after="start_time" class="cs-form-control"
-                   aria-describedby="end_time-hint @error('end_time') end_time-error @enderror"
-                   @error('end_time') aria-invalid="true" @enderror>
-            <p id="end_time-hint" class="cs-form-hint">Harus setelah waktu mulai.</p>
+            <select id="end_slot" name="end_slot" required data-after="start_slot" class="cs-form-control"
+                    @if ($errors->hasAny(['end_slot', 'end_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('end_slot') ? 'end_slot-error' : 'end_time-error' }}" @endif>
+                <option value="">— Pilih jam —</option>
+                @foreach (\App\Support\OperatingHours::endSlots() as $time)
+                    <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotEnd === $time)>{{ $dotted($time) }}</option>
+                @endforeach
+            </select>
+            <x-field-error for="end_slot" />
             <x-field-error for="end_time" />
         </div>
     </div>
+    {{-- Ringkasan slot terisi untuk pembaca layar (tidak tampil visual). --}}
+    <p class="sr-only" aria-live="polite" data-slots-live></p>
 </fieldset>
 
 {{-- Keperluan --}}

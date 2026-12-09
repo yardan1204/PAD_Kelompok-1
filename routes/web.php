@@ -209,6 +209,12 @@ Route::middleware(['auth', 'active', 'sweep'])->group(function () {
             'create',
         ])->name('bookings.create');
 
+        // JSON slot 30 menit satu ruang & tanggal (form booking: slot terisi/lewat dinonaktifkan). Sama dengan grid kalender.
+        Route::get('/rooms/{room}/slots', [
+            BookingController::class,
+            'slots',
+        ])->whereNumber('room')->name('rooms.slots');
+
         // JSON combobox ruang di form peminjaman: pencarian + tersedia/bentrok pada slot terpilih.
         Route::get('/bookings/availability', [
             BookingController::class,

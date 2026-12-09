@@ -59,6 +59,16 @@ class BookingException extends RuntimeException
         );
     }
 
+    // Di luar hari/jam operasional atau bukan kelipatan slot (config/campus.php).
+    public static function outsideOperatingHours(): self
+    {
+        return new self(
+            'Waktu harus dalam jam operasional ' . \App\Support\OperatingHours::label() . ', '
+            . \App\Support\OperatingHours::daysLabel() . ', dengan kelipatan ' . \App\Support\OperatingHours::slotMinutes() . ' menit.',
+            'start_time'
+        );
+    }
+
     public static function startInPast(): self
     {
         return new self('Waktu mulai harus setelah saat ini.', 'start_time');

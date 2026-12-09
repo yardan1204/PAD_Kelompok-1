@@ -139,7 +139,6 @@ class BookingAvailabilityTest extends TestCase
         $this->assertEqualsCanonicalizing(['E-PENDING', 'F-CANCEL'], $codes(['q' => 'Teknik Elektro']));
         $this->assertEqualsCanonicalizing(['E-PENDING', 'F-CANCEL'], $codes(['q' => 'Gedung FTE']));
         $this->assertEqualsCanonicalizing(['A-FREE', 'B-BOOKED', 'E-PENDING'], $codes(['q' => 'Computer Lab']));
-        $this->assertEqualsCanonicalizing(['C-CLASS'], $codes(['min_capacity' => 50]));
         $this->assertSame([], $codes(['q' => 'tidak-ada']));
     }
 
@@ -181,14 +180,22 @@ class BookingAvailabilityTest extends TestCase
             ->assertViewHas('selectedRoomId', $this->rooms['A-FREE']->id)
             ->getContent();
 
-        $this->assertMatchesRegularExpression('/name="start_time"[^>]*value="2026-11-20T08:00"/', $html);
-        $this->assertMatchesRegularExpression('/name="end_time"[^>]*value="2026-11-20T10:00"/', $html);
+        // R2: Tanggal + Jam mulai/selesai (select per 30 menit); tanpa ?start jam belum dipilih, tanpa kapasitas min.
+        $this->assertMatchesRegularExpression('/name="date" type="date" value="2026-11-20"/', $html);
+        $this->assertStringNotContainsString('<option value="08:00" data-label="08.00" selected', $html);
+        $this->assertStringNotContainsString('Kapasitas min.', $html);
+        $this->assertStringNotContainsString('type="datetime-local"', $html);
         // <select> asli tetap ada sebagai fallback tanpa JavaScript (data-capacity untuk cek kapasitas).
         $this->assertMatchesRegularExpression('/<select id="room_id" name="room_id" required/', $html);
         $this->assertStringContainsString('data-capacity="40"', $html);
 
-        // Hari ini: jam bulat berikutnya. Tanggal lampau / format salah diabaikan.
-        $this->assertSame('2026-11-11 13:00', $this->get(route('bookings.create', ['date' => '2026-11-11']))->viewData('prefill')['start']->format('Y-m-d H:i'));
+        // ?start=HH:MM dari grid kalender: jam mulai terpilih, jam selesai 1 jam kemudian. Slot tidak valid diabaikan.
+        $this->assertSame(['date' => '2026-11-20', 'start' => '08:30', 'end' => '09:30'],
+            $this->get(route('bookings.create', ['date' => '2026-11-20', 'start' => '08:30']))->viewData('prefill'));
+        $this->assertSame(['date' => '2026-11-20', 'start' => '20:30', 'end' => '21:00'],
+            $this->get(route('bookings.create', ['date' => '2026-11-20', 'start' => '20:30']))->viewData('prefill'));
+        $this->assertSame(['date' => '2026-11-20', 'start' => null, 'end' => null],
+            $this->get(route('bookings.create', ['date' => '2026-11-20', 'start' => '08:15']))->viewData('prefill'));
         $this->get(route('bookings.create', ['date' => '2026-11-10']))->assertViewHas('prefill', null);
         $this->get(route('bookings.create', ['date' => '20-11-2026']))->assertViewHas('prefill', null);
     }

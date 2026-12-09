@@ -12,6 +12,8 @@
    - menampilkan pesan validasi berbahasa Indonesia di bawah field (bukan bubble browser),
      lengkap dengan aria-invalid & aria-describedby;
    - memeriksa waktu selesai > waktu mulai          (atribut data-after="id_waktu_mulai");
+   - menolak tanggal di hari libur                   (atribut data-operating-days="1,2,..", data-closed-message);
+   - menonaktifkan slot jam terisi/lewat di form booking & jadwal ([data-booking-slots] -> rooms.slots);
    - memeriksa peserta <= kapasitas ruang terpilih   (atribut data-capacity-from="id_select_ruang",
                                                       option ruang membawa data-capacity);
    - menolak isian yang hanya berisi spasi            (atribut data-not-blank);
@@ -149,23 +151,18 @@
     }
 
     function syncRules(form) {
-        // Waktu mulai tidak boleh mundur dari hari atau waktu saat ini.
-        form.querySelectorAll('[data-min-now]').forEach(function (start) {
-            var now = new Date();
-            var year = now.getFullYear();
-            var month = String(now.getMonth() + 1).padStart(2, '0');
-            var day = String(now.getDate()).padStart(2, '0');
-            var hours = String(now.getHours()).padStart(2, '0');
-            var minutes = String(now.getMinutes()).padStart(2, '0');
-            var nowStr = year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
-
-            start.min = nowStr;
-
-            var past = start.value && start.value < nowStr;
-            start.setCustomValidity(past ? 'Waktu mulai tidak boleh mundur dari hari atau waktu saat ini.' : '');
+        // Tanggal harus hari operasional (data-operating-days = hari ISO, Senin = 1); pesan dari server (R2).
+        form.querySelectorAll('input[data-operating-days]').forEach(function (input) {
+            var days = input.dataset.operatingDays.split(',').map(Number);
+            var closed = false;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
+                var weekday = new Date(input.value + 'T00:00:00').getDay();
+                closed = days.indexOf(weekday === 0 ? 7 : weekday) === -1;
+            }
+            input.setCustomValidity(closed ? (input.dataset.closedMessage || 'Hari ini libur.') : '');
         });
 
-        // Waktu selesai harus setelah waktu mulai (format datetime-local bisa dibandingkan sebagai teks).
+        // Waktu/jam selesai harus setelah mulai (datetime-local & "HH:MM" bisa dibandingkan sebagai teks).
         form.querySelectorAll('[data-after]').forEach(function (end) {
             var start = document.getElementById(end.dataset.after);
             if (!start) {
@@ -173,7 +170,7 @@
             }
             end.min = start.value || '';
             var invalid = start.value && end.value && end.value <= start.value;
-            end.setCustomValidity(invalid ? 'Waktu selesai harus setelah waktu mulai.' : '');
+            end.setCustomValidity(invalid ? (end.tagName === 'SELECT' ? 'Jam selesai harus setelah jam mulai.' : 'Waktu selesai harus setelah waktu mulai.') : '');
         });
 
         // Jumlah peserta tidak boleh melebihi kapasitas ruang terpilih.
@@ -805,17 +802,18 @@
             };
         },
 
-        // Form peminjaman: ruang dari bookings.availability (q, min_capacity, start, end), ruang tersedia
-        // diutamakan; ruang perawatan tidak dikirim server. data-capacity di <option> tetap dipakai cek kapasitas.
+        // Form peminjaman: ruang dari bookings.availability (q, start, end), ruang tersedia diutamakan; ruang
+        // perawatan tidak dikirim server. data-capacity di <option> tetap dipakai cek kapasitas.
+        // Slot = Tanggal (data-date) + Jam mulai/selesai (data-start/data-end, "HH:MM").
         'booking-rooms': function (cb) {
-            var capacity = cb.box.querySelector('[data-combobox-capacity]');
+            var date = document.getElementById(cb.box.dataset.date);
             var start = document.getElementById(cb.box.dataset.start);
             var end = document.getElementById(cb.box.dataset.end);
 
             function slot() {
-                // Format datetime-local bisa dibandingkan sebagai teks; slot hanya dikirim bila valid.
-                return start && end && start.value && end.value && end.value > start.value
-                    ? { start: start.value, end: end.value }
+                // "HH:MM" bisa dibandingkan sebagai teks; slot hanya dikirim bila lengkap & valid.
+                return date && start && end && date.value && start.value && end.value && end.value > start.value
+                    ? { start: date.value + 'T' + start.value, end: date.value + 'T' + end.value }
                     : null;
             }
 
@@ -842,10 +840,7 @@
                 cb.announce('Terpilih: ' + describe(room) + '.');
             }
 
-            if (capacity) {
-                capacity.addEventListener('input', function () { cb.refresh(false); });
-            }
-            [start, end].forEach(function (field) {
+            [date, start, end].forEach(function (field) {
                 if (field) {
                     field.addEventListener('change', function () { cb.refresh(false); });
                 }
@@ -864,9 +859,6 @@
                     if (term && term !== cb.labelOf(cb.selectedOption())) {
                         params.set('q', term);
                     }
-                    if (capacity && capacity.value) {
-                        params.set('min_capacity', capacity.value);
-                    }
                     if (range) {
                         params.set('start', range.start);
                         params.set('end', range.end);
@@ -878,8 +870,8 @@
                         var text = rooms.length
                             ? rooms.length + ' ruang ditemukan' + (body.meta && body.meta.slot_checked
                                 ? ', ' + body.meta.available + ' tersedia pada slot terpilih.'
-                                : '. Isi waktu mulai & selesai untuk cek ketersediaan.')
-                            : 'Tidak ada ruang yang cocok. Ubah kata kunci atau kapasitas minimal.';
+                                : '. Isi tanggal & jam untuk cek ketersediaan.')
+                            : 'Tidak ada ruang yang cocok. Ubah kata kunci.';
 
                         return {
                             message: rooms.length ? '' : 'Tidak ada ruang yang cocok.',
@@ -1964,8 +1956,121 @@
         });
     }
 
+    // Form booking/jadwal [data-booking-slots] (R2): setelah ruang & tanggal dipilih, ambil rooms.slots lalu
+    // nonaktifkan jam mulai yang terisi (jadwal/booking disetujui) atau sudah lewat; jam selesai tidak boleh melewati
+    // slot terisi berikutnya. "Diajukan" (pending orang lain) tetap bisa dipilih dengan label peringatan.
+    function initBookingSlots(root) {
+        root.querySelectorAll('[data-booking-slots]').forEach(function (box) {
+            var room = document.getElementById(box.dataset.room);
+            var date = document.getElementById(box.dataset.date);
+            var start = document.getElementById(box.dataset.start);
+            var end = document.getElementById(box.dataset.end);
+            var live = box.querySelector('[data-slots-live]');
+            if (box.dataset.slotsReady === 'true' || !room || !date || !start || !end || !window.fetch) {
+                return;
+            }
+            box.dataset.slotsReady = 'true';
+
+            var slots = null;
+            var closed = false;
+            var controller = null;
+
+            function setLabel(option, suffix) {
+                option.textContent = (option.dataset.label || option.value) + (suffix ? ' (' + suffix + ')' : '');
+            }
+
+            function apply() {
+                var byStart = {};
+                (slots || []).forEach(function (s) { byStart[s.start] = s; });
+
+                Array.prototype.forEach.call(start.options, function (option) {
+                    if (!option.value) {
+                        return;
+                    }
+                    var s = byStart[option.value];
+                    var suffix = closed ? 'libur' : s && s.blocked ? 'terisi' : s && s.past ? 'sudah lewat'
+                        : s && s.state === 'pending' ? 'diajukan' : '';
+                    option.disabled = closed || !!(s && (s.blocked || s.past));
+                    setLabel(option, suffix);
+                });
+
+                Array.prototype.forEach.call(end.options, function (option) {
+                    if (!option.value) {
+                        return;
+                    }
+                    var disabled = closed;
+                    var suffix = closed ? 'libur' : '';
+                    if (!closed && start.value) {
+                        // Tidak boleh sebelum/sama dengan jam mulai, atau melewati slot terisi berikutnya.
+                        disabled = option.value <= start.value || (slots || []).some(function (s) {
+                            return s.blocked && s.start >= start.value && s.start < option.value;
+                        });
+                        suffix = option.value > start.value && disabled ? 'terisi' : '';
+                    } else if (!closed && slots) {
+                        var before = slots.filter(function (s) { return s.end === option.value; })[0];
+                        disabled = !!(before && before.blocked);
+                        suffix = disabled ? 'terisi' : '';
+                    }
+                    option.disabled = disabled;
+                    setLabel(option, suffix);
+                });
+
+                [start, end].forEach(function (select) {
+                    var chosen = select.options[select.selectedIndex];
+                    if (chosen && chosen.value && chosen.disabled) {
+                        select.value = '';
+                    }
+                });
+            }
+
+            function announce(text) {
+                if (live) {
+                    live.textContent = text;
+                }
+            }
+
+            function load() {
+                if (controller) {
+                    controller.abort();
+                }
+                slots = null;
+                closed = false;
+                if (!room.value || !/^\d{4}-\d{2}-\d{2}$/.test(date.value)) {
+                    apply();
+                    return;
+                }
+                controller = new AbortController();
+                var url = box.dataset.endpoint.replace('__ROOM__', encodeURIComponent(room.value))
+                    + '?date=' + encodeURIComponent(date.value)
+                    + (box.dataset.except ? '&except=' + encodeURIComponent(box.dataset.except) : '');
+                fetchJson(url, controller.signal).then(function (body) {
+                    closed = !!body.closed;
+                    slots = body.slots || [];
+                    apply();
+                    var taken = slots.filter(function (s) { return s.blocked; }).length;
+                    announce(closed ? (body.message || '') : taken
+                        ? taken + ' slot terisi pada tanggal ini dan tidak dapat dipilih.'
+                        : 'Semua slot pada tanggal ini masih tersedia.');
+                }).catch(function (error) {
+                    if (error.name === 'AbortError') {
+                        return;
+                    }
+                    slots = null;
+                    apply();
+                    announce(error.status === 422 ? error.message : '');
+                });
+            }
+
+            room.addEventListener('change', load);
+            date.addEventListener('change', load);
+            start.addEventListener('change', apply);
+            load();
+        });
+    }
+
     function initPage(root) {
         initAutoConfirm(root);
+        initBookingSlots(root);
         initPhotoPreview(root);
         initPrint(root);
         initDismiss(root);

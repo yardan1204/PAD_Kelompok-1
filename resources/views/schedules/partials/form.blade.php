@@ -1,6 +1,6 @@
 {{-- Field form jadwal, dipakai schedules/index (tambah) dan schedules/edit (ubah).
      Variabel: $rooms collection Room, $schedule (opsional) Schedule yang diubah.
-     Nama field = StoreScheduleRequest: room_id, title, start_time, end_time.
+     Nama field = StoreScheduleRequest: room_id, title, date, start_slot, end_slot (-> start_time, end_time).
      Bentrok dengan jadwal lain / booking approved ditolak server dan tampil di bawah field start_time (D2, D8). --}}
 @php
     $schedule = $schedule ?? null;
@@ -41,24 +41,53 @@
     <x-field-error for="title" />
 </div>
 
-<div>
-    <label for="start_time" class="cs-form-label">Mulai <span class="cs-form-required" aria-hidden="true">*</span></label>
-    <input id="start_time" name="start_time" type="datetime-local"
-           value="{{ old('start_time', \App\Support\DateFormat::inputValue($schedule?->start_time)) }}" required
-           min="{{ now()->format('Y-m-d\TH:i') }}"
-           data-min-now
-           class="cs-form-control"
-           @error('start_time') aria-invalid="true" aria-describedby="start_time-error" @enderror>
-    <x-field-error for="start_time" />
-</div>
+{{-- Waktu (R2): Tanggal (Senin–Sabtu) + Jam mulai/selesai per 30 menit dari OperatingHours; digabung server menjadi
+     start_time/end_time (ValidatesSlotTime). Form tambah memakai rooms.slots untuk menonaktifkan slot terisi. --}}
+@php
+    $slotDate = old('date', $schedule?->start_time?->toDateString());
+    $slotStart = old('start_slot', $schedule?->start_time?->format('H:i'));
+    $slotEnd = old('end_slot', $schedule?->end_time?->format('H:i'));
+    $dotted = fn (string $time) => str_replace(':', '.', $time);
+@endphp
+<div class="space-y-4" @unless ($schedule) data-booking-slots data-room="room_id" data-date="date" data-start="start_slot" data-end="end_slot"
+     data-endpoint="{{ route('rooms.slots', ['room' => '__ROOM__']) }}" @endunless>
+    <div>
+        <label for="date" class="cs-form-label">Tanggal <span class="cs-form-required" aria-hidden="true">*</span></label>
+        <input id="date" name="date" type="date" value="{{ $slotDate }}" required
+               data-operating-days="{{ implode(',', \App\Support\OperatingHours::operatingDays()) }}"
+               data-closed-message="{{ \App\Http\Requests\StoreScheduleRequest::closedDayMessage() }}"
+               class="cs-form-control"
+               aria-describedby="date-hint @error('date') date-error @enderror"
+               @error('date') aria-invalid="true" @enderror>
+        <p id="date-hint" class="cs-form-hint">{{ \App\Support\OperatingHours::daysLabel() }}, {{ \App\Support\OperatingHours::label() }}.</p>
+        <x-field-error for="date" />
+    </div>
 
-<div>
-    <label for="end_time" class="cs-form-label">Selesai <span class="cs-form-required" aria-hidden="true">*</span></label>
-    <input id="end_time" name="end_time" type="datetime-local"
-           value="{{ old('end_time', \App\Support\DateFormat::inputValue($schedule?->end_time)) }}" required
-           data-after="start_time" class="cs-form-control"
-           aria-describedby="end_time-hint @error('end_time') end_time-error @enderror"
-           @error('end_time') aria-invalid="true" @enderror>
-    <p id="end_time-hint" class="cs-form-hint">Harus setelah waktu mulai.</p>
-    <x-field-error for="end_time" />
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label for="start_slot" class="cs-form-label">Mulai <span class="cs-form-required" aria-hidden="true">*</span></label>
+            <select id="start_slot" name="start_slot" required class="cs-form-control"
+                    @if ($errors->hasAny(['start_slot', 'start_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('start_slot') ? 'start_slot-error' : 'start_time-error' }}" @endif>
+                <option value="">— Jam —</option>
+                @foreach (\App\Support\OperatingHours::startSlots() as $time)
+                    <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotStart === $time)>{{ $dotted($time) }}</option>
+                @endforeach
+            </select>
+            <x-field-error for="start_slot" />
+            <x-field-error for="start_time" />
+        </div>
+        <div>
+            <label for="end_slot" class="cs-form-label">Selesai <span class="cs-form-required" aria-hidden="true">*</span></label>
+            <select id="end_slot" name="end_slot" required data-after="start_slot" class="cs-form-control"
+                    @if ($errors->hasAny(['end_slot', 'end_time'])) aria-invalid="true" aria-describedby="{{ $errors->has('end_slot') ? 'end_slot-error' : 'end_time-error' }}" @endif>
+                <option value="">— Jam —</option>
+                @foreach (\App\Support\OperatingHours::endSlots() as $time)
+                    <option value="{{ $time }}" data-label="{{ $dotted($time) }}" @selected($slotEnd === $time)>{{ $dotted($time) }}</option>
+                @endforeach
+            </select>
+            <x-field-error for="end_slot" />
+            <x-field-error for="end_time" />
+        </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-slots-live></p>
 </div>
