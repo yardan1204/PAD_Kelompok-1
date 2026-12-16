@@ -86,17 +86,19 @@ export function Login({ onLogin }) {
             <header>
               <h1 className="cs-page-title">Sign In</h1>
               <p className="cs-page-description">
-                {serverMode ? "Gunakan email dan kata sandi akun Campus Space Anda." : "Masuk ke demo lokal Campus Space."}
+                {serverMode ? "Masuk menggunakan username atau email akun Campus Space Anda." : "Masuk ke demo lokal Campus Space."}
               </p>
             </header>
             <div>
               <label className="cs-form-label" htmlFor="username">
-                {serverMode ? "Email" : "Username"}
+                Username atau email
               </label>
               <input
                 className="cs-form-control"
                 id="username"
-                type={serverMode ? "email" : "text"}
+                type="text"
+                autoCapitalize="none"
+                spellCheck={false}
                 defaultValue={serverMode ? "" : "superadmin.demo"}
                 name="username"
                 autoComplete="username"

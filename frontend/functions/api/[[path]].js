@@ -1,4 +1,5 @@
 import { bookingCheckIns, checkBooking, dateKey, withinCheckInWindow } from "../../src/campus.js";
+import { accountIdForLogin } from "../../src/loginNames.js";
 
 const json = (body, status = 200, headers = {}) => Response.json(body, {
   status, headers: { "Cache-Control": "private, no-store", ...headers },
@@ -19,10 +20,13 @@ async function login(request, db) {
   const limit = await db.prepare("INSERT INTO login_attempts VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=CASE WHEN expires < ? THEN 1 ELSE count+1 END, expires=CASE WHEN expires < ? THEN excluded.expires ELSE expires END RETURNING count")
     .bind(bucket, now + 600000, now, now).first();
   if (limit.count > 25) reject("Terlalu banyak percobaan login. Coba kembali dalam 10 menit.", 429);
-  const user = await db.prepare("SELECT * FROM accounts WHERE email=? AND active=1").bind(username.trim()).first();
+  const accountId = accountIdForLogin(username);
+  const user = accountId
+    ? await db.prepare("SELECT * FROM accounts WHERE id=? AND active=1").bind(accountId).first()
+    : await db.prepare("SELECT * FROM accounts WHERE email=? AND active=1").bind(username.trim()).first();
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   const hash = hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: 100000, salt: enc.encode(user?.salt || "unused-campus-account") }, key, 256));
-  if (!user || hash !== user.digest) reject("Email atau kata sandi salah.", 401);
+  if (!user || hash !== user.digest) reject("Username, email, atau kata sandi salah.", 401);
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   const seconds = remember ? 7 * 86400 : 8 * 3600;
   await db.batch([

@@ -1,3 +1,5 @@
+import { accountIdForLogin } from "./loginNames.js";
+
 const roleAccounts = [
   {
     role: "mahasiswa",
@@ -46,6 +48,6 @@ export function findLoginAccount(users, username) {
   if (exact) return exact.active ? exact : undefined;
 
   const role = roleAccounts.find(item => email === item.role + "@campus.test")?.role;
-  const id = email === "superadmin.demo" ? "demo" : role && "demo-" + role;
+  const id = accountIdForLogin(email) ?? (email === "superadmin.demo" ? "demo" : role && "demo-" + role);
   return users.find(user => user.id === id && user.active);
 }

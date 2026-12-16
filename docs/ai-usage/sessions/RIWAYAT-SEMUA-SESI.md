@@ -7128,3 +7128,39 @@ Diff stat:
  frontend/src/Layout.jsx               | 20 ++++++++------------
  3 files changed, 11 insertions(+), 15 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-075405 — 2026-12-16 07:54:05 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Permudah username untuk empat peran
+
+### Prompt Asli
+> Buat login lebih mudah untuk Admin, Super Admin, Mahasiswa dan Dosen.
+
+### Output / Respons AI
+Dukungan username untuk empat akun Campus Space.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Login server mewajibkan email lengkap.
+- **Pekerjaan AI**: Menautkan empat username pendek ke ID akun yang sudah ada, lalu memperbarui formulir login.
+- **After (Kondisi Akhir)**: Email dan username pendek menggunakan pemeriksaan password akun yang sama.
+- **Pengujian**: 17 tes lulus, build berhasil, identitas keempat alias dan email diperiksa.
+
+### File Terdampak
+```text
+M	frontend/functions/api/[[path]].js
+M	frontend/src/Layout.jsx
+M	frontend/src/roleAccounts.js
+Untracked:
+frontend/src/loginNames.js
+```
+Diff stat:
+```text
+ frontend/functions/api/[[path]].js | 8 ++++++--
+ frontend/src/Layout.jsx            | 8 +++++---
+ frontend/src/roleAccounts.js       | 4 +++-
+ 3 files changed, 14 insertions(+), 6 deletions(-)
+```
