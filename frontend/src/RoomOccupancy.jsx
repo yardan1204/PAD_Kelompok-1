@@ -1,83 +1,60 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { bookingIncludesDate, displayDate, schedulesForDay } from "./campus";
+import { addDays, displayDate, roomTypeLabel } from "./campus";
+import { dailyOccupancy, semesterOccupancy, slotTimes, weekStarts } from "./occupancy";
 
-const slotTimes = Array.from(
-  { length: 32 },
-  (_, index) =>
-    String(6 + Math.floor(index / 2)).padStart(2, "0") +
-    (index % 2 ? ":30" : ":00"),
-);
+const percent = value => value.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+const shortBuilding = { tult: "TULT", ku2: "Cacuk", manuf: "Mangudu" };
+function Rate({ value }) {
+  const level = value >= 80 ? "peak" : value >= 60 ? "high" : value >= 40 ? "mid" : "low";
+  return <td data-level={level}>{percent(value)}</td>;
+}
 
-export function RoomOccupancy({ buildings, rooms, schedules, bookings, day }) {
-  const statuses = ["approved", "checked_in", "completed"];
-  const events = [
-    ...schedulesForDay(day, schedules),
-    ...bookings.filter(
-      (item) => bookingIncludesDate(item, day) && statuses.includes(item.status),
-    ).map(item => ({ ...item, date: day })),
-  ];
-  const groups = buildings
-    .map((building) => ({
-      building,
-      members: rooms.filter((room) => room.buildingId === building.id),
-    }))
-    .filter(({ members }) => members.length);
+function Weekly({ rooms, schedules, bookings }) {
+  const rows = useMemo(() => semesterOccupancy(rooms, schedules, bookings), [rooms, schedules, bookings]);
+  return <>
+    <p className="occ-note">Semester ganjil 2026/2027 · 14 September 2026 – 2 Januari 2027. Persentase memakai 186 slot per ruang per minggu. Max Shift menunjukkan jumlah kegiatan terbanyak dalam satu minggu.</p>
+    <div className="occ-scroll" role="region" tabIndex={0} aria-label="Tabel okupansi 16 minggu">
+      <table className="occ-table"><thead><tr>
+        {["Ruangan", "Tipe", "Kapasitas", "Komputer"].map(label => <th key={label}>{label}</th>)}
+        {weekStarts.map((start, i) => <th key={start} title={displayDate(start) + " – " + displayDate(addDays(start, 5))}>Minggu {i + 1}</th>)}
+        <th>Rata-rata</th><th>Maksimum</th><th>Max Shift</th>
+      </tr></thead><tbody>{rows.map(({ room, rates, average, peak, maxShifts }) =>
+        <tr key={room.id}><th scope="row">{room.name} ({room.code})</th><td>{roomTypeLabel(room.type)}</td><td>{room.capacity ?? "—"}</td><td>{room.facilityCounts?.Komputer ?? "—"}</td>
+          {rates.map((value, i) => <Rate key={i} value={value} />)}<Rate value={average} /><Rate value={peak} /><td>{maxShifts}</td></tr>
+      )}</tbody></table>
+    </div>
+  </>;
+}
 
-  if (!groups.length)
-    return <p className="mg-empty">Tidak ada ruangan yang cocok.</p>;
-
-  return groups.map(({ building, members }, index) => (
-    <details key={building.id} className="mg-occupancy" open={index === 0}>
-      <summary>
-        {building.name} · {members.length} ruang
-      </summary>
-      <div
-        className="mg-scroll"
-        tabIndex={0}
-        role="region"
-        aria-label={"Okupansi " + building.name}
-      >
-        <table className="mg-table">
-          <caption className="sr-only">{displayDate(day)}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Waktu WIB</th>
-              {members.map((room) => (
-                <th scope="col" key={room.id}>
-                  <Link className="cs-link" to={"/ruangan/" + room.id}>
-                    {room.code}
-                  </Link>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {slotTimes.slice(0, -1).map((start, slot) => {
-              const end = slotTimes[slot + 1];
-              return (
-                <tr key={start}>
-                  <th scope="row">{start}</th>
-                  {members.map((room) => {
-                    const used = events.filter(
-                      (event) =>
-                        event.roomId === room.id &&
-                        event.start < end &&
-                        event.end > start,
-                    );
-                    const label =
-                      used.map((event) => event.title).join(", ") || "—";
-                    return (
-                      <td data-used={!!used.length} key={room.id}>
-                        {label}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+export function RoomOccupancy({ buildings, rooms, schedules, bookings, day, setDay }) {
+  const [weekly, setWeekly] = useState(false);
+  const data = useMemo(() => dailyOccupancy(day, schedules, bookings), [day, schedules, bookings]);
+  const groups = buildings.map(building => ({
+    building, members: rooms.filter(room => room.buildingId === building.id),
+  })).filter(group => group.members.length);
+  const ordered = groups.flatMap(group => group.members);
+  if (!ordered.length) return <p className="mg-empty">Belum ada ruangan.</p>;
+  const used = ordered.reduce((sum, room) => sum + (data.get(room.id)?.slots.size ?? 0), 0);
+  return <div className="occ">
+    <div className="occ-tools">
+      <div className="occ-switch" role="group" aria-label="Tampilan okupansi">
+        <button aria-pressed={!weekly} onClick={() => setWeekly(false)}>Jadwal harian</button>
+        <button aria-pressed={weekly} onClick={() => setWeekly(true)}>Rekap 16 minggu</button>
       </div>
-    </details>
-  ));
+      {!weekly && <label>Tanggal <input type="date" value={day} onChange={e => e.target.value && setDay(e.target.value)} /></label>}
+    </div>
+    {weekly ? <Weekly rooms={ordered} schedules={schedules} bookings={bookings} /> : <>
+      <p className="occ-note">{displayDate(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Okupansi <strong>{percent(100 * used / (ordered.length * slotTimes.length))}</strong></p>
+      <div className="occ-scroll" role="region" tabIndex={0} aria-label="Jadwal pemakaian ruangan harian">
+        <table className="occ-table"><thead><tr><th rowSpan={2}>Waktu WIB</th>
+          {groups.map(({ building, members }) => <th scope="colgroup" colSpan={members.length} key={building.id}>{shortBuilding[building.id] || building.name}</th>)}
+        </tr><tr>{ordered.map(room => <th scope="col" key={room.id}><Link to={"/ruangan/" + room.id} title={room.code}>{room.name}</Link></th>)}</tr></thead>
+          <tbody>{slotTimes.map(time => <tr key={time}><th scope="row">{time}</th>{ordered.map(room => {
+            const titles = data.get(room.id)?.slots.get(time);
+            return <td data-busy={titles ? true : undefined} key={room.id}>{titles && [...titles].join(" · ")}</td>;
+          })}</tr>)}</tbody></table>
+      </div>
+    </>}
+  </div>;
 }

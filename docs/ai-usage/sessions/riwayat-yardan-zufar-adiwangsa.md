@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 07:07:51 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 07:33:38 +00:00
 
 ---
 
@@ -4887,4 +4887,105 @@ warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be
  frontend/src/navigation.js                         |   6 +-
  frontend/src/operations.js                         |  10 +-
  21 files changed, 902 insertions(+), 199 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-071509 — 2026-12-16 07:15:09 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Rapikan formulir Booking Ruangan
+
+### Prompt Asli
+> Ganti Pesan Ruangan menjadi Booking Ruangan, hilangkan tombol Booking Ruangan pada header, dan rapikan formulir sesuai gambar.
+
+### Output / Respons AI
+Tampilan tersimpan di checkout lokal.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Judul mode ruangan memakai Pesan Ruangan dan tombol header mengulang nama halaman kalender.
+- **Pekerjaan AI**: Perbarui judul, hilangkan tautan header yang berulang, sederhanakan label tanggal dan jam, dan rapikan jarak, opsi radio, serta tindakan akhir formulir.
+- **After (Kondisi Akhir)**: Formulir memakai judul Booking Ruangan dan Batal mengarah ke kalender.
+- **Pengujian**: 14 tes Node lulus, build produksi dan git diff --check berhasil.
+
+### File Terdampak
+```text
+M	frontend/src/design/admin.css
+M	frontend/src/main.jsx
+```
+Diff stat:
+```text
+ frontend/src/design/admin.css | 46 +++++++++++++++++++++++++++++++---
+ frontend/src/main.jsx         | 57 ++++++++++++++++++++-----------------------
+ 2 files changed, 69 insertions(+), 34 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-073338 — 2026-12-16 07:33:38 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Dashboard Admin dan integrasi QR Seyven
+
+### Prompt Asli
+> Ubah KPI admin dan okupansi sesuai referensi. Gunakan Cloudflare Pages Functions dan D1 untuk login, pengajuan, persetujuan, dan scan; buat API key tiap ruangan.
+
+### Output / Respons AI
+30 pasangan pintu simulator dan empat akun berpassword unik disiapkan untuk produksi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Okupansi per gedung dan check-in serta sesi React hanya tersimpan di browser.
+- **Pekerjaan AI**: Menambahkan tiga KPI, jadwal harian dan rekap 16 minggu, sesi server, dokumen, pengajuan, keputusan, QR dan validasi unlock Seyven. Memasangkan kode ruang React dan SQLite tanpa mengganti key yang telah ada.
+- **After (Kondisi Akhir)**: D1 dan secret produksi tersiapkan. Pembaruan formulir lokal sebelumnya disertakan dalam rilis ini.
+- **Pengujian**: 17 tes lulus, Vite dan kompilasi Pages Functions berhasil. Verifikasi situs dijalankan setelah push.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	frontend/README.md
+M	frontend/src/Dashboards.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/RoomQR.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/bookingDocuments.js
+M	frontend/src/design/admin.css
+M	frontend/src/main.jsx
+M	frontend/src/management.css
+Untracked:
+frontend/functions/api/[[path]].js
+frontend/migrations/0001_booking.sql
+frontend/scripts/provision-seyven.mjs
+frontend/src/occupancy.js
+frontend/src/occupancy.test.js
+frontend/src/serverApi.js
+frontend/tests/booking-api.test.js
+frontend/wrangler.json
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+ docs/ai-usage/CHANGELOG-AI.md                      |   1 +
+ docs/ai-usage/PROMPT-LOG.md                        |   1 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       |  32 +++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     |  34 +++++-
+ frontend/README.md                                 |  14 ++-
+ frontend/src/Dashboards.jsx                        |  38 ++----
+ frontend/src/Layout.jsx                            |   4 +-
+ frontend/src/RoomOccupancy.jsx                     | 131 +++++++++------------
+ frontend/src/RoomQR.jsx                            |  28 +++--
+ frontend/src/Scan.jsx                              |  28 ++++-
+ frontend/src/bookingDocuments.js                   |   4 +
+ frontend/src/design/admin.css                      |  46 +++++++-
+ frontend/src/main.jsx                              | 114 ++++++++++++------
+ frontend/src/management.css                        |  17 +++
+ 14 files changed, 330 insertions(+), 162 deletions(-)
 ```

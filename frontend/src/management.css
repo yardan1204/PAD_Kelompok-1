@@ -2,6 +2,23 @@
   overflow: hidden;
   border-radius: 1rem;
 }
+.occ-tools, .occ-switch, .occ-tools label { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.occ-tools { justify-content: space-between; padding: 1rem 1.4rem .5rem; }
+.occ-switch { background: var(--cs-color-background); padding: .25rem; border-radius: .65rem; }
+.occ-switch button, .occ-tools input { padding: .45rem .7rem; border-radius: .45rem; font-size: .85rem; }
+.occ-switch [aria-pressed="true"] { background: var(--cs-color-primary); color: white; }
+.occ-tools input { border: 1px solid var(--cs-color-border); }
+.occ-note { padding: .45rem 1.4rem 1rem; font-size: .85rem; color: var(--cs-color-text-secondary); }
+.occ-scroll { overflow: auto; max-height: 34rem; }
+.occ-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.occ-table th, .occ-table td { min-width: 5.4rem; padding: .45rem .65rem; text-align: center; border: solid var(--cs-color-border); border-width: 1px 1px 0 0; }
+.occ-table thead { position: sticky; top: 0; z-index: 2; }
+.occ-table th { background: var(--cs-color-background); white-space: nowrap; }
+.occ-table tbody th, .occ-table th[rowspan] { position: sticky; left: 0; z-index: 1; }
+.occ-table td[data-busy], .occ-table [data-level="low"] { background: #d5efdf; color: #1b503c; }
+.occ-table [data-level="mid"] { background: #fff0ae; color: #5e460e; }
+.occ-table [data-level="high"] { background: #ffd39d; color: #65360a; }
+.occ-table [data-level="peak"] { background: #ffc2b7; color: #702a20; }
 .mg-panel-head,
 .mg-toolbar,
 .mg-form-footer,

@@ -1,0 +1,11 @@
+{
+  "name": "campusspaces-fri",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "campus-space-booking",
+    "database_id": "a1744129-9803-42f8-b07b-75849ac53e9d"
+  }],
+  "env": { "preview": { "d1_databases": [] } }
+}

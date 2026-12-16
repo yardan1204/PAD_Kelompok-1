@@ -95,7 +95,7 @@ export function Login({ onLogin }) {
               <input
                 className="cs-form-control"
                 id="username"
-                defaultValue="superadmin.demo"
+                defaultValue={import.meta.env.DEV ? "superadmin.demo" : ""}
                 name="username"
                 autoComplete="username"
                 required
@@ -109,7 +109,7 @@ export function Login({ onLogin }) {
                 <input
                   className="cs-form-control"
                   id="password"
-                  defaultValue="campus-demo"
+                  defaultValue={import.meta.env.DEV ? "campus-demo" : ""}
                   name="password"
                   autoComplete="current-password"
                   required

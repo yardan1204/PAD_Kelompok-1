@@ -1,16 +1,22 @@
 # Campus Space React
 
-Demo Super Admin dengan 15 ruang awal di TULT, KU2, dan Gedung Mangudu. Klik Login pada akun demo yang telah terisi. Dropdown Data Master berisi Gedung, Fakultas, Ruangan, Pengguna, serta Role dan Hak Akses. Cetak QR Ruangan tersedia di halaman Ruangan. Perubahan ruangan langsung tersedia di katalog, peminjaman, kalender, dan dashboard.
+Campus Space menyediakan booking dan jadwal ruangan TULT, Cacuk, dan Mangudu. Di situs produksi, sesi login, pengajuan, dokumen, persetujuan dan kunjungan tersimpan di D1. Pages Functions memeriksa sesi dan pemilik booking sebelum meminta simulator Seyven membuka pintu.
 
-Data dan token QR tersimpan pada browser dan alamat aplikasi yang sama. Untuk mencoba QR, buka tautan dari Cetak QR Ruangan atau pindai gambarnya melalui halaman Pindai QR pada browser tersebut. Check-in memerlukan peminjaman yang sudah disetujui milik akun aktif, dengan jendela 15 menit sebelum hingga 15 menit sesudah jam mulai. Check-out juga tersedia melalui Kampusku. Akun tambahan menggunakan email dan kata sandi yang dibuat di halaman Pengguna.
+Super Admin dapat mencetak QR produksi melalui halaman Ruangan. Peminjam memindainya pada halaman Pindai QR dalam jendela 15 menit sebelum hingga 15 menit sesudah jam mulai. Setelah Seyven mengonfirmasi unlock lima detik, Campus Space mencatat check-in. Gunakan QR yang dicetak dari versi server.
 
-## Akun demo
+## Akun demo lokal
 
 Gunakan mahasiswa@campus.test, dosen@campus.test, admin@campus.test, atau superadmin@campus.test dengan kata sandi demo `campus-demo`. Mahasiswa dan dosen memakai menu peminjam. Admin mengelola operasi dan Super Admin juga mengelola data master. Semua akun dan perubahan demo hanya berlaku pada browser tersebut.
 
 ## Menjalankan
 
-Gunakan Node.js 22, jalankan `npm ci`, lalu `npm run dev`. Jalankan `npm test` dan `npm run build` untuk verifikasi. Cloudflare Pages otomatis membangun cabang `main` dari repositori kelompok `yardan1204/PAD_Kelompok-1`. Root build adalah `frontend`, perintah build `npm run build`, dan output `dist`. Situs produksi tersedia di [Campus Space](https://final-tubes-react.pages.dev).
+Gunakan Node.js 22.13 atau lebih baru, jalankan `npm ci`, lalu `npm run dev`. Jalankan `npm test` dan `npm run build` untuk verifikasi. Cloudflare Pages otomatis membangun cabang `main` dari repositori kelompok `yardan1204/PAD_Kelompok-1`. Root build adalah `frontend`, perintah build `npm run build`, dan output `dist`. Situs produksi tersedia di [Campus Space](https://campusspaces-fri.pages.dev).
+
+## Integrasi Seyven
+
+Binding `DB` mengarah ke `campus-space-booking`. Setelah migrasi D1, jalankan `node scripts/provision-seyven.mjs` dari folder ini untuk mencocokkan katalog React dan database SQLite Laravel dengan kode ruangan Seyven. Script memakai kembali pintu dan akun yang sudah ada. Key unik simulator disimpan dalam secret Pages `SEYVEN_DOOR_KEYS`. Jalankan kembali setelah rotasi key di Seyven. Cetak ulang QR jika token ruangan diperbarui.
+
+Provisioning mengambil `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `SEYVEN_DATABASE_ID`, `WRANGLER_JS` (path CLI Wrangler) dan `CAMPUS_CREDENTIAL_FILE` (file privat di luar repositori untuk akun baru) dari environment proses administrasi.
 
 ## Operasional
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Check,
@@ -16,12 +16,19 @@ import { Link } from "react-router-dom";
 import { useCatalog } from "./Catalog";
 import { PageHeading } from "./Layout";
 import { Panel, SearchBox } from "./ManagementUI";
-import { confirmAction } from "./alerts";
+import { confirmAction, notify } from "./alerts";
+import { api, serverMode } from "./serverApi";
 import { menu } from "./navigation";
 
 export function RoomQR() {
   const { rooms, buildings, save } = useCatalog();
   const [query, setQuery] = useState("");
+  const [remoteQr, setRemoteQr] = useState({});
+  const storeCodes = data => setRemoteQr(Object.fromEntries(data.map(room => [room.id,room.qr])));
+  useEffect(() => {
+    if (serverMode) api("room-qr").then(storeCodes).catch(error => notify(error.message,"error"));
+  }, []);
+  const roomToken = room => serverMode ? remoteQr[room.id] : room.token;
   const rows = rooms.filter((r) =>
     [r.code, r.name]
       .join(" ")
@@ -34,11 +41,16 @@ export function RoomQR() {
         "Perbarui QR ruangan?",
         "QR lama untuk " +
           room.code +
-          " akan berhenti berlaku di browser demo ini.",
+          " akan berhenti berlaku.",
         "Perbarui QR",
       ))
     )
       return;
+    if (serverMode) {
+      try { storeCodes(await api("room-qr",{id:room.id})); notify("QR baru siap dicetak."); }
+      catch (error) { notify(error.message,"error"); }
+      return;
+    }
     await save(
       (data) => ({
         ...data,
@@ -77,19 +89,19 @@ export function RoomQR() {
               <h2>{r.name}</h2>
               <p>{r.code}</p>
             </div>
-            <QRCodeSVG
-              value={location.origin + "/scan/" + r.token}
+            {roomToken(r) ? <QRCodeSVG
+              value={location.origin + "/scan/" + roomToken(r)}
               size={152}
               marginSize={4}
               title={"QR " + r.code}
-            />
+            /> : <p>QR server belum tersedia.</p>}
             <p className="qr-print-hint">
               Pindai untuk check-in atau check-out
             </p>
             <div className="qr-actions">
-              <Link className="mg-back" to={"/scan/" + r.token}>
+              {roomToken(r) && <Link className="mg-back" to={"/scan/" + roomToken(r)}>
                 Buka tautan <ExternalLink size={14} />
-              </Link>
+              </Link>}
               <button
                 className="mg-icon-btn"
                 aria-label={"Perbarui QR " + r.code}

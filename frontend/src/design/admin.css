@@ -249,20 +249,60 @@
   border-radius: 0;
   padding: 0;
 }
-.booking-editor .cs-fieldset + .cs-fieldset {
+.booking-editor {
+  max-width: 64rem;
+}
+.booking-form {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.booking-editor .cs-fieldset + .cs-fieldset,
+.booking-form-actions {
   border-top: 1px solid var(--line);
-  padding-top: 1rem;
+  padding-top: 1.25rem;
 }
 .booking-editor .cs-legend {
   text-transform: none;
   color: var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: normal;
   float: left;
   width: 100%;
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.85rem;
   padding: 0;
 }
 .booking-editor .cs-legend + * {
   clear: both;
+}
+.booking-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.booking-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.booking-option:has(input:checked) {
+  background: var(--cs-color-primary-soft);
+  border-color: var(--accent);
+}
+.booking-option input {
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.booking-form .cs-form-control[type="file"]::file-selector-button {
+  margin-inline-end: 0.6rem;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
 }
 .cs-content .cs-badge,
 .mg-badge {

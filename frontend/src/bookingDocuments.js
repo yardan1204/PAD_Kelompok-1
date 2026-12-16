@@ -1,3 +1,5 @@
+import { api, serverMode } from "./serverApi.js";
+
 async function useDocumentStore(mode, action) {
   const db = await new Promise((resolve, reject) => {
     const request = indexedDB.open("campus-space-documents", 1);
@@ -29,9 +31,11 @@ export async function storeBookingLetter(file) {
 }
 
 export function readBookingLetter(key) {
+  if (serverMode) return api("documents/" + encodeURIComponent(key), undefined, {blob:true});
   return useDocumentStore("readonly", (store) => store.get(key));
 }
 
 export function removeBookingLetter(key) {
+  if (serverMode) return api("documents/" + encodeURIComponent(key), undefined, {method:"DELETE"});
   return useDocumentStore("readwrite", (store) => store.delete(key));
 }

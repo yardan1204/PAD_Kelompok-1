@@ -8,6 +8,7 @@ import { ownsBooking } from "./management";
 import { bookingCheckIns, buildingLabel, campusZone, dateKey, withinCheckInWindow } from "./campus";
 import { localTime } from "./operations";
 import { notify } from "./alerts";
+import { api, serverMode } from "./serverApi";
 import "./design/scan.css";
 
 const sessionClock = new Intl.DateTimeFormat("id-ID", {
@@ -27,7 +28,7 @@ async function decode(source, width, height) {
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   return jsQR(pixels.data, pixels.width, pixels.height)?.data;
 }
-export function Scan({ bookings, account, onChange, kampusku = false }) {
+export function Scan({ bookings, account, onChange, onServerScan, kampusku = false }) {
   const { knownRooms: rooms, buildings } = useCatalog();
   const { token } = useParams();
   const [code, setCode] = useState("");
@@ -43,8 +44,19 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
   const saving = useRef(false);
   const raw = (code || token || "").trim();
   const key = raw.split(/[?#]/)[0].split("/").filter(Boolean).pop() || "";
-  const tokenRoom = rooms.find((r) => r.token === key);
-  const manual = !raw.includes("/") && !token;
+  const [resolved, setResolved] = useState(null);
+  useEffect(() => {
+    if (!serverMode || !key) return;
+    let current = true;
+    api("resolve-qr",{ qr:key }).then(room => {
+      if (current) setResolved({ key, id:room.id });
+    }).catch(error => {
+      if (current) { setResolved({key}); setMessage(error.message); }
+    });
+    return () => { current = false; };
+  }, [key]);
+  const tokenRoom = serverMode ? resolved?.key === key && rooms.find(r => r.id === resolved.id) : rooms.find((r) => r.token === key);
+  const manual = !serverMode && !raw.includes("/") && !token;
   const targetRoom =
     tokenRoom ||
     (manual && rooms.find((r) => r.code.toUpperCase() === key.toUpperCase()));
@@ -93,6 +105,13 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
     }
     saving.current = true;
     try {
+      if (serverMode) {
+        await onServerScan({ id:booking.id, qr:key, checkout:out });
+        const text = out ? "Check-out berhasil dicatat." : "Seyven mengonfirmasi pintu terbuka. Check-in tercatat.";
+        setMessage(text);
+        notify(text);
+        return;
+      }
       const timestamp = Date.now();
       const visits = bookingCheckIns(booking);
       const visitDate = dateKey(new Date(out ? booking.checkedInAt : timestamp));
@@ -115,12 +134,15 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
         out ? "Check-out berhasil dicatat." : "Check-in berhasil dicatat.",
       );
       if (saved) setMessage(out ? "Kunjungan selesai." : "");
+    } catch (error) {
+      scanError(error.message);
     } finally {
       saving.current = false;
     }
   }
   useEffect(() => {
     if (!scanned.current || active) return;
+    if (serverMode && resolved?.key !== key) return;
     scanned.current = false;
     if (found?.status === "approved") void record(found);
   });

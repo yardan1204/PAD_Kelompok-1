@@ -64,32 +64,25 @@ export function AdminDashboard({ bookings }) {
         <Metrics
           items={[
             [
-              CheckCircle2,
-              "Pengajuan disetujui",
-              count("approved"),
-              "green",
-              "/peminjaman?status=approved",
-            ],
-            [
               Clock3,
-              "Menunggu persetujuan",
+              "Pengajuan Perlu Diproses",
               count("pending"),
               "amber",
               "/dashboard?tab=approval",
             ],
             [
+              CheckCircle2,
+              "Pengajuan Disetujui",
+              count("approved"),
+              "green",
+              "/peminjaman?status=approved",
+            ],
+            [
               XCircle,
-              "Pengajuan ditolak",
+              "Pengajuan Ditolak",
               count("rejected"),
               "red",
               "/peminjaman?status=rejected",
-            ],
-            [
-              DoorOpen,
-              "Ruangan terdaftar",
-              rooms.length,
-              "brand",
-              "/rooms/manage",
             ],
           ]}
         />
@@ -107,17 +100,7 @@ export function AdminDashboard({ bookings }) {
           <History bookings={bookings} />
         </Panel>
         <Panel
-          title="Okupansi ruangan"
-          tools={
-            <Field label="Tanggal">
-              <input
-                className="cs-form-control"
-                type="date"
-                value={day}
-                onChange={(e) => e.target.value && setDay(e.target.value)}
-              />
-            </Field>
-          }
+          title="Okupansi Ruangan"
         >
           <RoomOccupancy
             buildings={buildings}
@@ -125,6 +108,7 @@ export function AdminDashboard({ bookings }) {
             schedules={schedules}
             bookings={bookings}
             day={day}
+            setDay={setDay}
           />
         </Panel>
       </div>

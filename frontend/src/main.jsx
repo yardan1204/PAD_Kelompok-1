@@ -59,6 +59,7 @@ import { Metrics } from "./ManagementUI";
 import { storeBookingLetter, readBookingLetter, removeBookingLetter } from "./bookingDocuments.js";
 import { DataTable } from "./DataTable";
 import { findLoginAccount } from "./roleAccounts.js";
+import { api, serverMode } from "./serverApi.js";
 import "./styles.css";
 
 const BookingRoom = lazy(() => import("./BookingRoom"));
@@ -89,12 +90,32 @@ function App() {
     () =>
       sessionStorage.getItem(sessionKey) || localStorage.getItem(sessionKey),
   );
-  const account = catalog.users.find(
+  const [remoteUser, setRemoteUser] = useState(null);
+  const [loading, setLoading] = useState(serverMode);
+  const [serviceError, setServiceError] = useState("");
+  const localAccount = catalog.users.find(
     (u) => u.id === (session === "1" ? "demo" : session) && u.active,
   );
-  const [bookings, setBookings] = useState(loadBookings);
+  const account = serverMode ? remoteUser && {
+    ...catalog.users.find(u => u.id === remoteUser.id), ...remoteUser,
+  } : localAccount;
+  const [bookings, setBookings] = useState(() => serverMode ? [] : loadBookings());
+  async function refreshSession() {
+    const data = await api("session");
+    setRemoteUser(data.user);
+    setBookings(data.bookings);
+  }
   const location = useLocation();
   useEffect(() => {
+    if (serverMode) {
+      const refresh = () => refreshSession().then(() => setServiceError("")).catch(err => {
+        if (err.status === 401) { setRemoteUser(null); setBookings([]); setServiceError(""); }
+        else setServiceError(err.message);
+      }).finally(() => setLoading(false));
+      refresh();
+      window.addEventListener("focus", refresh);
+      return () => window.removeEventListener("focus", refresh);
+    }
     const sync = (e) => {
       if (!e.key || e.key === storageKey) setBookings(loadBookings());
     };
@@ -103,6 +124,16 @@ function App() {
   }, []);
   async function updateBookings(items, message) {
     try {
+      if (serverMode) {
+        const previous = new Map(bookings.map(b => [b.id,b]));
+        const item = items.find(b => b !== previous.get(b.id));
+        const before = item ? previous.get(item.id) : bookings.find(b => !items.some(next => next.id === b.id));
+        if (!item && !before) return true;
+        const result = await api("bookings", { id:item?.id ?? before.id, item, version:before?.version ?? 0 });
+        setBookings(result.bookings);
+        if (message) notify(message);
+        return true;
+      }
       const write = () => {
         const stored = localStorage.getItem(storageKey);
         if (
@@ -122,6 +153,7 @@ function App() {
       if (message) notify(message);
       return true;
     } catch (error) {
+      if (serverMode && error.status === 409) await refreshSession().catch(() => {});
       notify(
         error.name === "Error"
           ? error.message
@@ -131,6 +163,7 @@ function App() {
       return false;
     }
   }
+  if (loading || serviceError) return <main className="cs-card cs-card-body" aria-live="polite">{serviceError || "Memuat sesi Campus Space…"} {serviceError && <button onClick={() => window.location.reload()}>Coba lagi</button>}</main>;
   if (!account) {
     if (location.pathname !== "/login")
       return (
@@ -143,6 +176,11 @@ function App() {
     return (
       <Login
         onLogin={async (remember, username, password) => {
+          if (serverMode) {
+            try { await api("login",{ username,password,remember }); await refreshSession(); }
+            catch (error) { notify(error.message,"error"); }
+            return;
+          }
           const user = findLoginAccount(catalog.users, username);
           const valid =
             user &&
@@ -177,7 +215,10 @@ function App() {
     <Layout
       bookings={bookings}
       account={account}
-      onLogout={() => {
+      onLogout={async () => {
+        if (serverMode) {
+          try { await api("logout",{}); } catch (error) { notify(error.message,"error"); return; }
+        }
         sessionStorage.removeItem("cs-superadmin-demo-v1");
         localStorage.removeItem("cs-superadmin-demo-v1");
         window.location.replace("/login");
@@ -212,6 +253,10 @@ function App() {
                 bookings={bookings}
                 account={account}
                 onChange={updateBookings}
+                onServerScan={async payload => {
+                  const result = await api("scan",payload);
+                  setBookings(result.bookings);
+                }}
               />
             }
           />
@@ -663,8 +708,13 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
     : mode === "studio"
       ? "Pesan Studio"
       : mode === "room"
-      ? "Pesan Ruangan"
+      ? "Booking Ruangan"
       : "Ajukan Peminjaman";
+  const backTo = mode === "studio"
+    ? "/booking-studio"
+    : mode === "room"
+      ? "/booking-ruangan"
+      : borrower ? "/riwayat-booking" : "/peminjaman";
   const roomOptions = mode === "studio" ? rooms.filter(room => room.type === "Studio") : rooms;
   const room = roomOptions.find((item) => item.id === values.roomId);
   const practicumChoice = typeof values.practicum === "boolean"
@@ -729,7 +779,8 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
     let documents = previousDocuments;
     if (files.length) {
       try {
-        documents = borrower ? [await storeBookingLetter(files[0])] : await Promise.all(files.map(readBookingDocument));
+        documents = serverMode ? await Promise.all(files.map(file => api("documents?name=" + encodeURIComponent(file.name), undefined, { method:"POST", body:file })))
+          : borrower ? [await storeBookingLetter(files[0])] : await Promise.all(files.map(readBookingDocument));
       } catch (error) {
         setSaving(false);
         notify(error.message || "Dokumen tidak dapat disimpan di browser ini.", "error");
@@ -764,29 +815,19 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
   }
 
   return (
-    <>
+    <div className="booking-editor">
       <PageHeading
         title={title}
         description="Pengajuan berstatus Menunggu persetujuan sampai diverifikasi pengelola ruang. Kolom bertanda * wajib diisi."
       >
-        <BackLink
-          to={
-            mode === "studio"
-              ? "/booking-studio"
-              : mode === "room"
-                ? "/booking-ruangan"
-                : borrower ? "/riwayat-booking" : "/peminjaman"
-          }
-        >
-          {mode === "studio"
-            ? "Booking Studio"
-            : mode === "room"
-              ? "Booking Ruangan"
-              : borrower ? "Riwayat Booking" : "Peminjaman"}
-        </BackLink>
+        {mode !== "room" && (
+          <BackLink to={backTo}>
+            {mode === "studio" ? "Booking Studio" : borrower ? "Riwayat Booking" : "Peminjaman"}
+          </BackLink>
+        )}
       </PageHeading>
-      <section className="mg-editor booking-editor">
-        <form className="cs-card cs-card-body space-y-6" onSubmit={submit}>
+      <section>
+        <form className="cs-card cs-card-body booking-form" onSubmit={submit}>
           {!borrower && <fieldset className="cs-fieldset">
             <legend className="cs-legend">Data Pemohon</legend>
             <dl className="grid gap-5 sm:grid-cols-2">
@@ -838,7 +879,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                   min="1"
                   max={room?.capacity}
                   required
-                  value={values.participants}
+                  value={values.participants ?? ""}
                   onChange={setField("participants")}
                 />
               </label>
@@ -848,7 +889,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
             <legend className="cs-legend">Waktu Peminjaman</legend>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="cs-form-label">
-                Tanggal Memulai Peminjaman *
+                Tanggal mulai *
                 <input
                   className="cs-form-control"
                   type="date"
@@ -858,12 +899,12 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
               <label className="cs-form-label">
-                Tanggal Selesai Peminjaman *
+                Tanggal selesai *
                 <input className="cs-form-control" type="date" min={values.date} required
                   value={values.endDate || values.date} onChange={setField("endDate")} />
               </label>
               <label className="cs-form-label">
-                Waktu Mulai Penggunaan (dalam sehari) *
+                Jam mulai setiap hari *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -873,7 +914,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
               <label className="cs-form-label">
-                Waktu Selesai Penggunaan (dalam sehari) *
+                Jam selesai setiap hari *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -888,9 +929,9 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
             <fieldset className="cs-fieldset space-y-3">
               <legend className="cs-legend">Apakah peminjaman untuk praktikum? *</legend>
               <p className="cs-caption">Praktikum termasuk kebutuhan simulasi.</p>
-              <div className="flex flex-wrap gap-5">
+              <div className="booking-options">
                 {[["yes", "Ya"], ["no", "Tidak"]].map(([value, label]) => (
-                  <label key={value} className="flex items-center gap-2">
+                  <label key={value} className="booking-option">
                     <input type="radio" required name="practicum" value={value}
                       checked={practicumChoice === value}
                       onChange={setField("practicum")} />{label}
@@ -915,9 +956,9 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
             <fieldset className="cs-fieldset space-y-3">
               <legend className="cs-legend">Penanggung Jawab</legend>
               <p>Apakah penanggung jawab sama dengan informasi akun ini? *</p>
-              <div className="flex flex-wrap gap-5">
+              <div className="booking-options">
                 {[["account", "Ya, gunakan informasi akun"], ["other", "Tidak, isi penanggung jawab lain"]].map(([value, label]) => (
-                  <label key={value} className="flex items-center gap-2">
+                  <label key={value} className="booking-option">
                     <input type="radio" required name="contactChoice" value={value}
                       checked={contactChoice === value} onChange={setField("contactChoice")} />{label}
                   </label>
@@ -975,8 +1016,8 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
               Dokumen tersimpan: {existing.documents.map(doc => doc.name).join(", ")}. Unggahan baru menggantikan dokumen tersebut.
             </p>}
           </fieldset>
-          <div className="cs-form-actions">
-            <Link className="cs-btn cs-btn-ghost" to={borrower ? "/riwayat-booking" : "/peminjaman"}>
+          <div className="cs-form-actions booking-form-actions">
+            <Link className="cs-btn cs-btn-secondary" to={backTo}>
               Batal
             </Link>
             <button className="cs-btn cs-btn-primary" disabled={saving}>
@@ -985,7 +1026,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
           </div>
         </form>
       </section>
-    </>
+    </div>
   );
 }
 function BookingDetails({ bookings, onChange, account, history = false }) {
@@ -1158,8 +1199,7 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
                 <Link className="cs-btn cs-btn-primary w-full" to="/scan">
                   Pindai QR
                 </Link>
-                <p className="cs-caption">Kode cadangan</p>
-                <code className="cs-code">{booking.id}</code>
+                {!serverMode && <><p className="cs-caption">Kode cadangan</p><code className="cs-code">{booking.id}</code></>}
               </section>
             )}
           <section className="cs-card cs-card-body space-y-3">
