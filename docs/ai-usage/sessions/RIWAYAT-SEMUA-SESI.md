@@ -7164,3 +7164,28 @@ Diff stat:
  frontend/src/roleAccounts.js       | 4 +++-
  3 files changed, 14 insertions(+), 6 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-075651 — 2026-12-16 07:56:51 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Aktifkan login presentasi empat akun produksi
+
+### Prompt Asli
+> Gunakan empat akun yang sudah tayang untuk demo presentasi, perbarui kredensial sesuai permintaan, push ke main, dan uji login keempatnya.
+
+### Output / Respons AI
+Akun dapat digunakan untuk presentasi pada situs produksi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Keempat alias aktif menggunakan sandi produksi sebelumnya.
+- **Pekerjaan AI**: Memverifikasi identitas dan peran empat akun di D1, mengganti hash dengan salt per akun, dan memperbarui daftar privat lokal.
+- **After (Kondisi Akhir)**: Keempat akun presentasi menggunakan kredensial baru pada situs Campus Space yang sudah tayang.
+- **Pengujian**: Edge lokal dengan sesi terpisah: keempat formulir login mengembalikan HTTP 200. Admin membuka Approval Pengajuan, Super Admin membuka Pengguna, serta Mahasiswa dan Dosen membuka dashboard peminjam. Setelah reload, API sesi mengembalikan peran yang sesuai.
+
+### File Terdampak
+```text
+Tidak ada file yang dimodifikasi (hanya diskusi/analisis).
+```
