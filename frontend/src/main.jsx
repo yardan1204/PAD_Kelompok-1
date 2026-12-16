@@ -32,7 +32,6 @@ import {
 } from "./campus.js";
 import { Layout, Login, PageHeading } from "./Layout";
 import { RoomCatalog, RoomDetails } from "./Rooms";
-import { Schedule } from "./Schedule";
 import { FacilityReports } from "./FacilityReports";
 import { Scan } from "./Scan";
 import { Operations, useOperations } from "./Operations.jsx";
@@ -260,8 +259,7 @@ function App() {
         <Route
           path="dashboard"
           element={
-            <Operations
-              admin={accountRole(account) === "admin"}
+            accountRole(account) === "admin" ? <Navigate replace to="/dashboard/admin" /> : <Operations
               ops={ops}
               bookings={bookings}
               onBookings={updateBookings}
@@ -293,7 +291,7 @@ function App() {
         />
         <Route
           path="dashboard/admin"
-          element={<AdminDashboard bookings={bookings} title={accountRole(account) === "admin" ? "Dashboard" : "Dashboard Admin"} />}
+          element={<AdminDashboard bookings={bookings} title="Dashboard" />}
         />
         <Route
           path="dashboard/peminjam"
@@ -402,9 +400,8 @@ function App() {
         />
         <Route
           path="rooms/:roomId"
-          element={<RoomDetails bookings={bookings} ops={ops} />}
+          element={<RoomDetails bookings={bookings} ops={ops} showOperations={accountRole(account) === "superadmin"} />}
         />
-        <Route path="schedules" element={<Schedule bookings={bookings} />} />
         <Route
           path="bookings"
           element={<BookingList account={account} bookings={bookings} />}
@@ -448,9 +445,13 @@ function App() {
         />
         <Route
           path="ruangan/:roomId"
-          element={<RoomDetails bookings={bookings} ops={ops} />}
+          element={<RoomDetails bookings={bookings} ops={ops} showOperations={accountRole(account) === "superadmin"} />}
         />
-        <Route path="jadwal" element={<Schedule bookings={bookings} />} />
+        {["jadwal", "schedules"].map(path => (
+          <Route key={path} path={path} element={
+            <Suspense fallback={null}><BookingRoom bookings={bookings} now={ops.now} readOnly /></Suspense>
+          } />
+        ))}
         <Route
           path="peminjaman"
           element={<BookingList account={account} bookings={bookings} />}
@@ -1072,6 +1073,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
     return <Missing />;
   const back = fromApproval ? "/admin/approval-pengajuan" : history || isBorrower(account) ? "/riwayat-booking" : "/peminjaman";
   const bookedRoom = rooms.find(room => room.id === booking.roomId);
+  const canReview = !isBorrower(account) && ["pending", "approved"].includes(booking.status);
   const canCancel =
     ownsBooking(booking, account) &&
     ["pending", "revision", "approved"].includes(booking.status) &&
@@ -1080,7 +1082,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
     <>
       <PageHeading
         title="Detail Peminjaman"
-        description={booking.title}
+        description={booking.title?.trim() && booking.title.trim() !== "-" ? booking.title : booking.id}
       >
         <BackLink to={back}>
           {fromApproval ? "Approval Pengajuan" : back === "/riwayat-booking" ? "Riwayat Booking" : "Peminjaman"}
@@ -1135,7 +1137,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
                       <p className="cs-timeline-label">{label}</p>
                       <p className="text-xs text-ink-muted">
                         {state === "current"
-                          ? "Sedang berlangsung"
+                          ? ({ approved: "Menunggu check-in", checked_in: "Menunggu check-out", pending: "Menunggu keputusan" }[booking.status] || "Menunggu")
                           : state === "upcoming"
                             ? "Belum"
                             : ""}
@@ -1145,19 +1147,20 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
                 );
               })}
             </ol>
+            {booking.approvedAt && <p className="cs-caption">Disetujui · {localTime(booking.approvedAt)} WIB</p>}
             {booking.decidedAt && <p className="cs-caption">Keputusan pengelola · {localTime(booking.decidedAt)} WIB</p>}
             {booking.checkIns?.map(v => <p key={v.checkedInAt} className="cs-caption">
               Scan {localTime(v.checkedInAt)} WIB · {evidenceLabels[v.doorEvidence ?? "unknown"]}
               {v.handleOpenedAt && " · " + localTime(v.handleOpenedAt) + " WIB"}
             </p>)}
           </section>
-          <section className="cs-card cs-card-body space-y-3">
+          {(booking.rejectionReason || booking.revisionNote) && <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Catatan pengelola</h2>
             <dl className="space-y-3">
-              <div><dt className="font-semibold">Alasan penolakan</dt><dd className="whitespace-pre-wrap">{booking.rejectionReason || "Belum ada alasan penolakan."}</dd></div>
-              <div><dt className="font-semibold">Catatan revisi</dt><dd className="whitespace-pre-wrap">{booking.revisionNote || "Belum ada catatan revisi."}</dd></div>
+              {booking.rejectionReason && <div><dt className="font-semibold">Alasan penolakan</dt><dd className="whitespace-pre-wrap">{booking.rejectionReason}</dd></div>}
+              {booking.revisionNote && <div><dt className="font-semibold">Catatan revisi</dt><dd className="whitespace-pre-wrap">{booking.revisionNote}</dd></div>}
             </dl>
-          </section>
+          </section>}
           <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Dokumen unggahan</h2>
             {booking.documents?.length ? <ul>
@@ -1241,7 +1244,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
             )}
           <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Tindakan</h2>
-            {!isBorrower(account) && booking.status === "pending" && (
+            {canReview && (
               <ApprovalActions booking={booking} bookings={bookings} onBookings={onChange} slaHours={slaHours} />
             )}
             {["pending", "rejected", "cancelled"].includes(booking.status) && (
@@ -1265,7 +1268,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
                 Hapus peminjaman
               </button>
             )}
-            {!canCancel &&
+            {!canReview && !canCancel &&
               !["pending", "rejected", "cancelled"].includes(
                 booking.status,
               ) && <p>Tidak ada tindakan untuk peminjaman ini.</p>}

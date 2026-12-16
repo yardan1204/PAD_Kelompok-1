@@ -7301,3 +7301,51 @@ Diff stat:
  frontend/src/navigation.js    |  8 ++++-
  5 files changed, 65 insertions(+), 47 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-082119 — 2026-12-16 08:21:19 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Pisahkan dashboard Veyon, jadwal baca saja, dan pencabutan persetujuan
+
+### Prompt Asli
+> Hapus dashboard umum Veyon dari bagian Admin dan pertahankan dashboard KPI. Samakan Jadwal Ruangan dengan Booking Ruangan tanpa blokade atau pengajuan. Perbaiki detail dan izinkan penolakan setelah disetujui. Apakah scan otomatis unlock Seyven?
+
+### Output / Respons AI
+Perubahan React, Pages Functions, dan uji booking API. Scan valid mengirim perintah ke simulator melalui server, tanpa klik di panel Seyven.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Bagian Admin akun Super Admin masih menampilkan dua dashboard; detail persetujuan tidak menawarkan pencabutan; jadwal memiliki aksi peminjaman.
+- **Pekerjaan AI**: Batasi dashboard operasional ke Super Admin, gunakan kalender booking dalam mode baca saja, benahi informasi detail, tambahkan transisi disetujui ke ditolak di UI dan API serta uji regresi izin scan.
+- **After (Kondisi Akhir)**: Dashboard KPI menjadi satu-satunya dashboard bagian Admin. Persetujuan dapat dicabut dengan alasan selama booking masih disetujui; jadwal tidak menyediakan pemilihan slot.
+- **Pengujian**: 19 tes Node lulus, build Vite sukses dan alur dashboard, jadwal dan pencabutan lulus di Edge dengan data uji. Pengujian relay unlock terisolasi dengan respons Seyven simulasi.
+
+### File Terdampak
+```text
+M	frontend/functions/api/[[path]].js
+M	frontend/src/ApprovalPengajuan.jsx
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/Operations.jsx
+M	frontend/src/Rooms.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/campus.js
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/tests/booking-api.test.js
+```
+Diff stat:
+```text
+ frontend/functions/api/[[path]].js |  5 +++--
+ frontend/src/ApprovalPengajuan.jsx | 16 ++++++++++------
+ frontend/src/BookingRoom.jsx       | 22 +++++++++++-----------
+ frontend/src/Operations.jsx        |  9 ++++-----
+ frontend/src/Rooms.jsx             |  6 +++---
+ frontend/src/Scan.jsx              |  2 +-
+ frontend/src/campus.js             |  5 +++++
+ frontend/src/main.jsx              | 35 +++++++++++++++++++----------------
+ frontend/src/navigation.js         |  7 ++-----
+ frontend/tests/booking-api.test.js | 23 +++++++++++++++++++++--
+ 10 files changed, 79 insertions(+), 51 deletions(-)
+```

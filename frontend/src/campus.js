@@ -118,6 +118,11 @@ export function bookingCheckIns(booking) {
   }] : []);
 }
 
+export function canDecideBooking(current, next) {
+  return (current === "pending" && ["approved", "revision", "rejected"].includes(next)) ||
+    (current === "approved" && next === "rejected");
+}
+
 export const statusLabels = {
   pending: 'Menunggu',
   revision: 'Perlu revisi',

@@ -1,4 +1,4 @@
-import { bookingCheckIns, checkBooking, dateKey, withinCheckInWindow } from "../../src/campus.js";
+import { bookingCheckIns, canDecideBooking, checkBooking, dateKey, withinCheckInWindow } from "../../src/campus.js";
 import { accountIdForLogin } from "../../src/loginNames.js";
 import { attachDoorEvidence } from "../../functions-support/door-evidence.js";
 
@@ -84,7 +84,8 @@ async function bookingMutation(db, user, input) {
     draft.documents = draft.documents.map(doc => ({ key:doc.key, name:String(doc.name).slice(0,200) }));
     data = { ...draft, submittedAt: data.submittedAt || Date.now(), requester: user.name, ...(row && {editedAt:Date.now()}) };
     roomId = item.roomId;
-  } else if (row?.status === "pending" && privileged(user) && ["approved","rejected","revision"].includes(state)) {
+  } else if (privileged(user) && canDecideBooking(row?.status, state)) {
+    if (row.status === "approved") data.approvedAt = data.decidedAt;
     data.decidedAt = Date.now();
     if (state !== "approved") {
       const field = state === "revision" ? "revisionNote" : "rejectionReason";

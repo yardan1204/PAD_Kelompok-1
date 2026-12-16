@@ -22,8 +22,7 @@ export const menu = [
   {
     title: "Admin",
     items: [
-      ["/dashboard", "Dashboard", LayoutDashboard],
-      ["/dashboard/admin", "Dashboard Admin", LayoutDashboard],
+      ["/dashboard/admin", "Dashboard", LayoutDashboard],
       ["/admin/approval-pengajuan", "Approval Pengajuan", ListChecks],
       ["/ruangan", "Jelajahi Ruangan", Search],
       ["/jadwal", "Jadwal Ruangan", CalendarDays],
@@ -60,8 +59,6 @@ const [adminMenu, borrowerMenu, masterMenu] = menu;
 const flatAdminMenu = {
   ...adminMenu,
   flat: true,
-  items: adminMenu.items.filter(([path]) => path !== "/dashboard")
-    .map(item => item[0] === "/dashboard/admin" ? [item[0], "Dashboard", item[2]] : item),
 };
 const withoutProfile = (group) => ({
   ...group,
@@ -72,7 +69,7 @@ const superAdminMenus = [
   withoutProfile(borrowerMenu),
   {
     title: "Super Admin",
-    items: [["/profil", "Profil", UserRound]],
+    items: [["/dashboard", "Dashboard Operasional", LayoutDashboard], ["/profil", "Profil", UserRound]],
     groups: [masterMenu],
   },
 ];

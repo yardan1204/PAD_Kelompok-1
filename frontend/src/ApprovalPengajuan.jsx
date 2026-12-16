@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useCatalog } from "./Catalog";
 import { PageHeading } from "./Layout";
 import { DataTable } from "./DataTable";
-import { checkBooking, displayDate, statusLabels } from "./campus";
+import { canDecideBooking, checkBooking, displayDate, statusLabels } from "./campus";
 import { localTime } from "./operations";
 import { askForDecisionNote, notify } from "./alerts";
 
@@ -12,7 +12,7 @@ export function ApprovalActions({ booking, bookings, onBookings, slaHours }) {
   const [saving, setSaving] = useState(false);
 
   async function decide(status) {
-    if (saving || booking.status !== "pending") return;
+    if (saving || !canDecideBooking(booking.status, status)) return;
     setSaving(true);
     try {
       let note;
@@ -21,11 +21,13 @@ export function ApprovalActions({ booking, bookings, onBookings, slaHours }) {
         if (error) throw new Error(error);
       } else {
         const reject = status === "rejected";
-        note = await askForDecisionNote(reject ? "Tolak pengajuan" : "Minta revisi", reject ? "Alasan penolakan" : "Catatan revisi");
+        const rejectTitle = booking.status === "approved" ? "Cabut persetujuan dan tolak pengajuan" : "Tolak pengajuan";
+        note = await askForDecisionNote(reject ? rejectTitle : "Minta revisi", reject ? "Alasan penolakan" : "Catatan revisi");
         if (!note) return;
       }
       const decision = {
         ...booking, status, decidedAt: Date.now(), slaHours: booking.slaHours ?? slaHours,
+        ...(booking.status === "approved" && { approvedAt: booking.decidedAt }),
         ...(status === "rejected" && { rejectionReason: note }),
         ...(status === "revision" && { revisionNote: note }),
       };
@@ -38,9 +40,11 @@ export function ApprovalActions({ booking, bookings, onBookings, slaHours }) {
   }
 
   return <div className="ops-row">
-    <button disabled={saving} className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => decide("approved")}>Setujui</button>
-    <button disabled={saving} className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => decide("revision")}>Minta revisi</button>
-    <button disabled={saving} className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => decide("rejected")}>Tolak</button>
+    {booking.status === "pending" && <>
+      <button disabled={saving} className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => decide("approved")}>Setujui</button>
+      <button disabled={saving} className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => decide("revision")}>Minta revisi</button>
+    </>}
+    <button disabled={saving} className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => decide("rejected")}>{booking.status === "approved" ? "Cabut persetujuan" : "Tolak"}</button>
   </div>;
 }
 

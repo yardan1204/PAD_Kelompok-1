@@ -144,9 +144,9 @@ function AvailableSlots({
   return (
     <div
       className="booking-timeline-slots"
-      onPointerDown={startSelection}
-      onPointerMove={moveSelection}
-      onPointerUp={finishSelection}
+      onPointerDown={onChoose && startSelection}
+      onPointerMove={onChoose && moveSelection}
+      onPointerUp={onChoose && finishSelection}
       onLostPointerCapture={() => setSelection(null)}
     >
       {slots.map(({ start, end, free, elapsed }, index) => {
@@ -166,7 +166,7 @@ function AvailableSlots({
           end +
           " · " +
           displayDate(day);
-        return free ? (
+        return free && onChoose ? (
           <button
             type="button"
             key={start}
@@ -541,7 +541,7 @@ function RoomPicker({ rooms, selected, onSelect }) {
   );
 }
 
-export default function BookingRoom({ bookings, now }) {
+export default function BookingRoom({ bookings, now, readOnly = false }) {
   const { rooms, buildings, schedules } = useCatalog();
   const [params, setParams] = useSearchParams();
   const [selectedRange, setSelectedRange] = useState(null);
@@ -649,13 +649,13 @@ export default function BookingRoom({ bookings, now }) {
       aria-labelledby="booking-room-title"
     >
       <header className="booking-timeline-header">
-        <h1 id="booking-room-title">Booking Ruangan</h1>
-        <Link
+        <h1 id="booking-room-title">{readOnly ? "Jadwal Ruangan" : "Booking Ruangan"}</h1>
+        {!readOnly && <Link
           className="cs-btn cs-btn-primary"
           to={bookingLink(weekly ? room?.id : undefined, requestDate)}
         >
           Ajukan Booking
-        </Link>
+        </Link>}
       </header>
       <div className="booking-timeline-body">
         <div
@@ -718,7 +718,7 @@ export default function BookingRoom({ bookings, now }) {
           <div className="booking-timeline-actions">
             <Link
               className="cs-btn cs-btn-secondary"
-              to={weekly ? "/booking-ruangan" : "/booking-ruangan?view=day"}
+              to={{ search: weekly ? "" : "?view=day" }}
               onClick={() => setSelectedRange(null)}
               aria-label="Reset filter"
               title="Reset filter"
@@ -814,7 +814,7 @@ export default function BookingRoom({ bookings, now }) {
             today={today}
             events={eventsByRoom}
             now={now}
-            onChoose={onChoose}
+            onChoose={readOnly ? undefined : onChoose}
             selectedRange={selectedRange}
           />
         ) : groups.length ? (
@@ -874,7 +874,7 @@ export default function BookingRoom({ bookings, now }) {
                           events={roomEvents}
                           day={day}
                           now={now}
-                          onChoose={onChoose}
+                          onChoose={readOnly ? undefined : onChoose}
                           selectedRange={selectedRange}
                         />
                       </div>
