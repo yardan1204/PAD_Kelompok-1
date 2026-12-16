@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 07:36:03 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 07:37:46 +00:00
 
 ---
 
@@ -5020,4 +5020,29 @@ Diff stat:
  frontend/functions/api/[[path]].js | 2 +-
  frontend/tests/booking-api.test.js | 1 +
  2 files changed, 2 insertions(+), 1 deletion(-)
+```
+
+---
+
+## Sesi AI-20261216-073746 — 2026-12-16 07:37:46 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Verifikasi produksi Campus Space dan simulator Seyven
+
+### Prompt Asli
+> Pastikan alur QR dan kunci per ruangan siap digunakan.
+
+### Output / Respons AI
+Situs produksi siap untuk booking dan scan dengan QR yang diterbitkan server.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Commit 3b9b860 sudah tayang melalui build dari main.
+- **Pekerjaan AI**: Menguji sesi empat peran, unggah dan baca surat sebagai admin, ajukan dan setujui booking, baca QR server, panggil unlock TULT-0819, check-out dan cek status simulator. Menguji PDF 10 MB dan membersihkan fixture.
+- **After (Kondisi Akhir)**: 30 pasangan ruangan dan 30 key unik. Simulator TULT-0819 mengonfirmasi unlock dan kembali locked. Pengajuan dan dokumen verifikasi tersisa nol. Aset dashboard produksi sama dengan hasil build.
+- **Pengujian**: 17 tes otomatis lulus. Rantai pengajuan sampai check-out lulus di Pages produksi. PDF 10 MB setelah diunduh identik dengan unggahan.
+
+### File Terdampak
+```text
+Tidak ada file yang dimodifikasi (hanya diskusi/analisis).
 ```
