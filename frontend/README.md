@@ -10,7 +10,7 @@ Gunakan mahasiswa@campus.test, dosen@campus.test, admin@campus.test, atau supera
 
 ## Menjalankan
 
-Gunakan Node.js 22, jalankan `npm ci`, lalu `npm run dev`. Jalankan `npm test` dan `npm run build` untuk verifikasi. Cloudflare Pages membangun cabang main dengan output dist.
+Gunakan Node.js 22, jalankan `npm ci`, lalu `npm run dev`. Jalankan `npm test` dan `npm run build` untuk verifikasi. Cloudflare Pages otomatis membangun cabang `main` dari repositori kelompok `yardan1204/PAD_Kelompok-1`. Root build adalah `frontend`, perintah build `npm run build`, dan output `dist`. Situs produksi tersedia di [Campus Space](https://final-tubes-react.pages.dev).
 
 ## Operasional
 
