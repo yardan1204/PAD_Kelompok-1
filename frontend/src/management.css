@@ -2,13 +2,44 @@
   overflow: hidden;
   border-radius: 1rem;
 }
-.occ-tools, .occ-switch, .occ-tools label { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.occ-tools { justify-content: space-between; padding: 1rem 1.4rem .5rem; }
-.occ-switch { background: var(--cs-color-background); padding: .25rem; border-radius: .65rem; }
-.occ-switch button, .occ-tools input { padding: .45rem .7rem; border-radius: .45rem; font-size: .85rem; }
+.occ-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  padding: 1rem 1.125rem;
+}
+.occ-switch {
+  display: inline-flex;
+  padding: .2rem;
+  border-radius: .65rem;
+  background: var(--cs-color-background);
+}
+.occ-switch button, .occ-date input {
+  min-height: 2.25rem;
+  padding: .4rem .8rem;
+  border-radius: .45rem;
+  font-size: .85rem;
+}
 .occ-switch [aria-pressed="true"] { background: var(--cs-color-primary); color: white; }
-.occ-tools input { border: 1px solid var(--cs-color-border); }
-.occ-note { padding: .45rem 1.4rem 1rem; font-size: .85rem; color: var(--cs-color-text-secondary); }
+.occ-date, .occ-summary { display: flex; align-items: center; gap: .6rem; }
+.occ-date, .occ-summary span, .occ-period span, .occ-note {
+  color: var(--cs-color-text-secondary);
+  font-size: .82rem;
+}
+.occ-date input { border: 1px solid var(--cs-color-border); color: var(--cs-color-text-primary); }
+.occ-summary { margin-inline-start: auto; }
+.occ-summary strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.occ-period { display: grid; padding-inline-start: 1.25rem; border-inline-start: 1px solid var(--cs-color-border); }
+.occ-note { padding: 0 1.125rem .875rem; line-height: 1.5; }
+@media (max-width: 42rem) {
+  .occ-tools { display: grid; grid-template-columns: 1fr auto; gap: .875rem; }
+  .occ-switch { grid-column: 1 / -1; }
+  .occ-switch button { flex: 1; }
+  .occ-date, .occ-summary { align-items: flex-start; flex-direction: column; gap: .25rem; }
+  .occ-summary { align-items: flex-end; }
+  .occ-period { grid-column: 1 / -1; padding: 0; border: 0; }
+}
 .occ-scroll { overflow: auto; max-height: 34rem; }
 .occ-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .occ-table th, .occ-table td { min-width: 5.4rem; padding: .45rem .65rem; text-align: center; border: solid var(--cs-color-border); border-width: 1px 1px 0 0; }

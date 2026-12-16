@@ -13,7 +13,6 @@ function Rate({ value }) {
 function Weekly({ rooms, schedules, bookings }) {
   const rows = useMemo(() => semesterOccupancy(rooms, schedules, bookings), [rooms, schedules, bookings]);
   return <>
-    <p className="occ-note">Semester ganjil 2026/2027 · 14 September 2026 – 2 Januari 2027. Persentase memakai 186 slot per ruang per minggu. Max Shift menunjukkan jumlah kegiatan terbanyak dalam satu minggu.</p>
     <div className="occ-scroll" role="region" tabIndex={0} aria-label="Tabel okupansi 16 minggu">
       <table className="occ-table"><thead><tr>
         {["Ruangan", "Tipe", "Kapasitas", "Komputer"].map(label => <th key={label}>{label}</th>)}
@@ -36,16 +35,29 @@ export function RoomOccupancy({ buildings, rooms, schedules, bookings, day, setD
   const ordered = groups.flatMap(group => group.members);
   if (!ordered.length) return <p className="mg-empty">Belum ada ruangan.</p>;
   const used = ordered.reduce((sum, room) => sum + (data.get(room.id)?.slots.size ?? 0), 0);
+  const dailyRate = 100 * used / (ordered.length * slotTimes.length);
   return <div className="occ">
     <div className="occ-tools">
       <div className="occ-switch" role="group" aria-label="Tampilan okupansi">
-        <button aria-pressed={!weekly} onClick={() => setWeekly(false)}>Jadwal harian</button>
-        <button aria-pressed={weekly} onClick={() => setWeekly(true)}>Rekap 16 minggu</button>
+        <button aria-pressed={!weekly} onClick={() => setWeekly(false)}>Penggunaan Harian</button>
+        <button aria-pressed={weekly} onClick={() => setWeekly(true)}>Okupansi</button>
       </div>
-      {!weekly && <label>Tanggal <input type="date" value={day} onChange={e => e.target.value && setDay(e.target.value)} /></label>}
+      {weekly ? <div className="occ-period">
+        <strong>Semester ganjil 2026/2027</strong>
+        <span>14 September 2026 – 2 Januari 2027</span>
+      </div> : <>
+        <label className="occ-date">Tanggal
+          <input type="date" value={day} onChange={e => e.target.value && setDay(e.target.value)} />
+        </label>
+        <div className="occ-summary" aria-live="polite">
+          <span>Okupansi harian</span><strong>{percent(dailyRate)}</strong>
+        </div>
+      </>}
     </div>
-    {weekly ? <Weekly rooms={ordered} schedules={schedules} bookings={bookings} /> : <>
-      <p className="occ-note">{displayDate(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Okupansi <strong>{percent(100 * used / (ordered.length * slotTimes.length))}</strong></p>
+    {weekly ? <>
+      <p className="occ-note">Okupansi dihitung dari 186 slot per ruangan per minggu. Max Shift menunjukkan jumlah kegiatan terbanyak dalam satu minggu.</p>
+      <Weekly rooms={ordered} schedules={schedules} bookings={bookings} />
+    </> : <>
       <div className="occ-scroll" role="region" tabIndex={0} aria-label="Jadwal pemakaian ruangan harian">
         <table className="occ-table"><thead><tr><th rowSpan={2}>Waktu WIB</th>
           {groups.map(({ building, members }) => <th scope="colgroup" colSpan={members.length} key={building.id}>{shortBuilding[building.id] || building.name}</th>)}
