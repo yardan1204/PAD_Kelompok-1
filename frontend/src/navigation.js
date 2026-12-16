@@ -57,6 +57,12 @@ export const menu = [
 ];
 
 const [adminMenu, borrowerMenu, masterMenu] = menu;
+const flatAdminMenu = {
+  ...adminMenu,
+  flat: true,
+  items: adminMenu.items.filter(([path]) => path !== "/dashboard")
+    .map(item => item[0] === "/dashboard/admin" ? [item[0], "Dashboard", item[2]] : item),
+};
 const withoutProfile = (group) => ({
   ...group,
   items: group.items.filter(([path]) => path !== "/profil"),
@@ -73,7 +79,7 @@ const superAdminMenus = [
 
 export function menuForAccount(account) {
   if (isBorrower(account)) return [{ ...borrowerMenu, flat: true }];
-  if (accountRole(account) === "admin") return [{ ...adminMenu, flat: true }];
+  if (accountRole(account) === "admin") return [flatAdminMenu];
   return superAdminMenus;
 }
 

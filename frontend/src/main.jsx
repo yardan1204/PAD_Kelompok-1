@@ -261,6 +261,7 @@ function App() {
           path="dashboard"
           element={
             <Operations
+              admin={accountRole(account) === "admin"}
               ops={ops}
               bookings={bookings}
               onBookings={updateBookings}
@@ -292,7 +293,7 @@ function App() {
         />
         <Route
           path="dashboard/admin"
-          element={<AdminDashboard bookings={bookings} />}
+          element={<AdminDashboard bookings={bookings} title={accountRole(account) === "admin" ? "Dashboard" : "Dashboard Admin"} />}
         />
         <Route
           path="dashboard/peminjam"

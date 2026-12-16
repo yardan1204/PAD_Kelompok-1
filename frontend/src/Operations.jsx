@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { ApprovalActions } from "./ApprovalPengajuan";
 import { Overview } from "./Overview";
 import { GridTable } from "./ManagementUI";
@@ -89,7 +89,7 @@ function Card({ title, children }) {
     </section>
   );
 }
-export function Operations({ ops, bookings, onBookings }) {
+export function Operations({ ops, bookings, onBookings, admin }) {
   const { rooms, schedules } = useCatalog();
   const { data, now, save } = ops;
   const [params, setParams] = useSearchParams();
@@ -190,11 +190,12 @@ export function Operations({ ops, bookings, onBookings }) {
       });
     }, "Snapshot Veyon diproses.");
   }
+  if (admin && tab === "overview") return <Navigate replace to="/dashboard/admin" />;
   return (
     <>
-      <PageHeading title="Dashboard Super Admin" />
+      <PageHeading title={admin ? pages[tab] : "Dashboard Super Admin"} />
       <div className="ops-navigation" aria-label="Fitur operasional">
-        {Object.entries(pages).map(([k, label]) => (
+        {Object.entries(pages).filter(([k]) => !admin || k !== "overview").map(([k, label]) => (
           <button
             key={k}
             className={"cs-btn cs-btn-" + (tab === k ? "primary" : "secondary")}

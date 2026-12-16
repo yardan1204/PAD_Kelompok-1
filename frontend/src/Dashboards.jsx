@@ -16,50 +16,52 @@ import {
   dateKey,
   displayDate,
   startOfWeek,
-  statusLabels,
 } from "./campus";
 import { evidenceLabels, localTime, periodUtilization, usageDuration } from "./operations";
 import { Field, GridTable, Panel, Metrics } from "./ManagementUI";
 import { RoomOccupancy } from "./RoomOccupancy";
 import { PageHeading } from "./Layout";
 
-function History({ bookings }) {
+const approvalColumns = ["Waktu Pengajuan", "Keperluan Peminjaman", "Pemohon", "Ruangan", "Waktu Peminjaman", "Aksi"];
+
+function PendingBookings({ bookings }) {
   const { knownRooms: rooms } = useCatalog();
+  const pending = bookings.filter(b => b.status === "pending")
+    .sort((a, b) => (a.submittedAt ?? 0) - (b.submittedAt ?? 0)).slice(0, 5);
   return (
-    <GridTable
-      columns={["Pemohon", "Ruangan", "Kegiatan", "Waktu", "Status"]}
-      empty={!bookings.length && "Belum ada pengajuan."}
-    >
-      {bookings.map((b) => (
-        <tr key={b.id}>
-          <td>{b.requester || "Pemohon lama"}</td>
-          <td>{rooms.find((r) => r.id === b.roomId)?.code}</td>
-          <td>
-            <Link className="cs-link" to={"/peminjaman/" + b.id}>
-              {b.title}
-            </Link>
-          </td>
-          <td>
-            {displayDate(b.date)} · {b.start}–{b.end}
-          </td>
-          <td>
-            <span className="cs-badge" data-status={b.status}>
-              {statusLabels[b.status]}
-            </span>
-          </td>
-        </tr>
-      ))}
-    </GridTable>
+    <section className="cs-card approval-preview" aria-labelledby="pending-heading">
+      <header>
+        <h2 id="pending-heading">Waiting For Approval</h2>
+        <Link className="cs-link" to="/admin/approval-pengajuan">Lihat Semua</Link>
+      </header>
+      <div className="mg-scroll">
+        <table aria-labelledby="pending-heading">
+          <thead><tr>{approvalColumns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{pending.map(b => (
+            <tr key={b.id}>
+              <td>{localTime(b.submittedAt)}</td>
+              <td>{b.title}</td>
+              <td>{b.requester || "—"}</td>
+              <td>{rooms.find(r => r.id === b.roomId)?.code ?? b.roomId}</td>
+              <td>{displayDate(b.date)}{b.endDate && b.endDate !== b.date && " – " + displayDate(b.endDate)}
+                <br />{b.start}–{b.end} WIB</td>
+              <td><Link className="cs-link" to={"/peminjaman/" + b.id} state={{ fromApproval: true }}>Tinjau</Link></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      {!pending.length && <p className="approval-empty">Tidak ada pengajuan yang menunggu persetujuan.</p>}
+    </section>
   );
 }
 
-export function AdminDashboard({ bookings }) {
+export function AdminDashboard({ bookings, title }) {
   const { rooms, buildings, schedules } = useCatalog();
   const [day, setDay] = useState(dateKey);
   const count = (state) => bookings.filter((b) => b.status === state).length;
   return (
     <>
-      <PageHeading title="Dashboard Admin" />
+      <PageHeading title={title} />
       <div className="space-y-5">
         <Metrics
           items={[
@@ -86,19 +88,7 @@ export function AdminDashboard({ bookings }) {
             ],
           ]}
         />
-        <Panel
-          title="Riwayat pengajuan"
-          tools={
-            <Link
-              className="cs-btn cs-btn-secondary"
-              to="/admin/approval-pengajuan"
-            >
-              Approval Pengajuan
-            </Link>
-          }
-        >
-          <History bookings={bookings} />
-        </Panel>
+        <PendingBookings bookings={bookings} />
         <Panel
           title="Okupansi Ruangan"
         >
