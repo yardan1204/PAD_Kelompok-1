@@ -34,7 +34,7 @@ import { Layout, Login, PageHeading } from "./Layout";
 import { RoomCatalog, RoomDetails } from "./Rooms";
 import { FacilityReports } from "./FacilityReports";
 import { Scan } from "./Scan";
-import { Operations, useOperations } from "./Operations.jsx";
+import { useOperations } from "./Operations.jsx";
 import { ApprovalActions, ApprovalPengajuan } from "./ApprovalPengajuan.jsx";
 import { CatalogProvider, useCatalog } from "./Catalog";
 import { ResourceList, ResourceForm } from "./Management.jsx";
@@ -256,16 +256,7 @@ function App() {
             <Navigate replace to={location.state?.from || "/dashboard"} />
           }
         />
-        <Route
-          path="dashboard"
-          element={
-            accountRole(account) === "admin" ? <Navigate replace to="/dashboard/admin" /> : <Operations
-              ops={ops}
-              bookings={bookings}
-              onBookings={updateBookings}
-            />
-          }
-        />
+        <Route path="dashboard" element={<Navigate replace to="/dashboard/admin" />} />
         {["scan", "scan/:token", "kampusku"].map((path) => (
           <Route
             key={path}
@@ -400,7 +391,7 @@ function App() {
         />
         <Route
           path="rooms/:roomId"
-          element={<RoomDetails bookings={bookings} ops={ops} showOperations={accountRole(account) === "superadmin"} />}
+          element={<RoomDetails bookings={bookings} ops={ops} />}
         />
         <Route
           path="bookings"
@@ -445,7 +436,7 @@ function App() {
         />
         <Route
           path="ruangan/:roomId"
-          element={<RoomDetails bookings={bookings} ops={ops} showOperations={accountRole(account) === "superadmin"} />}
+          element={<RoomDetails bookings={bookings} ops={ops} />}
         />
         {["jadwal", "schedules"].map(path => (
           <Route key={path} path={path} element={

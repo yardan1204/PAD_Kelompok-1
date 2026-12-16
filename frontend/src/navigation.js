@@ -69,7 +69,7 @@ const superAdminMenus = [
   withoutProfile(borrowerMenu),
   {
     title: "Super Admin",
-    items: [["/dashboard", "Dashboard Operasional", LayoutDashboard], ["/profil", "Profil", UserRound]],
+    items: [["/profil", "Profil", UserRound]],
     groups: [masterMenu],
   },
 ];

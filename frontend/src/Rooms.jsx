@@ -263,7 +263,7 @@ export function RoomCatalog({ bookings, ops, bookingMode }) {
     </>
   );
 }
-export function RoomDetails({ bookings, ops, showOperations }) {
+export function RoomDetails({ bookings, ops }) {
   const { roomId } = useParams();
   const { knownRooms, buildings, faculties, schedules } = useCatalog();
   const room = knownRooms.find((r) => r.id === roomId);
@@ -313,22 +313,6 @@ export function RoomDetails({ bookings, ops, showOperations }) {
           {ops.data.visits.filter((v) => v.roomId === room.id && !v.out).length}{" "}
           orang di dalam
         </p>
-        {showOperations && <div className="ops-tabs mt-3">
-          {[
-            ["attendance", "Absensi"],
-            ["energy", "Meter energi"],
-            ["pc", "PC Veyon"],
-            ["tickets", "Aduan Fasilitas"],
-          ].map(([tab, title]) => (
-            <Link
-              key={tab}
-              className="cs-btn cs-btn-secondary"
-              to={"/dashboard?tab=" + tab + "&room=" + room.id}
-            >
-              {title}
-            </Link>
-          ))}
-        </div>}
       </section>
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="cs-card cs-card-body space-y-6 lg:col-span-2">
