@@ -109,6 +109,7 @@ function ProfileCard({ title, onEdit, children }) {
 export function Profile({ account }) {
   const { faculties, save } = useCatalog();
   const student = accountRole(account) === "mahasiswa";
+  const identifierLabel = student ? "NIM" : "NIP";
   const faculty = faculties.find(({ id }) => id === account.facultyId);
   const dialog = useRef(null);
   const [section, setSection] = useState(null);
@@ -121,7 +122,10 @@ export function Profile({ account }) {
     .join("")
     .toUpperCase();
   const sections = {
-    personal: { title: "Informasi Pribadi", fields: personalFields },
+    personal: {
+      title: "Informasi Pribadi",
+      fields: personalFields.map(field => field.key === "nim" ? { ...field, label: identifierLabel } : field),
+    },
     bank: { title: "Informasi Rekening", fields: bankFields },
   };
 
@@ -185,7 +189,7 @@ export function Profile({ account }) {
               <h3 className="text-base font-semibold text-ink sm:text-lg">
                 {account.name}
               </h3>
-              <p className="text-sm text-ink-muted">NIM {account.nim || "—"}</p>
+              <p className="text-sm text-ink-muted">{identifierLabel} {account.nim || "—"}</p>
             </div>
           </div>
           <ProfileDetails

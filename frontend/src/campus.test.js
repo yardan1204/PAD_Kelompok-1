@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkBooking, dateKey, rooms, startOfWeek } from './campus.js'
+import { checkBooking, dateKey, rooms, startOfWeek, withinCheckInWindow } from './campus.js'
 
 const room = rooms[0]
 const now = new Date('2026-12-14T17:00:00Z')
@@ -30,4 +30,19 @@ test('memeriksa kapasitas, waktu, dan kondisi ruangan', () => {
   assert.match(checkBooking({ ...booking, end: '18:30' }, room, [], now), /Jam selesai/)
   assert.match(checkBooking({ ...booking, date: '2026-12-14' }, room, [], now), /waktu mulai/)
   assert.match(checkBooking(booking, { ...room, status: 'maintenance' }, [], now), /tidak dapat dipinjam/)
+})
+
+test('peminjaman beberapa hari memeriksa bentrok pada setiap tanggal', () => {
+  const range = { ...booking, endDate: '2026-12-16', start: '22:00', end: '23:00' }
+  assert.equal(checkBooking(range, room, [], now), '')
+  assert.match(checkBooking({ ...range, endDate: '2026-12-14' }, room, [], now), /Tanggal selesai/)
+  assert.match(checkBooking(range, room, [], now, [
+    { ...range, id: 'class', date: range.endDate },
+  ]), /jadwal kuliah/)
+  assert.match(checkBooking(range, room, [
+    { ...range, id: 'other', date: range.endDate, status: 'approved' },
+  ], now), /peminjaman lain/)
+  const nextDay = Date.parse(range.endDate + 'T22:00:00+07:00')
+  assert.equal(withinCheckInWindow(range, nextDay), true)
+  assert.equal(withinCheckInWindow(booking, nextDay), false)
 })

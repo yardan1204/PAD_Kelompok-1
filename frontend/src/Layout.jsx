@@ -147,7 +147,7 @@ export function Login({ onLogin }) {
             </button>
           </form>
           <p className="cs-form-hint absolute top-full mt-2">
-            Super Admin sudah terisi. Untuk peran lain, gunakan mahasiswa@campus.test, dosen@campus.test, atau admin@campus.test dengan sandi campus-demo.
+            Untuk peran lain, masuk dengan email profil atau alias mahasiswa@campus.test, dosen@campus.test, dan admin@campus.test. Sandi demo campus-demo.
           </p>
         </div>
       </main>
@@ -198,7 +198,7 @@ function SidebarGroup({
   onSelect,
 }) {
   const GroupIcon = group.icon;
-  const open = !closedGroups.includes(group.title);
+  const open = group.flat || !closedGroups.includes(group.title);
   const active = group.items.some(([path]) => path === activePath);
   const flyout = Boolean(GroupIcon && compact);
   const [flyoutOpen, setFlyoutOpen] = useState(false);
@@ -238,7 +238,7 @@ function SidebarGroup({
 
   return (
     <div className={GroupIcon ? "cs-master-group" : "cs-sidebar-group"}>
-      <button
+      {!group.flat && <button
         ref={trigger}
         type="button"
         className={
@@ -254,7 +254,7 @@ function SidebarGroup({
         {GroupIcon && <GroupIcon className="cs-icon" />}
         <span>{group.title}</span>
         <ChevronDown className="group-chevron" size={16} />
-      </button>
+      </button>}
       <div
         key={flyout ? "flyout" : "inline"}
         id={submenuId}

@@ -5,7 +5,7 @@ import { PageHeading } from "./Layout";
 
 import { useCatalog } from "./Catalog";
 import { ownsBooking } from "./management";
-import { buildingLabel, campusZone, withinCheckInWindow } from "./campus";
+import { bookingCheckIns, buildingLabel, campusZone, dateKey, withinCheckInWindow } from "./campus";
 import { localTime } from "./operations";
 import { notify } from "./alerts";
 import "./design/scan.css";
@@ -60,31 +60,18 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
   const activeVisit = bookings.find(
     (b) => ownsBooking(b, account) && b.status === "checked_in",
   );
-  const history = bookings.filter(b => ownsBooking(b, account) && (b.checkedInAt || b.checkedOutAt))
+  const history = bookings.filter(b => ownsBooking(b, account))
+    .flatMap(booking => bookingCheckIns(booking).map(visit => ({ ...booking, ...visit })))
     .sort((a, b) => (b.checkedOutAt || b.checkedInAt) - (a.checkedOutAt || a.checkedInAt));
-  const [demoStart] = useState(() => Date.now() - 20 * 60_000);
-  const [demoEnd, setDemoEnd] = useState(null);
-  const demoVisit = {
-    id: "demo-qr-current", roomId: "TULT-0805", title: "Praktikum basis data",
-    start: "08:30", end: "11:30", checkedInAt: demoStart, checkedOutAt: demoEnd,
-  };
-  const showDemo = !history.length && !activeVisit && !found && !raw;
-  const displayVisit = activeVisit ?? (showDemo && !demoEnd ? demoVisit : null);
+  const displayVisit = activeVisit;
   const visitRoom = rooms.find(room => room.id === displayVisit?.roomId);
   const visitBuilding = buildings.find(building => building.id === visitRoom?.buildingId);
-  const displayHistory = showDemo ? [
-    ...(demoEnd ? [demoVisit] : []),
-    { id: "demo-qr-project", roomId: "TULT-0807", title: demoVisit.title,
-      checkedInAt: demoStart - 86_400_000, checkedOutAt: demoStart - 82_800_000 },
-    { id: "demo-qr-lab", roomId: "KU2.02.09", title: demoVisit.title,
-      checkedInAt: demoStart - 172_800_000, checkedOutAt: demoStart - 165_600_000 },
-  ] : history;
-  const activities = displayHistory.flatMap(visit => [
+  const activities = history.flatMap(visit => [
     { visit, time: visit.checkedInAt, label: "Check-in", Icon: LogIn },
     { visit, time: visit.checkedOutAt, label: "Check-out", Icon: LogOut },
   ]).filter(event => event.time).sort((a, b) => b.time - a.time);
 
-  const session = displayVisit ?? displayHistory[0];
+  const session = displayVisit ?? history[0];
 
   function lookup(value) {
     setCode(value.trim());
@@ -106,13 +93,22 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
     }
     saving.current = true;
     try {
+      const timestamp = Date.now();
+      const visits = bookingCheckIns(booking);
+      const visitDate = dateKey(new Date(out ? booking.checkedInAt : timestamp));
+      const lastDate = booking.endDate || booking.date;
+      const checkIns = out
+        ? visits.map(visit => visit.checkedInAt === booking.checkedInAt ? { ...visit, checkedOutAt: timestamp } : visit)
+        : [...visits, { date: visitDate, checkedInAt: timestamp }];
       const saved = await onChange(
         bookings.map((b) =>
           b.id === booking.id
             ? {
                 ...b,
-                status: out ? "completed" : "checked_in",
-                [out ? "checkedOutAt" : "checkedInAt"]: Date.now(),
+                checkIns,
+                status: out ? (dateKey(new Date(timestamp)) >= lastDate ? "completed" : "approved") : "checked_in",
+                checkedInAt: out ? b.checkedInAt : timestamp,
+                checkedOutAt: out ? timestamp : null,
               }
             : b,
         ),
@@ -255,7 +251,7 @@ export function Scan({ bookings, account, onChange, kampusku = false }) {
           <header className="scan-session-header">
             <h2 className="cs-section-title">Sesi aktif</h2>
             {displayVisit && (
-              <button type="button" className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => showDemo ? setDemoEnd(Date.now()) : record(activeVisit)}>
+              <button type="button" className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => record(activeVisit)}>
                 <LogOut size={16} aria-hidden="true" />Check-out
               </button>
             )}

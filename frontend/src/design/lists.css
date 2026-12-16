@@ -198,6 +198,32 @@ th[aria-sort] .sort-button svg,
   color: var(--accent);
   border-color: transparent;
 }
+.list-footer-detailed,
+.list-footer-detailed nav {
+  flex-wrap: wrap;
+}
+.list-footer-detailed > span {
+  font-size: 0.875rem;
+}
+.list-footer-detailed strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.list-footer-detailed nav > span {
+  gap: inherit;
+}
+.list-footer-detailed button,
+.list-footer-detailed .page-gap {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--cs-color-border);
+  border-radius: 0.55rem;
+}
+.list-footer-detailed button[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
 .ops-navigation,
 .segmented {
   display: flex;
@@ -616,7 +642,7 @@ a.cs-stat-card:hover {
   .list-footer {
     gap: 0.5rem;
   }
-  .list-footer nav > span:not(:has([aria-current])) {
+  .list-footer:not(.list-footer-detailed) nav > span:not(:has([aria-current])) {
     display: none;
   }
   .ops-card > .mg-scroll {
@@ -676,7 +702,7 @@ a.cs-stat-card:hover {
   .list-size {
     gap: 0.4rem;
   }
-  .list-footer nav > span .page-gap {
+  .list-footer:not(.list-footer-detailed) nav > span .page-gap {
     display: none;
   }
   .summary-table,

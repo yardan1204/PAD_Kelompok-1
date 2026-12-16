@@ -99,8 +99,23 @@ export function schedulesForDay(date, changes = [], includeCancelled = false) {
 }
 
 export function withinCheckInWindow(booking, now = Date.now()) {
-  const start = Date.parse(booking.date + "T" + booking.start + ":00+07:00");
+  const date = dateKey(new Date(now));
+  if (!bookingIncludesDate(booking, date)) return false;
+  if (booking.checkIns?.some(visit => visit.date === date && visit.checkedOutAt)) return false;
+  const start = Date.parse(date + "T" + booking.start + ":00+07:00");
   return Math.abs(now - start) <= 15 * 60000;
+}
+
+export function bookingIncludesDate(booking, date) {
+  return booking.date <= date && date <= (booking.endDate || booking.date);
+}
+
+export function bookingCheckIns(booking) {
+  return booking.checkIns ?? (booking.checkedInAt ? [{
+    date: dateKey(new Date(booking.checkedInAt)),
+    checkedInAt: booking.checkedInAt,
+    checkedOutAt: booking.checkedOutAt,
+  }] : []);
 }
 
 export const statusLabels = {
@@ -117,8 +132,12 @@ export function checkBooking(booking, room, bookings, now = new Date(), changes 
   if (!room || room.status !== 'available') return 'Ruangan sedang tidak dapat dipinjam.'
   if (!booking.title.trim()) return 'Isi nama kegiatan.'
   if (!booking.date || !booking.start || !booking.end) return 'Isi tanggal dan kedua jam.'
+  const endDate = booking.endDate || booking.date;
+  const last = Date.parse(endDate + 'T00:00:00Z');
+  if (!Number.isFinite(last) || endDate < booking.date) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
   if (booking.start >= booking.end) return 'Jam selesai harus setelah jam mulai.'
-  if (new Date(`${booking.date}T${booking.start}:00+07:00`) <= now) {
+  const first = Date.parse(`${booking.date}T${booking.start}:00+07:00`);
+  if (!Number.isFinite(first) || first <= now) {
     return 'Pilih waktu mulai setelah waktu saat ini (WIB).'
   }
   if (!Number.isInteger(booking.participants) || booking.participants < 1 || (room.capacity != null && booking.participants > room.capacity)) {
@@ -126,11 +145,16 @@ export function checkBooking(booking, room, bookings, now = new Date(), changes 
     return `Jumlah peserta harus antara 1 dan ${room.capacity}.`
   }
 
-  const overlaps = (event) => event.roomId === room.id && event.date === booking.date
+  const overlaps = (event) => event.roomId === room.id
     && event.start < booking.end && booking.start < event.end
-  if (roomClosures(booking.date).some(overlaps)) return 'Ruangan tutup pada waktu tersebut.'
-  if (schedulesForDay(booking.date, changes).some(overlaps)) return 'Jam tersebut berbenturan dengan jadwal kuliah.'
-  if (bookings.some((item) => item.id !== booking.id && ['approved', 'pending', 'checked_in'].includes(item.status) && overlaps(item))) {
+  for (let date = booking.date; date <= endDate; date = addDays(date, 1)) {
+    if (isSunday(date)) return 'Booking ruangan tidak tersedia pada hari Minggu.'
+    if (roomClosures(date).some(overlaps)) return 'Ruangan tutup pada waktu tersebut.'
+    if (schedulesForDay(date, changes).some(overlaps)) return 'Jam tersebut berbenturan dengan jadwal kuliah.'
+  }
+  if (bookings.some((item) => item.id !== booking.id &&
+    item.date <= endDate && (item.endDate || item.date) >= booking.date &&
+    ['approved', 'pending', 'checked_in'].includes(item.status) && overlaps(item))) {
     return 'Jam tersebut berbenturan dengan peminjaman lain.'
   }
   return ''

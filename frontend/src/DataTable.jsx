@@ -24,6 +24,7 @@ export function DataTable({
   empty = "Belum ada data.",
   initialSort,
   filterKey,
+  detailedPagination = false,
 }) {
   const [query, setQuery] = useState("");
   const [size, setSize] = useState(10);
@@ -36,9 +37,9 @@ export function DataTable({
     (row) =>
       !match ||
       columns.some(
-        ({ value }) =>
-          value &&
-          String(value(row) ?? "")
+        ({ value, searchValue = value }) =>
+          searchValue &&
+          String(searchValue(row) ?? "")
             .toLocaleLowerCase("id")
             .includes(match),
       ),
@@ -61,7 +62,9 @@ export function DataTable({
   const start = (current - 1) * size;
   const visible = filtered.slice(start, start + size);
   const numbers = Array.from({ length: pages }, (_, i) => i + 1).filter(
-    (p) => p === 1 || p === pages || Math.abs(p - current) <= 1,
+    (p) => detailedPagination
+      ? p <= 3 || p > pages - 3 || Math.abs(p - current) <= 1
+      : p === 1 || p === pages || Math.abs(p - current) <= 1,
   );
   return (
     <section className="cs-card data-list">
@@ -176,9 +179,11 @@ export function DataTable({
           </p>
         )}
       </div>
-      <footer className="list-footer">
+      <footer className={detailedPagination ? "list-footer list-footer-detailed" : "list-footer"}>
         <span aria-live="polite">
-          {total
+          {detailedPagination ? (
+            <>Showing <strong>{total ? start + 1 : 0}</strong> to <strong>{start + visible.length}</strong> of <strong>{total}</strong> entries</>
+          ) : total
             ? start +
               1 +
               "–" +
@@ -198,7 +203,7 @@ export function DataTable({
           </button>
           {numbers.map((n, i) => (
             <span key={n}>
-              {n - numbers[i - 1] > 1 && <span className="page-gap">…</span>}
+              {n - numbers[i - 1] > 1 && <span className="page-gap" aria-hidden="true">…</span>}
               <button
                 aria-label={"Halaman " + n}
                 aria-current={current === n ? "page" : undefined}

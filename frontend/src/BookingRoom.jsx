@@ -21,6 +21,7 @@ import {
   roomTypeLabels,
   roomTypeLabel,
   schedulesForDay,
+  bookingIncludesDate,
 } from "./campus";
 import "./design/booking-room.css";
 
@@ -578,12 +579,9 @@ export default function BookingRoom({ bookings, now }) {
       [
         ...schedulesForDay(date, schedules).map(item => ({ ...item, status: "class" })),
         ...roomClosures(date).map(item => ({ ...item, status: "closed" })),
+        ...bookings.filter(item => Object.hasOwn(bookingStatuses, item.status) && bookingIncludesDate(item, date))
+          .map(item => ({ ...item, date })),
       ],
-    ),
-    ...bookings.filter(
-      (item) =>
-        Object.hasOwn(bookingStatuses, item.status) &&
-        (weekly ? weekDays.includes(item.date) : item.date === day),
     ),
   ];
   for (const event of events) {

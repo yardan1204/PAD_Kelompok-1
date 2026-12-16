@@ -118,7 +118,7 @@ function RecentSubmissions({ bookings, roomFor }) {
                     </td>
                     <td>
                       <ActivityTimestamp
-                        value={b.date + "T" + b.end + ":00+07:00"}
+                        value={(b.endDate || b.date) + "T" + b.end + ":00+07:00"}
                       />
                     </td>
                     <td>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { rooms as seedRooms } from "./campus";
 import { notify } from "./alerts";
+import { addRoleAccounts } from "./roleAccounts.js";
 
 const key = "campus-space.catalog.v1";
 const Context = createContext(null);
@@ -116,25 +117,6 @@ function initial() {
       },
     ],
   };
-}
-
-const demoHashes = {
-  "admin": "ff31a61b85ed31b5b38cd594607e000c4db55189248e14f06acd1cbb106ea72c",
-  "mahasiswa": "1df2394a7a6549c7a3d1190d260ebc32b89f99e85b39c038d780c989de89990b",
-  "dosen": "eff0da480490cd38b36ef8e07e7dfcb3cf438cfba1afe592584663843e28e543"
-};
-
-function addRoleAccounts(data) {
-  if (data.roleAccountsVersion === 1) return data;
-  const users = [...data.users];
-  for (const [role, hash] of Object.entries(demoHashes)) {
-    const email = role + "@campus.test";
-    const id = "demo-" + role;
-    if (users.some(user => user.id === id || user.email.toLowerCase() === email)) continue;
-    users.push({ id, email, name: role[0].toUpperCase() + role.slice(1) + " Demo",
-      role, active: true, salt: "campus-demo-" + role, hash });
-  }
-  return { ...data, users, roleAccountsVersion: 1 };
 }
 
 function read() {

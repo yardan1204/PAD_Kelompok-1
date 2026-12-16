@@ -32,7 +32,7 @@ function History({ bookings }) {
     >
       {bookings.map((b) => (
         <tr key={b.id}>
-          <td>{b.requester || "Pemohon demo"}</td>
+          <td>{b.requester || "Pemohon lama"}</td>
           <td>{rooms.find((r) => r.id === b.roomId)?.code}</td>
           <td>
             <Link className="cs-link" to={"/peminjaman/" + b.id}>

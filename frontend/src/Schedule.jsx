@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeading } from "./Layout";
 import {
+  bookingIncludesDate,
   schedulesForDay,
   dateKey,
   startOfWeek,
@@ -43,8 +44,8 @@ export function Schedule({ bookings }) {
     [
       ...schedulesForDay(day, schedules),
       ...bookings.filter(
-        (b) => b.date === day && ["approved", "checked_in"].includes(b.status),
-      ),
+        (b) => bookingIncludesDate(b, day) && ["approved", "checked_in"].includes(b.status),
+      ).map(item => ({ ...item, date: day })),
     ].filter(
       (e) =>
         rooms.some((r) => r.id === e.roomId) && (!room || e.roomId === room),

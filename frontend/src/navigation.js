@@ -71,8 +71,8 @@ const superAdminMenus = [
 ];
 
 export function menuForAccount(account) {
-  if (isBorrower(account)) return [borrowerMenu];
-  if (accountRole(account) === "admin") return [adminMenu];
+  if (isBorrower(account)) return [{ ...borrowerMenu, flat: true }];
+  if (accountRole(account) === "admin") return [{ ...adminMenu, flat: true }];
   return superAdminMenus;
 }
 
@@ -89,7 +89,7 @@ export function isSuperAdminPage(pathname) {
 }
 
 export function isBorrowerPage(pathname) {
-  if (["/schedules/create", "/bookings/create", "/peminjaman/baru"].includes(pathname)) return false;
+  if (["/peminjaman/baru", "/bookings/create"].includes(pathname)) return true;
   if (pathname === "/booking-studio" || pathname.startsWith("/riwayat-booking/")) return true;
   if (borrowerMenu.items.some(([path]) => pathname === path)) return true;
   if (

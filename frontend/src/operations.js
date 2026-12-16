@@ -2,6 +2,8 @@ import {
   addDays,
   dateKey,
   rooms,
+  bookingCheckIns,
+  bookingIncludesDate,
   schedulesForDay,
   startOfWeek,
 } from "./campus.js";
@@ -34,9 +36,9 @@ function events(roomId, date, bookings, schedules) {
     ...schedulesForDay(date, schedules),
     ...bookings.filter(
       (b) =>
-        b.date === date &&
+        bookingIncludesDate(b, date) &&
         ["approved", "checked_in", "completed"].includes(b.status),
-    ),
+    ).map(item => ({ ...item, date })),
   ].filter((b) => b.roomId === roomId);
 }
 export function liveStatus(room, visits, bookings, now, schedules) {
@@ -92,8 +94,8 @@ export function periodUtilization(
     .map((v) => [v.in, v.out ?? now])
     .concat(
       bookings
-        .filter((b) => b.roomId === room.id && b.checkedInAt)
-        .map((b) => [b.checkedInAt, b.checkedOutAt ?? now]),
+        .filter((b) => b.roomId === room.id)
+        .flatMap(b => bookingCheckIns(b).map(visit => [visit.checkedInAt, visit.checkedOutAt ?? now])),
     );
   const lastElapsed = dateKey(new Date(now));
   for (

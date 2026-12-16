@@ -6553,3 +6553,344 @@ Diff stat:
  frontend/README.md | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
+
+---
+
+## Sesi AI-20261216-064924 — 2026-12-16 06:49:24 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sesuaikan footer dan paginasi Riwayat Booking
+
+### Prompt Asli
+> Di tabel riwayat booking di bagian bawah tabelnya tolong ubah jadi seperti ini, dan untuk paginationnya juga.
+
+### Output / Respons AI
+Footer menampilkan rentang dan total hasil pencarian. Paginasi menampilkan tiga nomor awal dan akhir saat halaman banyak.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Footer menampilkan rentang dalam Bahasa Indonesia dengan paginasi ringkas.
+- **Pekerjaan AI**: Tambahkan tampilan footer khusus Riwayat Booking, terapkan format Showing dan gaya nomor aktif, tombol arah, serta elipsis.
+- **After (Kondisi Akhir)**: Riwayat Booking memakai tampilan dari dua gambar referensi.
+- **Pengujian**: 13 tes Node lulus, enam pemeriksaan render lulus, dan build Vite berhasil.
+
+### File Terdampak
+```text
+M	frontend/src/DataTable.jsx
+M	frontend/src/design/lists.css
+M	frontend/src/main.jsx
+```
+Diff stat:
+```text
+ frontend/src/DataTable.jsx    | 13 +++++++++----
+ frontend/src/design/lists.css | 30 ++++++++++++++++++++++++++++--
+ frontend/src/main.jsx         |  1 +
+ 3 files changed, 38 insertions(+), 6 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-070110 — 2026-12-16 07:01:10 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbaiki pengajuan peminjaman dan navigasi peran React
+
+### Prompt Asli
+> Hapus semua data dummy kecuali Booking Ruangan yang memakai data eksisting. Perbaiki pengajuan Mahasiswa/Dosen dan ikuti kolom pada gambar. Saat login sebagai Admin atau Mahasiswa/Dosen, tampilkan menu langsung tanpa dropdown nama peran.
+
+### Output / Respons AI
+Frontend lokal diperbarui beserta catatan AI.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Riwayat dan QR menyuntikkan data contoh. Rute formulir ditolak untuk peminjam. Sidebar peran tunggal memakai tombol grup.
+- **Pekerjaan AI**: Hapus contoh riwayat dan QR, buka akses formulir, dukung rentang tanggal dan konflik harian, tambah data praktikum serta penanggung jawab, simpan satu PDF maksimal 10 MB di IndexedDB, dan ratakan navigasi peran tunggal.
+- **After (Kondisi Akhir)**: Kalender memakai jadwal eksisting. Pengajuan, PDF, dan akun tetap pada model penyimpanan browser. Daftar praktikum memakai opsi S1 Teknik Industri dari referensi.
+- **Pengujian**: 14 tes Node dan build Vite lulus. Pemeriksaan IndexedDB tiruan untuk PDF 10 MB dan navigasi role lulus. Edge memverifikasi akun Mahasiswa dapat membuka formulir dan menampilkan pilihan Ya. Pengujian kirim penuh melalui Edge tertahan saat kontrol browser terputus.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/BorrowerDashboard.jsx
+M	frontend/src/Dashboards.jsx
+M	frontend/src/DataTable.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/Schedule.jsx
+M	frontend/src/campus.js
+M	frontend/src/campus.test.js
+M	frontend/src/design/lists.css
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/src/operations.js
+Untracked:
+frontend/src/bookingDocuments.js
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+ docs/ai-usage/CHANGELOG-AI.md                      |   1 +
+ docs/ai-usage/PROMPT-LOG.md                        |   1 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       |  34 +++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     |  36 ++-
+ frontend/src/BookingRoom.jsx                       |   8 +-
+ frontend/src/BorrowerDashboard.jsx                 |   2 +-
+ frontend/src/Dashboards.jsx                        |   2 +-
+ frontend/src/DataTable.jsx                         |  13 +-
+ frontend/src/Layout.jsx                            |   6 +-
+ frontend/src/RoomOccupancy.jsx                     |   6 +-
+ frontend/src/Scan.jsx                              |  40 ++--
+ frontend/src/Schedule.jsx                          |   5 +-
+ frontend/src/campus.js                             |  36 ++-
+ frontend/src/campus.test.js                        |  17 +-
+ frontend/src/design/lists.css                      |  30 ++-
+ frontend/src/main.jsx                              | 257 +++++++++++++--------
+ frontend/src/navigation.js                         |   6 +-
+ frontend/src/operations.js                         |  10 +-
+ 18 files changed, 356 insertions(+), 154 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-070413 — 2026-12-16 07:04:13 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sesuaikan tabel riwayat aduan dan formulir peminjaman
+
+### Prompt Asli
+> Riwayat aduan pakai desain referensi dengan kolom Diajukan, Gedung, Ruangan, Fasilitas, Deskripsi tanpa Status. Gunakan template surat Word yang dilampirkan dan tambah pilihan autofill Penanggung Jawab dari akun.
+
+### Output / Respons AI
+Perubahan frontend dan catatan AI tersimpan lokal.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Riwayat aduan memakai tabel sederhana. Formulir meminta data penanggung jawab secara manual dan belum menyediakan template.
+- **Pekerjaan AI**: Pakai DataTable bersama, hilangkan kolom Status dari riwayat, tampilkan gedung, tambahkan tombol Ajukan Aduan, salin template Word, dan isi data penanggung jawab dari Profil sesuai pilihan.
+- **After (Kondisi Akhir)**: Pengguna bisa mencari dan membuka halaman riwayat, mengunduh template, dan memilih sumber data penanggung jawab.
+- **Pengujian**: 14 tes Node lulus. Render riwayat memeriksa urutan kolom, gedung, dan isolasi akun. Build Vite lulus dan hash template hasil build sama dengan berkas asli.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/BorrowerDashboard.jsx
+M	frontend/src/Dashboards.jsx
+M	frontend/src/DataTable.jsx
+M	frontend/src/FacilityReports.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/Profile.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/Schedule.jsx
+M	frontend/src/campus.js
+M	frontend/src/campus.test.js
+M	frontend/src/design/lists.css
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/src/operations.js
+Untracked:
+frontend/public/documents/template-surat-peminjaman-ruangan.docx
+frontend/src/bookingDocuments.js
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+ docs/ai-usage/CHANGELOG-AI.md                      |   2 +
+ docs/ai-usage/PROMPT-LOG.md                        |   2 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 104 ++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 106 +++++++-
+ frontend/src/BookingRoom.jsx                       |   8 +-
+ frontend/src/BorrowerDashboard.jsx                 |   2 +-
+ frontend/src/Dashboards.jsx                        |   2 +-
+ frontend/src/DataTable.jsx                         |  19 +-
+ frontend/src/FacilityReports.jsx                   |  61 ++++-
+ frontend/src/Layout.jsx                            |   6 +-
+ frontend/src/Profile.jsx                           |   8 +-
+ frontend/src/RoomOccupancy.jsx                     |   6 +-
+ frontend/src/Scan.jsx                              |  40 ++-
+ frontend/src/Schedule.jsx                          |   5 +-
+ frontend/src/campus.js                             |  36 ++-
+ frontend/src/campus.test.js                        |  17 +-
+ frontend/src/design/lists.css                      |  30 ++-
+ frontend/src/main.jsx                              | 283 ++++++++++++++-------
+ frontend/src/navigation.js                         |   6 +-
+ frontend/src/operations.js                         |  10 +-
+ 20 files changed, 580 insertions(+), 173 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-070656 — 2026-12-16 07:06:56 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Tetapkan profil akun demo per peran
+
+### Prompt Asli
+> Atur nama, NIM/NIP, dan email yang diberikan pengguna untuk akun Mahasiswa, Dosen, dan Admin.
+
+### Output / Respons AI
+Perubahan tersimpan pada checkout lokal.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Akun peran dibuat dengan nama dan alamat contoh.
+- **Pekerjaan AI**: Tambahkan profil yang diberikan, migrasikan akun lama berdasarkan ID tetap, dan dukung login lewat email profil serta alias demo.
+- **After (Kondisi Akhir)**: Profil demo memiliki nama dan NIM/NIP untuk alur penanggung jawab.
+- **Pengujian**: 14 tes lulus, build Vite berhasil, serta migrasi profil dan sandi demo diverifikasi.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/BorrowerDashboard.jsx
+M	frontend/src/Catalog.jsx
+M	frontend/src/Dashboards.jsx
+M	frontend/src/DataTable.jsx
+M	frontend/src/FacilityReports.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/Profile.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/Schedule.jsx
+M	frontend/src/campus.js
+M	frontend/src/campus.test.js
+M	frontend/src/design/lists.css
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/src/operations.js
+Untracked:
+frontend/public/documents/template-surat-peminjaman-ruangan.docx
+frontend/src/bookingDocuments.js
+frontend/src/roleAccounts.js
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+ docs/ai-usage/CHANGELOG-AI.md                      |   3 +
+ docs/ai-usage/PROMPT-LOG.md                        |   3 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 181 +++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 183 ++++++++++++-
+ frontend/src/BookingRoom.jsx                       |   8 +-
+ frontend/src/BorrowerDashboard.jsx                 |   2 +-
+ frontend/src/Catalog.jsx                           |  20 +-
+ frontend/src/Dashboards.jsx                        |   2 +-
+ frontend/src/DataTable.jsx                         |  19 +-
+ frontend/src/FacilityReports.jsx                   |  61 ++++-
+ frontend/src/Layout.jsx                            |   8 +-
+ frontend/src/Profile.jsx                           |   8 +-
+ frontend/src/RoomOccupancy.jsx                     |   6 +-
+ frontend/src/Scan.jsx                              |  40 ++-
+ frontend/src/Schedule.jsx                          |   5 +-
+ frontend/src/campus.js                             |  36 ++-
+ frontend/src/campus.test.js                        |  17 +-
+ frontend/src/design/lists.css                      |  30 ++-
+ frontend/src/main.jsx                              | 291 +++++++++++++--------
+ frontend/src/navigation.js                         |   6 +-
+ frontend/src/operations.js                         |  10 +-
+ 21 files changed, 740 insertions(+), 199 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-070751 — 2026-12-16 07:07:51 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Publikasikan pembaruan frontend dan verifikasi login per peran
+
+### Prompt Asli
+> Push semua perubahan terakhir ke main di repo PAD_Kelompok-1, pastikan sudah tayang di campusspaces-fri.pages.dev, dan uji login ketiga akun sesuai perannya.
+
+### Output / Respons AI
+Pembaruan mencakup peminjaman, riwayat aduan, sidebar, dan profil akun demo.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Perubahan frontend dan catatan AI tersimpan pada checkout lokal.
+- **Pekerjaan AI**: Tinjau perubahan, commit frontend dan log sesi, push ke main, lalu periksa deployment Cloudflare dan akun demo.
+- **After (Kondisi Akhir)**: Sumber deployment berasal dari main repositori kelompok.
+- **Pengujian**: Build Vite dan 14 tes Node lulus sebelum push. Pengujian login publik dilakukan setelah deployment.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/BorrowerDashboard.jsx
+M	frontend/src/Catalog.jsx
+M	frontend/src/Dashboards.jsx
+M	frontend/src/DataTable.jsx
+M	frontend/src/FacilityReports.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/Profile.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/Schedule.jsx
+M	frontend/src/campus.js
+M	frontend/src/campus.test.js
+M	frontend/src/design/lists.css
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/src/operations.js
+Untracked:
+frontend/public/documents/template-surat-peminjaman-ruangan.docx
+frontend/src/bookingDocuments.js
+frontend/src/roleAccounts.js
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'frontend/src/FacilityReports.jsx', CRLF will be replaced by LF the next time Git touches it
+ docs/ai-usage/CHANGELOG-AI.md                      |   4 +
+ docs/ai-usage/PROMPT-LOG.md                        |   4 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 261 ++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 263 ++++++++++++++++++-
+ frontend/src/BookingRoom.jsx                       |   8 +-
+ frontend/src/BorrowerDashboard.jsx                 |   2 +-
+ frontend/src/Catalog.jsx                           |  20 +-
+ frontend/src/Dashboards.jsx                        |   2 +-
+ frontend/src/DataTable.jsx                         |  19 +-
+ frontend/src/FacilityReports.jsx                   |  61 ++++-
+ frontend/src/Layout.jsx                            |   8 +-
+ frontend/src/Profile.jsx                           |   8 +-
+ frontend/src/RoomOccupancy.jsx                     |   6 +-
+ frontend/src/Scan.jsx                              |  40 ++-
+ frontend/src/Schedule.jsx                          |   5 +-
+ frontend/src/campus.js                             |  36 ++-
+ frontend/src/campus.test.js                        |  17 +-
+ frontend/src/design/lists.css                      |  30 ++-
+ frontend/src/main.jsx                              | 291 +++++++++++++--------
+ frontend/src/navigation.js                         |   6 +-
+ frontend/src/operations.js                         |  10 +-
+ 21 files changed, 902 insertions(+), 199 deletions(-)
+```

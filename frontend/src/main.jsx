@@ -27,9 +27,7 @@ import {
   campusZone,
   dateKey,
   displayDate,
-  isSunday,
   statusLabels,
-  addDays,
   roomTypeLabel,
 } from "./campus.js";
 import { Layout, Login, PageHeading } from "./Layout";
@@ -49,6 +47,7 @@ import { BorrowerDashboard } from "./BorrowerDashboard";
 import { isBorrowerPage, isSuperAdminPage } from "./navigation";
 import {
   accountRole,
+  accountRoleLabels,
   isBorrower,
   ownsBooking,
   passwordHash,
@@ -57,7 +56,9 @@ import {
 import { confirmAction, notify } from "./alerts";
 import { localTime } from "./operations";
 import { Metrics } from "./ManagementUI";
+import { storeBookingLetter, readBookingLetter, removeBookingLetter } from "./bookingDocuments.js";
 import { DataTable } from "./DataTable";
+import { findLoginAccount } from "./roleAccounts.js";
 import "./styles.css";
 
 const BookingRoom = lazy(() => import("./BookingRoom"));
@@ -142,12 +143,7 @@ function App() {
     return (
       <Login
         onLogin={async (remember, username, password) => {
-          const user = catalog.users.find(
-            (u) =>
-              u.active &&
-              (u.email.toLowerCase() === username.toLowerCase() ||
-                (u.id === "demo" && username === "superadmin.demo")),
-          );
+          const user = findLoginAccount(catalog.users, username);
           const valid =
             user &&
             (user.hash
@@ -427,21 +423,6 @@ function Status({ status }) {
     </span>
   );
 }
-const bookingHistoryExamples = [
-  { id: "DEMO-012", roomId: "TULT-0906", title: "Pengujian aplikasi peminjaman", offset: 3, start: "09:30", end: "11:00", status: "pending" },
-  { id: "DEMO-011", roomId: "KU2.02.12", title: "Praktikum pengolahan data", offset: 2, start: "13:00", end: "15:00", status: "approved" },
-  { id: "DEMO-010", roomId: "TULT-0913", title: "Persiapan demo prototipe", offset: 1, start: "10:00", end: "11:30", status: "revision" },
-  { id: "DEMO-009", roomId: "KU2.02.10", title: "Koordinasi proyek kelompok", offset: -2, start: "14:00", end: "15:00", status: "completed" },
-  { id: "DEMO-008", roomId: "MANUF-M1", title: "Simulasi proses produksi", offset: -4, start: "08:30", end: "10:30", status: "rejected" },
-  { id: "DEMO-007", roomId: "TULT-0819", title: "Latihan presentasi seminar", offset: -6, start: "13:00", end: "14:30", status: "cancelled" },
-  { id: "DEMO-006", roomId: "TULT-0805", title: "Praktikum basis data", offset: 2, start: "08:30", end: "11:30", status: "approved" },
-  { id: "DEMO-005", roomId: "KU2.02.09", title: "Latihan analisis data", offset: 4, start: "13:00", end: "15:00", status: "pending" },
-  { id: "DEMO-004", roomId: "TULT-0820", title: "Rekaman presentasi kelompok", offset: -1, start: "10:00", end: "11:00", status: "completed" },
-  { id: "DEMO-003", roomId: "KU2.02.04", title: "Diskusi proyek akhir", offset: -3, start: "13:30", end: "15:00", status: "completed" },
-  { id: "DEMO-002", roomId: "TULT-0807", title: "Simulasi ujian praktikum", offset: -5, start: "09:00", end: "11:00", status: "rejected" },
-  { id: "DEMO-001", roomId: "KU2-APKE", title: "Persiapan demonstrasi alat", offset: 6, start: "14:00", end: "16:00", status: "revision" },
-];
-
 const submissionDate = new Intl.DateTimeFormat("id-ID", {
   timeZone: campusZone, day: "numeric", month: "long", year: "numeric",
 });
@@ -453,24 +434,11 @@ function formatSubmission(timestamp) {
   return timestamp == null ? "—" : submissionDate.format(timestamp) + ", " + submissionTime.format(timestamp);
 }
 
-function historyExamples() {
-  const today = dateKey();
-  return bookingHistoryExamples.map(({ offset, ...example }) => ({
-    ...example,
-    date: addDays(today, offset),
-    submittedAt: Date.parse(addDays(today, offset - 7) + "T09:00:00+07:00"),
-    rejectionReason: example.status === "rejected" ? "Ruangan diperlukan untuk jadwal ujian." : undefined,
-    revisionNote: example.status === "revision" ? "Tambahkan daftar alat yang akan digunakan." : undefined,
-    participants: 12,
-  }));
-}
-
 function BookingList({ bookings, mine = false, history = false, account }) {
   const { knownRooms: rooms } = useCatalog();
   const [params, setParams] = useSearchParams();
   const status = params.get("status") || "";
-  const showExamples = history && bookings.length === 0;
-  const entries = showExamples ? historyExamples() : bookings;
+  const entries = bookings;
   const count = (key) => entries.filter((b) => b.status === key).length;
   const base = history
     ? "/riwayat-booking"
@@ -484,7 +452,7 @@ function BookingList({ bookings, mine = false, history = false, account }) {
     { title: "Ruangan", sortable: false, value: (b) => room(b)?.name ?? b.roomId },
     { title: "Jenis Ruangan", sortable: false, value: (b) => roomTypeLabel(room(b)?.type) ?? "—" },
     { title: "Mulai", sortable: false, value: (b) => b.date + " " + b.start },
-    { title: "Selesai", sortable: false, value: (b) => b.date + " " + b.end },
+    { title: "Selesai", sortable: false, value: (b) => (b.endDate || b.date) + " " + b.end },
     { title: "Status", value: (b) => statusLabels[b.status] },
     { title: "Aksi" },
   ];
@@ -495,7 +463,7 @@ function BookingList({ bookings, mine = false, history = false, account }) {
     },
     { title: "Keperluan", value: (b) => b.title + " " + b.id },
     ...(!mine
-      ? [{ title: "Pemohon", value: (b) => b.requester || "Pemohon demo" }]
+      ? [{ title: "Pemohon", value: (b) => b.requester || "Pemohon lama" }]
       : []),
     { title: "Waktu", value: (b) => b.date + " " + b.start },
     { title: "Status", value: (b) => statusLabels[b.status] },
@@ -537,6 +505,7 @@ function BookingList({ bookings, mine = false, history = false, account }) {
         />
         <DataTable
           key={base}
+          detailedPagination={history}
           rows={entries.filter((b) => !status || b.status === status)}
           columns={history ? historyColumns : columns}
           filterKey={status}
@@ -576,7 +545,7 @@ function BookingList({ bookings, mine = false, history = false, account }) {
               <td data-label="Ruangan">{room(b)?.name ?? b.roomId}</td>
               <td data-label="Jenis Ruangan">{roomTypeLabel(room(b)?.type) ?? "—"}</td>
               <td data-label="Mulai">{displayDate(b.date)}<small className="block text-ink-muted">{b.start} WIB</small></td>
-              <td data-label="Selesai">{displayDate(b.date)}<small className="block text-ink-muted">{b.end} WIB</small></td>
+              <td data-label="Selesai">{displayDate(b.endDate || b.date)}<small className="block text-ink-muted">{b.end} WIB</small></td>
               <td data-label="Status"><span className="booking-history-status" data-status={b.status}>{b.status === "revision" ? "Perlu Revisi" : statusLabels[b.status] ?? b.status}</span></td>
               <td data-label="Aksi"><Link className="cs-btn cs-btn-secondary cs-btn-sm" to={base + "/" + b.id}><Search size={15} aria-hidden="true" />Detail</Link></td>
             </tr>
@@ -585,24 +554,18 @@ function BookingList({ bookings, mine = false, history = false, account }) {
               <td>
                 <div className="mg-identity">
                   <div>
-                    {showExamples ? (
-                      <span>{room(b)?.name ?? b.roomId}</span>
-                    ) : (
-                      <Link to={"/peminjaman/" + b.id}>{room(b)?.name}</Link>
-                    )}
+                    <Link to={"/peminjaman/" + b.id}>{room(b)?.name ?? b.roomId}</Link>
                     <small>{room(b)?.code || b.roomId}</small>
                   </div>
                 </div>
               </td>
               <td data-label="Keperluan">
-                {showExamples ? b.title : (
-                  <Link className="cs-link" to={"/peminjaman/" + b.id}>
-                    {b.title}
-                  </Link>
-                )}
+                <Link className="cs-link" to={"/peminjaman/" + b.id}>
+                  {b.title}
+                </Link>
               </td>
               {!mine && (
-                <td data-label="Pemohon">{b.requester || "Pemohon demo"}</td>
+                <td data-label="Pemohon">{b.requester || "Pemohon lama"}</td>
               )}
               <td data-label="Waktu">
                 <div>
@@ -616,7 +579,6 @@ function BookingList({ bookings, mine = false, history = false, account }) {
                 <Status status={b.status} />
               </td>
               <td>
-                {showExamples ? <span className="cs-caption">Contoh</span> : (
                 <div className="mg-actions">
                   <Link
                     className="cs-btn cs-btn-secondary cs-btn-sm"
@@ -635,7 +597,6 @@ function BookingList({ bookings, mine = false, history = false, account }) {
                     </Link>
                   )}
                 </div>
-                )}
               </td>
             </tr>
           )}
@@ -652,13 +613,19 @@ function BackLink({ to, children }) {
   );
 }
 const documentTypes = ["application/pdf", "image/jpeg", "image/png"];
+const practicumLabs = ["ENSYSE", "APK&E", "PROSMAN", "PDEV", "SIMBI", "SIPO", "SISPROMASI", "TEKMI", "PFT", "GTX"];
+const practicumProgram = "S1 Teknik Industri";
 
-function openBookingDocument(documentData) {
-  const [header, encoded] = documentData.split(",", 2);
-  const type = header.slice(5, -7);
-  const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type }));
-  window.open(url, "_blank", "noopener,noreferrer");
+async function openBookingDocument(doc, download = false) {
+  const url = doc.key ? await readBookingLetter(doc.key).then(blob => blob && URL.createObjectURL(blob)) : doc.data;
+  if (!url) throw new Error("Dokumen tidak tersedia di browser ini.");
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  if (download) link.download = doc.name;
+  link.click();
+  if (!doc.key) return;
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
@@ -677,6 +644,8 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const existing = bookings.find((item) => item.id === id);
+  const borrower = isBorrower(account);
+  const [saving, setSaving] = useState(false);
   const [values, setValues] = useState(
     () =>
       existing ?? {
@@ -698,38 +667,72 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
       : "Ajukan Peminjaman";
   const roomOptions = mode === "studio" ? rooms.filter(room => room.type === "Studio") : rooms;
   const room = roomOptions.find((item) => item.id === values.roomId);
+  const practicumChoice = typeof values.practicum === "boolean"
+    ? (values.practicum ? "yes" : "no")
+    : values.practicum;
+  const contactChoice = values.contactChoice ?? (existing ? "other" : "");
+  const profileId = account.nim?.trim() ?? "";
+  const profilePhone = account.phone?.replace(/[\s()-]/g, "") ?? "";
+  const profileContact = contactChoice === "account" ? {
+    contactId: /^[0-9]+$/.test(profileId) ? profileId : "",
+    contactName: account.name?.trim(),
+    contactPhone: /^\+?\d{8,15}$/.test(profilePhone) ? profilePhone : "",
+  } : {};
+  const contactValue = (field) => profileContact[field] || values[field] || "";
   const setField = (name) => (event) =>
-    setValues({ ...values, [name]: event.target.value });
+    setValues(old => ({ ...old, [name]: event.target.value }));
   if (id && (!["pending", "revision"].includes(existing?.status) || !ownsBooking(existing, account)))
     return <Missing />;
 
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
     const files = [...event.currentTarget.elements.documents.files];
     const draft = {
       ...values,
+      endDate: values.endDate || values.date,
       title: values.title.trim(),
       participants: Number(values.participants),
     };
-    const failure =
-      room && isSunday(draft.date)
-        ? "Booking ruangan tidak tersedia pada hari Minggu."
-        : checkBooking(draft, room, bookings, new Date(), schedules);
+    if (borrower) {
+      draft.contactId = contactValue("contactId").trim();
+      draft.contactName = contactValue("contactName").trim();
+      draft.contactPhone = contactValue("contactPhone").trim();
+      draft.practicum = practicumChoice === "yes";
+      draft.practicumProgram = draft.practicum ? values.practicumProgram : undefined;
+      draft.practicumLab = draft.practicum ? values.practicumLab : undefined;
+      if (!/^[0-9]+$/.test(draft.contactId) || !draft.contactName || !/^\+?\d{8,15}$/.test(draft.contactPhone)) {
+        notify("Lengkapi NIM/NIP, nama lengkap, dan nomor WhatsApp aktif.", "error");
+        return;
+      }
+      if (draft.practicum && (draft.practicumProgram !== practicumProgram || !practicumLabs.includes(draft.practicumLab))) {
+        notify("Pilih program studi dan laboratorium praktikum.", "error");
+        return;
+      }
+    }
+    const failure = checkBooking(draft, room, bookings, new Date(), schedules);
     if (failure) {
       notify(failure, "error");
       return;
     }
-    if (files.some(file => !documentTypes.includes(file.type)) ||
-        files.reduce((total, file) => total + file.size, 0) > 1024 * 1024) {
+    const previousDocuments = existing?.documents ?? [];
+    if (borrower && (files.length > 1 || (!files.length && !previousDocuments.some(doc => doc.key || doc.data?.startsWith("data:application/pdf;"))))) {
+      notify("Unggah satu surat peminjaman dalam format PDF.", "error");
+      return;
+    }
+    if (!borrower && (files.some(file => !documentTypes.includes(file.type)) ||
+        files.reduce((total, file) => total + file.size, 0) > 1024 * 1024)) {
       notify("Pilih dokumen PDF, JPG, atau PNG dengan ukuran total maksimal 1 MB.", "error");
       return;
     }
-    let documents = existing?.documents ?? [];
+    setSaving(true);
+    let documents = previousDocuments;
     if (files.length) {
       try {
-        documents = await Promise.all(files.map(readBookingDocument));
-      } catch {
-        notify("Dokumen tidak dapat dibaca.", "error");
+        documents = borrower ? [await storeBookingLetter(files[0])] : await Promise.all(files.map(readBookingDocument));
+      } catch (error) {
+        setSaving(false);
+        notify(error.message || "Dokumen tidak dapat disimpan di browser ini.", "error");
         return;
       }
     }
@@ -750,9 +753,14 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
         : [item, ...bookings],
       existing
         ? "Perubahan peminjaman disimpan."
-        : "Pengajuan demo berhasil dibuat.",
+        : "Pengajuan berhasil dibuat.",
     );
-    if (saved) navigate(`/peminjaman/${item.id}`);
+    if (files.length) {
+      const unused = saved ? previousDocuments : documents;
+      await Promise.allSettled(unused.filter(doc => doc.key).map(doc => removeBookingLetter(doc.key)));
+    }
+    setSaving(false);
+    if (saved) navigate(`${borrower ? "/riwayat-booking" : "/peminjaman"}/${item.id}`);
   }
 
   return (
@@ -767,19 +775,19 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
               ? "/booking-studio"
               : mode === "room"
                 ? "/booking-ruangan"
-                : "/peminjaman"
+                : borrower ? "/riwayat-booking" : "/peminjaman"
           }
         >
           {mode === "studio"
             ? "Booking Studio"
             : mode === "room"
               ? "Booking Ruangan"
-              : "Peminjaman"}
+              : borrower ? "Riwayat Booking" : "Peminjaman"}
         </BackLink>
       </PageHeading>
       <section className="mg-editor booking-editor">
         <form className="cs-card cs-card-body space-y-6" onSubmit={submit}>
-          <fieldset className="cs-fieldset">
+          {!borrower && <fieldset className="cs-fieldset">
             <legend className="cs-legend">Data Pemohon</legend>
             <dl className="grid gap-5 sm:grid-cols-2">
               <div>
@@ -792,18 +800,18 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
               </div>
               <div>
                 <dt className="cs-form-label">Peran</dt>
-                <dd>{existing && !existing.requester ? "—" : "Super Admin"}</dd>
+                <dd>{accountRoleLabels[accountRole(account)]}</dd>
               </div>
             </dl>
             <p className="cs-form-hint mt-2">
               Diambil otomatis dari akun yang sedang login.
             </p>
-          </fieldset>
+          </fieldset>}
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Ruang &amp; Peserta</legend>
             <div className="grid gap-5 sm:grid-cols-3">
               <label className="cs-form-label sm:col-span-2">
-                Ruang / Lab *
+                Ruangan Lab *
                 <select
                   className="cs-form-control"
                   required
@@ -838,9 +846,9 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
           </fieldset>
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Waktu Peminjaman</legend>
-            <div className="grid gap-5 sm:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2">
               <label className="cs-form-label">
-                Tanggal *
+                Tanggal Memulai Peminjaman *
                 <input
                   className="cs-form-control"
                   type="date"
@@ -850,7 +858,12 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
               <label className="cs-form-label">
-                Waktu Mulai *
+                Tanggal Selesai Peminjaman *
+                <input className="cs-form-control" type="date" min={values.date} required
+                  value={values.endDate || values.date} onChange={setField("endDate")} />
+              </label>
+              <label className="cs-form-label">
+                Waktu Mulai Penggunaan (dalam sehari) *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -860,7 +873,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
               <label className="cs-form-label">
-                Waktu Selesai *
+                Waktu Selesai Penggunaan (dalam sehari) *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -871,6 +884,66 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
               </label>
             </div>
           </fieldset>
+          {borrower && <>
+            <fieldset className="cs-fieldset space-y-3">
+              <legend className="cs-legend">Apakah peminjaman untuk praktikum? *</legend>
+              <p className="cs-caption">Praktikum termasuk kebutuhan simulasi.</p>
+              <div className="flex flex-wrap gap-5">
+                {[["yes", "Ya"], ["no", "Tidak"]].map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-2">
+                    <input type="radio" required name="practicum" value={value}
+                      checked={practicumChoice === value}
+                      onChange={setField("practicum")} />{label}
+                  </label>
+                ))}
+              </div>
+              {practicumChoice === "yes" && <div className="grid gap-5 sm:grid-cols-2">
+                <label className="cs-form-label">Laboratorium Program Studi *
+                  <select className="cs-form-control" required value={values.practicumProgram ?? ""} onChange={setField("practicumProgram")}>
+                    <option value="">Pilih program studi</option>
+                    <option>{practicumProgram}</option>
+                  </select>
+                </label>
+                <label className="cs-form-label">Laboratorium Praktikum *
+                  <select className="cs-form-control" required value={values.practicumLab ?? ""} onChange={setField("practicumLab")}>
+                    <option value="">Pilih laboratorium praktikum</option>
+                    {practicumLabs.map(lab => <option key={lab}>{lab}</option>)}
+                  </select>
+                </label>
+              </div>}
+            </fieldset>
+            <fieldset className="cs-fieldset space-y-3">
+              <legend className="cs-legend">Penanggung Jawab</legend>
+              <p>Apakah penanggung jawab sama dengan informasi akun ini? *</p>
+              <div className="flex flex-wrap gap-5">
+                {[["account", "Ya, gunakan informasi akun"], ["other", "Tidak, isi penanggung jawab lain"]].map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-2">
+                    <input type="radio" required name="contactChoice" value={value}
+                      checked={contactChoice === value} onChange={setField("contactChoice")} />{label}
+                  </label>
+                ))}
+              </div>
+              {contactChoice === "account" && <p className="cs-caption">
+                Data yang tersedia diambil dari Profil. Lengkapi kolom yang masih kosong.
+              </p>}
+              {contactChoice && (
+              <div className="grid gap-5 sm:grid-cols-3">
+                <label className="cs-form-label">NIM/NIP *
+                  <input className="cs-form-control" required inputMode="numeric" pattern="[0-9]+" maxLength={30}
+                    value={contactValue("contactId")} readOnly={Boolean(profileContact.contactId)} onChange={setField("contactId")} />
+                </label>
+                <label className="cs-form-label">Nama Lengkap *
+                  <input className="cs-form-control" required autoComplete="name" maxLength={120}
+                    value={contactValue("contactName")} readOnly={Boolean(profileContact.contactName)} onChange={setField("contactName")} />
+                </label>
+                <label className="cs-form-label">No. WA aktif *
+                  <input className="cs-form-control" required type="tel" autoComplete="tel" maxLength={16}
+                    value={contactValue("contactPhone")} readOnly={Boolean(profileContact.contactPhone)} onChange={setField("contactPhone")} />
+                </label>
+              </div>
+              )}
+            </fieldset>
+          </>}
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Keperluan</legend>
             <label className="cs-form-label">
@@ -887,20 +960,26 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
           </fieldset>
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Dokumen pendukung</legend>
+            {borrower && <a className="cs-btn cs-btn-secondary cs-btn-sm mb-3"
+              href={import.meta.env.BASE_URL + "documents/template-surat-peminjaman-ruangan.docx"} download>
+              Unduh Template Surat Peminjaman (Word)
+            </a>}
             <label className="cs-form-label">
-              Unggah dokumen
-              <input className="cs-form-control" type="file" name="documents" multiple accept=".pdf,.jpg,.jpeg,.png" />
+              {borrower ? "Unggah Surat Peminjaman *" : "Unggah dokumen"}
+              <input className="cs-form-control" type="file" name="documents" multiple={!borrower}
+                accept={borrower ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png"} />
             </label>
-            <p className="cs-caption">PDF, JPG, atau PNG. Ukuran total maksimal 1 MB.</p>
+            <p className="cs-caption">{borrower ? "Isi template, simpan sebagai PDF, lalu unggah 1 file maksimal 10 MB." : "PDF, JPG, atau PNG. Ukuran total maksimal 1 MB."}</p>
+            {borrower && <p className="cs-caption">Setelah mengajukan, hubungi layanan laboratorium melalui <a className="cs-link" href="https://linktr.ee/labfri" target="_blank" rel="noreferrer">informasi layanan Lab FRI</a>.</p>}
             {existing?.documents?.length > 0 && <p className="cs-caption">
               Dokumen tersimpan: {existing.documents.map(doc => doc.name).join(", ")}. Unggahan baru menggantikan dokumen tersebut.
             </p>}
           </fieldset>
           <div className="cs-form-actions">
-            <Link className="cs-btn cs-btn-ghost" to="/peminjaman">
+            <Link className="cs-btn cs-btn-ghost" to={borrower ? "/riwayat-booking" : "/peminjaman"}>
               Batal
             </Link>
-            <button className="cs-btn cs-btn-primary">
+            <button className="cs-btn cs-btn-primary" disabled={saving}>
               {id ? "Simpan perubahan" : "Kirim Pengajuan"}
             </button>
           </div>
@@ -914,17 +993,13 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const stored = bookings.find((item) => item.id === id);
-  const example = history && !bookings.some(item => ownsBooking(item, account))
-    ? historyExamples().find(item => item.id === id)
-    : undefined;
-  const booking = stored ?? example;
-  if (!booking || (!example && (history || isBorrower(account)) && !ownsBooking(booking, account)))
+  const booking = bookings.find((item) => item.id === id);
+  if (!booking || ( (history || isBorrower(account)) && !ownsBooking(booking, account)))
     return <Missing />;
   const back = history || isBorrower(account) ? "/riwayat-booking" : "/peminjaman";
   const bookedRoom = rooms.find(room => room.id === booking.roomId);
   const canCancel =
-    !example && ownsBooking(booking, account) &&
+    ownsBooking(booking, account) &&
     ["pending", "revision", "approved"].includes(booking.status) &&
     new Date(`${booking.date}T${booking.start}:00+07:00`) > new Date();
   return (
@@ -1008,13 +1083,15 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
           <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Dokumen unggahan</h2>
             {booking.documents?.length ? <ul>
-              {booking.documents.filter(doc => /^data:(application\/pdf|image\/(jpeg|png));base64,/.test(doc.data)).map((doc, index) => <li key={index}>
+              {booking.documents.filter(doc => doc.key || /^data:(application\/pdf|image\/(jpeg|png));base64,/.test(doc.data)).map((doc, index) => <li key={index}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span>{doc.name}</span>
-                  <button type="button" className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => openBookingDocument(doc.data)}>
+                  <button type="button" className="cs-btn cs-btn-secondary cs-btn-sm"
+                    onClick={() => openBookingDocument(doc).catch(error => notify(error.message, "error"))}>
                     Lihat dokumen
                   </button>
-                  <a className="cs-link" href={doc.data} download={doc.name}>Unduh</a>
+                  <button type="button" className="cs-link"
+                    onClick={() => openBookingDocument(doc, true).catch(error => notify(error.message, "error"))}>Unduh</button>
                 </div>
               </li>)}
             </ul> : <p>Belum ada dokumen yang diunggah.</p>}
@@ -1042,7 +1119,7 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
               </div>
               <div>
                 <dt>Tanggal peminjaman</dt>
-                <dd>{displayDate(booking.date)}</dd>
+                <dd>{displayDate(booking.date)}{booking.endDate > booking.date && " – " + displayDate(booking.endDate)}</dd>
               </div>
               <div>
                 <dt>Waktu</dt>
@@ -1058,6 +1135,12 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
                 <dt>Pemohon</dt>
                 <dd>{booking.requester ?? "Pemohon lama"}</dd>
               </div>
+              {booking.contactName && <>
+                <div><dt>Penanggung jawab</dt><dd>{booking.contactName}</dd></div>
+                <div><dt>NIM/NIP</dt><dd>{booking.contactId}</dd></div>
+                <div><dt>No. WA aktif</dt><dd>{booking.contactPhone}</dd></div>
+                <div><dt>Praktikum</dt><dd>{booking.practicum ? booking.practicumProgram + " · " + booking.practicumLab : "Tidak"}</dd></div>
+              </>}
               <div>
                 <dt>Keperluan</dt>
                 <dd>{booking.title}</dd>
@@ -1065,7 +1148,7 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
             </dl>
           </section>
         </div>
-        {!example && <aside className="space-y-6 self-start">
+        <aside className="space-y-6 self-start">
           {ownsBooking(booking, account) &&
             ["approved", "checked_in"].includes(booking.status) && (
               <section className="cs-card cs-card-body space-y-3">
@@ -1091,8 +1174,12 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
                       bookings.filter((b) => b.id !== id),
                       "Peminjaman dihapus.",
                     ))
-                  )
-                    navigate("/peminjaman");
+                  ) {
+                    await Promise.allSettled((booking.documents ?? [])
+                      .filter(doc => doc.key)
+                      .map(doc => removeBookingLetter(doc.key)));
+                    navigate(back);
+                  }
                 }}
               >
                 Hapus peminjaman
@@ -1142,7 +1229,7 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
               )}
             </div>
           </section>
-        </aside>}
+        </aside>
       </div>
     </>
   );

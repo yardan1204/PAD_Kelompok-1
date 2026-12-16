@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { displayDate, schedulesForDay } from "./campus";
+import { bookingIncludesDate, displayDate, schedulesForDay } from "./campus";
 
 const slotTimes = Array.from(
   { length: 32 },
@@ -13,8 +13,8 @@ export function RoomOccupancy({ buildings, rooms, schedules, bookings, day }) {
   const events = [
     ...schedulesForDay(day, schedules),
     ...bookings.filter(
-      (item) => item.date === day && statuses.includes(item.status),
-    ),
+      (item) => bookingIncludesDate(item, day) && statuses.includes(item.status),
+    ).map(item => ({ ...item, date: day })),
   ];
   const groups = buildings
     .map((building) => ({
