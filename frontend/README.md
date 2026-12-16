@@ -2,7 +2,7 @@
 
 Campus Space menyediakan booking dan jadwal ruangan TULT, Cacuk, dan Mangudu. Di situs produksi, sesi login, pengajuan, dokumen, persetujuan dan kunjungan tersimpan di D1. Pages Functions memeriksa sesi dan pemilik booking sebelum meminta simulator Seyven membuka pintu.
 
-Super Admin dapat mencetak QR produksi melalui halaman Ruangan. Peminjam memindainya pada halaman Pindai QR dalam jendela 15 menit sebelum hingga 15 menit sesudah jam mulai. Setelah Seyven mengonfirmasi unlock lima detik, Campus Space mencatat check-in. Gunakan QR yang dicetak dari versi server.
+Super Admin dapat mencetak QR produksi melalui halaman Ruangan. QR tetap berlaku sampai diganti oleh pengelola. Check-in dibuka tepat pada jam mulai dan ditutup pada jam selesai setiap hari peminjaman (WIB). Dengan akun masing-masing, peserta dan peminjam dapat memilih Scan biasa untuk absensi. Scan dan buka kunci hanya untuk peminjam dan mencatat check-in setelah Seyven mengonfirmasi unlock. Gunakan QR yang dicetak dari versi server.
 
 ## Akun demo lokal
 

@@ -9,6 +9,7 @@ test("pengajuan dan persetujuan terpisah; QR pemilik berhasil satu kali setelah 
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   sql.exec(readFileSync(new URL("../migrations/0001_booking.sql",import.meta.url),"utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0002_participant_visits.sql",import.meta.url),"utf8"));
   const db = {
     prepare(query) {
       const stmt = sql.prepare(query);
@@ -53,12 +54,13 @@ test("pengajuan dan persetujuan terpisah; QR pemilik berhasil satu kali setelah 
   assert.equal(decision.status,"rejected");
   assert.equal(JSON.parse(decision.data).rejectionReason,rejectItem.rejectionReason);
   assert.ok(JSON.parse(decision.data).approvedAt);
-  const scan = {id,qr:"qr-test"};
+  const scan = {id,qr:"qr-test",mode:"unlock"};
+  const normal = {...scan,mode:"attendance"};
   assert.equal((await post("mahasiswa","scan",scan)).status,403);
   let now = Date.parse(date+"T10:00:00+07:00");
   t.mock.method(Date,"now",() => now);
-  assert.equal((await post("dosen","scan",scan)).status,404);
-  assert.equal((await post("mahasiswa","scan",{id,qr:"ruang-lain"})).status,403);
+  assert.equal((await post("dosen","scan",scan)).status,403);
+  assert.equal((await post("mahasiswa","scan",{...scan,qr:"ruang-lain"})).status,403);
   const relay = t.mock.method(globalThis,"fetch",async (url,opts) => {
     assert.equal(url,"https://seyven-demo.pages.dev/api/doors/123/unlock");
     assert.equal(opts.headers["X-API-Key"],"test-only");
@@ -66,13 +68,41 @@ test("pengajuan dan persetujuan terpisah; QR pemilik berhasil satu kali setelah 
     return Response.json({id:123,locked:false,remainingMs:5000});
   });
   now = Date.parse(date+"T11:00:00+07:00");
-  assert.equal((await post("mahasiswa","scan",{id:revokedId,qr:"qr-test"})).status,403);
+  assert.equal((await post("mahasiswa","scan",{...scan,id:revokedId})).status,403);
   assert.equal(relay.mock.callCount(),0);
-  now = Date.parse(date+"T10:00:00+07:00");
+  assert.notEqual((await post("dosen","scan",normal)).status,200);
+  now = Date.parse(date+"T09:59:59+07:00");
+  for (const [who,body] of [["mahasiswa",scan],["mahasiswa",normal],["dosen",normal]]) {
+    assert.equal((await post(who,"scan",body)).status,403);
+  }
+  now += 1000;
+  assert.equal((await (await post("mahasiswa","participant-qr",{id})).json()).qr,scan.qr);
+  assert.equal((await post("dosen","participant-qr",{id})).status,403);
+  const guest = await post("dosen","scan",normal);
+  assert.equal(guest.status,200);
+  assert.equal((await guest.json()).bookings.find(b => b.id === id).participantVisits.length,1);
+  assert.equal((await post("dosen","scan",normal)).status,409);
+  assert.equal(sql.prepare("SELECT status FROM bookings WHERE id=?").get(id).status,"approved");
+  assert.equal(relay.mock.callCount(),0);
+  now += 30*60000;
   assert.equal((await post("mahasiswa","scan",scan)).status,200);
   assert.equal((await post("admin","bookings",{id,item:rejectItem,version:3})).status,403);
   assert.equal((await post("mahasiswa","scan",scan)).status,403);
   assert.equal((await post("mahasiswa","scan",{id,checkout:true})).status,200);
+  now += 31*60000;
+  const out = await post("dosen","scan",{...normal,checkout:true});
+  assert.equal(out.status,200);
+  const past = (await out.json()).bookings.find(b => b.id === id);
+  assert.equal(past.participantVisits[0].checkedOutAt,now);
+  assert.equal(past.documents,undefined);
   assert.equal(relay.mock.callCount(),1);
   assert.equal(sql.prepare("SELECT status FROM bookings WHERE id=?").get(id).status,"completed");
+  const later = {...item,id:"CS-MANUAL",date:"2099-01-06",endDate:"2099-01-06"};
+  assert.equal((await post("mahasiswa","bookings",{id:later.id,item:later,version:0})).status,200);
+  assert.equal((await post("admin","bookings",{id:later.id,item:{status:"approved"},version:1})).status,200);
+  now = Date.parse(later.date+"T10:59:59+07:00");
+  const attended = await post("mahasiswa","scan",{...normal,id:later.id});
+  assert.equal(attended.status,200);
+  assert.equal((await attended.json()).bookings.find(b=>b.id===later.id).checkIns[0].doorEvidence,"attendance");
+  assert.equal(relay.mock.callCount(),1);
 });

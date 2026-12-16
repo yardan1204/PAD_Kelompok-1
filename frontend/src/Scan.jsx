@@ -34,7 +34,13 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
 
+  const [mode, setMode] = useState("attendance");
   const [active, setActive] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const video = useRef(null);
   const [device, setDevice] = useState("");
   const [devices, setDevices] = useState([]);
@@ -62,19 +68,17 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
     (manual && rooms.find((r) => r.code.toUpperCase() === key.toUpperCase()));
   const candidates = bookings.filter(
     (b) =>
-      ownsBooking(b, account) &&
+      (ownsBooking(b, account) || (mode === "attendance" && ["approved","checked_in"].includes(b.status))) &&
       (b.roomId === targetRoom?.id || (manual && b.id === key.toUpperCase())),
   );
-  const found =
-    candidates.find((b) => b.status === "checked_in") ||
-    candidates.find((b) => b.status === "approved" && withinCheckInWindow(b)) ||
-    candidates.find((b) => b.status === "approved");
-  const activeVisit = bookings.find(
-    (b) => ownsBooking(b, account) && b.status === "checked_in",
-  );
-  const history = bookings.filter(b => ownsBooking(b, account))
-    .flatMap(booking => bookingCheckIns(booking).map(visit => ({ ...booking, ...visit })))
-    .sort((a, b) => (b.checkedOutAt || b.checkedInAt) - (a.checkedOutAt || a.checkedInAt));
+  const found = candidates.find(b => ["approved","checked_in"].includes(b.status) && withinCheckInWindow(b,now)) ||
+    candidates.find(b => ownsBooking(b, account) && b.status === "approved");
+  const history = bookings.flatMap(booking => {
+    const ownerVisits = ownsBooking(booking, account) ? bookingCheckIns(booking) : [];
+    const participantVisits = (booking.participantVisits || []).filter(v => v.accountId === account.id);
+    return [...ownerVisits, ...participantVisits].map(v => ({ ...booking, ...v, checkedOutAt:v.checkedOutAt }));
+  }).sort((a, b) => (b.checkedOutAt || b.checkedInAt) - (a.checkedOutAt || a.checkedInAt));
+  const activeVisit = history.find(v => !v.checkedOutAt && (v.accountId === account.id || v.status === "checked_in"));
   const displayVisit = activeVisit;
   const visitRoom = rooms.find(room => room.id === displayVisit?.roomId);
   const visitBuilding = buildings.find(building => building.id === visitRoom?.buildingId);
@@ -89,36 +93,47 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
     setCode(value.trim());
     setMessage("");
   }
-  async function record(booking) {
+  async function record(booking, out = false) {
     if (saving.current) return;
-    const out = booking.status === "checked_in";
+    const participant = !ownsBooking(booking, account);
+    const scanMode = out && participant ? "attendance" : mode;
     if (
       !out &&
-      (activeVisit ||
+      (activeVisit || (participant && scanMode !== "attendance") ||
         !withinCheckInWindow(booking) ||
         rooms.find((r) => r.id === booking.roomId)?.status !== "available")
     ) {
       return notify(
-        "Periksa waktu check-in, status ruangan, dan kunjungan aktif Anda.",
+        "Check-in hanya tersedia selama jadwal peminjaman, saat ruangan tersedia dan Anda belum memiliki sesi aktif.",
         "error",
       );
     }
     saving.current = true;
     try {
       if (serverMode) {
-        await onServerScan({ id:booking.id, qr:key, checkout:out });
-        const text = out ? "Check-out berhasil dicatat." : "Check-in tercatat. Kunci Seyven terbuka otomatis. Aktivitas gagang dicatat terpisah.";
+        await onServerScan({ id:booking.id, qr:key, checkout:out, mode:scanMode });
+        const text = out ? "Check-out berhasil dicatat." : scanMode === "attendance" ? "Kehadiran tercatat tanpa membuka kunci." : "Check-in tercatat. Kunci Seyven terbuka otomatis. Aktivitas gagang dicatat terpisah.";
         setMessage(text);
         notify(text);
         return;
       }
       const timestamp = Date.now();
+      if (participant) {
+        const day = dateKey(new Date(timestamp));
+        const entries = booking.participantVisits || [];
+        if (!out && entries.some(v => v.accountId === account.id && v.date === day)) throw new Error("Kehadiran sudah tercatat.");
+        const participantVisits = out
+          ? entries.map(v => v.accountId === account.id && !v.checkedOutAt ? { ...v, checkedOutAt:timestamp } : v)
+          : [...entries, { accountId:account.id, date:day, checkedInAt:timestamp }];
+        await onChange(bookings.map(b => b.id === booking.id ? { ...b, participantVisits } : b), out ? "Check-out tercatat." : "Kehadiran tercatat.");
+        return;
+      }
       const visits = bookingCheckIns(booking);
       const visitDate = dateKey(new Date(out ? booking.checkedInAt : timestamp));
       const lastDate = booking.endDate || booking.date;
       const checkIns = out
         ? visits.map(visit => visit.checkedInAt === booking.checkedInAt ? { ...visit, checkedOutAt: timestamp } : visit)
-        : [...visits, { date: visitDate, checkedInAt: timestamp }];
+        : [...visits, { date: visitDate, checkedInAt: timestamp, mode, ...(mode === "attendance" && {doorEvidence:"attendance"}) }];
       const saved = await onChange(
         bookings.map((b) =>
           b.id === booking.id
@@ -144,7 +159,7 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
     if (!scanned.current || active) return;
     if (serverMode && resolved?.key !== key) return;
     scanned.current = false;
-    if (found?.status === "approved") void record(found);
+    if (found && !activeVisit) void record(found);
   });
 
   async function toggleFlash() {
@@ -227,6 +242,14 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
       />
       <div className="scan-layout">
         <section className="cs-card cs-card-body">
+          <fieldset className="mb-4">
+            <legend className="cs-form-label">Mode check-in</legend>
+            <div className="flex flex-wrap gap-4">
+              <label><input type="radio" name="scan-mode" checked={mode === "attendance"} onChange={() => setMode("attendance")} /> Scan biasa</label>
+              <label><input type="radio" name="scan-mode" checked={mode === "unlock"} onChange={() => setMode("unlock")} /> Scan dan buka kunci</label>
+            </div>
+            <p className="cs-caption">{mode === "attendance" ? "Peminjam dan peserta dapat mencatat kehadiran tanpa membuka pintu." : "Khusus peminjam. Scan mencatat check-in dan meminta Seyven membuka kunci."}</p>
+          </fieldset>
           <div className="scan-preview">
             {active && <video ref={video} muted playsInline autoPlay />}
             <div className="scan-frame" aria-hidden="true">
@@ -273,7 +296,7 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
           <header className="scan-session-header">
             <h2 className="cs-section-title">Sesi aktif</h2>
             {displayVisit && (
-              <button type="button" className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => record(activeVisit)}>
+              <button type="button" className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => record(activeVisit, true)}>
                 <LogOut size={16} aria-hidden="true" />Check-out
               </button>
             )}
@@ -299,7 +322,9 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
             ) : found ? (
               <>
                 <p>{found.title} · {found.date} · {found.start}–{found.end}</p>
-                <button className="cs-btn cs-btn-primary" onClick={() => record(found)}>Konfirmasi check-in</button>
+                {withinCheckInWindow(found,now)
+                  ? <button className="cs-btn cs-btn-primary" onClick={() => record(found)}>{mode === "attendance" ? "Catat kehadiran" : "Check-in dan buka kunci"}</button>
+                  : <p className="cs-caption">Check-in hanya tersedia selama jadwal peminjaman (WIB).</p>}
               </>
             ) : (
               <div className="scan-session-empty">
@@ -307,13 +332,13 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
                 <div>
                   <h3>Belum ada sesi aktif</h3>
                   <p>{message || (raw
-                    ? "Tidak ada peminjaman aktif yang cocok dengan QR ini."
+                    ? (mode === "unlock" ? "Scan dan buka kunci memerlukan peminjaman aktif milik Anda." : "Belum ada peminjaman yang sedang berlangsung untuk QR ini.")
                     : "Pindai QR ruangan untuk memulai sesi peminjaman.")}</p>
                 </div>
               </div>
             )}
             {message && (displayVisit || found) && <p>{message}</p>}
-            {(activeVisit || found) && <Link className="cs-link block" to={"/peminjaman/" + (activeVisit || found).id}>Detail peminjaman</Link>}
+            {(activeVisit || found) && ownsBooking(activeVisit || found,account) && <Link className="cs-link block" to={"/peminjaman/" + (activeVisit || found).id}>Detail peminjaman</Link>}
           </div>
         </aside>
         </div>
@@ -331,7 +356,7 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
                   const room = rooms.find(item => item.id === visit.roomId);
                   const building = buildings.find(item => item.id === room?.buildingId);
                   return (
-                    <tr key={visit.id + label} data-connected={activities[index + 1]?.visit.id === visit.id || undefined}>
+                    <tr key={visit.id + label + time} data-connected={activities[index + 1]?.visit.id === visit.id || undefined}>
                       <td><div className="scan-history-action">
                         <span className="scan-history-icon" data-action={label}><Icon size={17} aria-hidden="true" /></span>
                         <strong>{label}</strong>

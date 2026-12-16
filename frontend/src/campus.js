@@ -103,7 +103,8 @@ export function withinCheckInWindow(booking, now = Date.now()) {
   if (!bookingIncludesDate(booking, date)) return false;
   if (booking.checkIns?.some(visit => visit.date === date && visit.checkedOutAt)) return false;
   const start = Date.parse(date + "T" + booking.start + ":00+07:00");
-  return Math.abs(now - start) <= 15 * 60000;
+  const end = Date.parse(date + "T" + booking.end + ":00+07:00");
+  return now >= start && now < end;
 }
 
 export function bookingIncludesDate(booking, date) {

@@ -20,6 +20,28 @@ import { confirmAction, notify } from "./alerts";
 import { api, serverMode } from "./serverApi";
 import { menu } from "./navigation";
 
+export function ParticipantQR({ bookingId, localToken }) {
+  const [url, setUrl] = useState("");
+  async function show() {
+    try {
+      const qr = serverMode ? (await api("participant-qr",{id:bookingId})).qr : localToken;
+      if (qr) setUrl(location.origin + "/scan/" + encodeURIComponent(qr));
+    } catch (error) { notify(error.message,"error"); }
+  }
+
+  return <div className="space-y-2">
+    <button type="button" className="cs-btn cs-btn-secondary" onClick={url ? () => setUrl("") : show}>
+      {url ? "Tutup QR peserta" : "Tampilkan QR peserta"}
+    </button>
+    {url && <div className="space-y-2">
+      <QRCodeSVG value={url} size={160} marginSize={4} title="QR check-in peserta" />
+      <p className="cs-caption">Bagikan QR ruangan ini. Setiap peserta masuk dengan akunnya dan memilih Scan biasa saat jadwal berlangsung.</p>
+      <button type="button" className="cs-link" onClick={() => navigator.clipboard.writeText(url)
+        .then(() => notify("Tautan QR disalin.")).catch(() => notify("Tautan gagal disalin.","error"))}>Salin tautan QR</button>
+    </div>}
+  </div>;
+}
+
 export function RoomQR() {
   const { rooms, buildings, save } = useCatalog();
   const [query, setQuery] = useState("");
@@ -96,7 +118,7 @@ export function RoomQR() {
               title={"QR " + r.code}
             /> : <p>QR server belum tersedia.</p>}
             <p className="qr-print-hint">
-              Pindai untuk check-in atau check-out
+              QR ruangan berlaku tanpa batas waktu. Pindai saat jadwal peminjaman.
             </p>
             <div className="qr-actions">
               {roomToken(r) && <Link className="mg-back" to={"/scan/" + roomToken(r)}>

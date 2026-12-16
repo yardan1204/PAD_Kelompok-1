@@ -42,8 +42,8 @@ function events(roomId, date, bookings, schedules) {
   ].filter((b) => b.roomId === roomId);
 }
 export function liveStatus(room, visits, bookings, now, schedules) {
-  if (bookings.some((b) => b.roomId === room.id && b.status === "checked_in" &&
-    bookingCheckIns(b).some(v => !v.checkedOutAt && v.doorEvidence === "opened")))
+  if (bookings.some(b => b.roomId === room.id && (b.participantVisits?.some(v => !v.checkedOutAt) ||
+    (b.status === "checked_in" && bookingCheckIns(b).some(v => !v.checkedOutAt && ["opened","attendance"].includes(v.doorEvidence))))))
     return "occupied";
   if (visits.some((v) => v.roomId === room.id && !v.out)) return "occupied";
   if (room.status === "maintenance") return "maintenance";
@@ -66,6 +66,7 @@ export function roomUsageSessions(roomId, visits, bookings) {
     }
     group.start = Math.min(group.start,start);
     group.end = group.end == null || end == null ? null : Math.max(group.end,end);
+    if (evidence === "opened") group.evidence = "opened";
     if (openedAt != null) group.openedAt = Math.min(group.openedAt ?? Infinity, openedAt);
   }
   const roomBookings = bookings.filter(b => b.roomId === roomId);
@@ -73,8 +74,11 @@ export function roomUsageSessions(roomId, visits, bookings) {
     for (const visit of bookingCheckIns(booking)) {
       const evidence = visit.doorEvidence ?? "unknown";
       const day = dateKey(new Date(visit.checkedInAt));
-      const key = evidence === "opened" ? booking.id + "/" + day : booking.id + "/" + visit.checkedInAt;
+      const key = ["opened","attendance"].includes(evidence) ? booking.id + "/" + day : booking.id + "/" + visit.checkedInAt;
       record(key, booking, visit.checkedInAt, visit.checkedOutAt, evidence, visit.handleOpenedAt);
+    }
+    for (const visit of booking.participantVisits || []) {
+      record(booking.id + "/" + visit.date, booking, visit.checkedInAt, visit.checkedOutAt, "attendance");
     }
   }
   for (const visit of visits.filter(v => v.roomId === roomId)) {

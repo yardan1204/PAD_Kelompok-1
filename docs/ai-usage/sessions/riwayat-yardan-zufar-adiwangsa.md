@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 08:21:19 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 08:30:35 +00:00
 
 ---
 
@@ -5342,4 +5342,52 @@ Diff stat:
  frontend/src/navigation.js         |  7 ++-----
  frontend/tests/booking-api.test.js | 23 +++++++++++++++++++++--
  10 files changed, 79 insertions(+), 51 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-083035 — 2026-12-16 08:30:35 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Tambahkan absensi peserta dengan QR tetap dan batasi check-in sesuai jadwal
+
+### Prompt Asli
+> Check-in harus di jam pengajuan, QR tanpa kedaluwarsa dapat dipakai teman untuk check-in manual, dan tambahkan opsi scan biasa atau sekaligus unlock.
+
+### Output / Respons AI
+Perubahan React, Pages Functions, migrasi D1, dan tes batas waktu serta hak akses.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Check-in hanya untuk peminjam dengan toleransi 15 menit dan selalu meminta unlock.
+- **Pekerjaan AI**: Ubah validasi waktu harian WIB, tambahkan dua mode scan dan QR yang dapat dibagikan, pisahkan kehadiran peserta di D1, serta perbarui riwayat dan perhitungan utilisasi.
+- **After (Kondisi Akhir)**: Peserta mencatat kehadiran atas akun sendiri, unlock khusus peminjam, dan QR ruangan dapat dipakai kembali selama jadwal aktif.
+- **Pengujian**: 20 tes Node lulus, build Vite berhasil, alur UI peserta diuji di Edge dengan data uji, dan migrasi D1 produksi berhasil.
+
+### File Terdampak
+```text
+M	frontend/README.md
+M	frontend/functions/api/[[path]].js
+M	frontend/src/RoomQR.jsx
+M	frontend/src/Scan.jsx
+M	frontend/src/campus.js
+M	frontend/src/campus.test.js
+M	frontend/src/main.jsx
+M	frontend/src/operations.js
+M	frontend/tests/booking-api.test.js
+Untracked:
+frontend/migrations/0002_participant_visits.sql
+```
+Diff stat:
+```text
+ frontend/README.md                 |  2 +-
+ frontend/functions/api/[[path]].js | 83 +++++++++++++++++++++++++++++---------
+ frontend/src/RoomQR.jsx            | 24 ++++++++++-
+ frontend/src/Scan.jsx              | 73 ++++++++++++++++++++++-----------
+ frontend/src/campus.js             |  3 +-
+ frontend/src/campus.test.js        | 11 +++++
+ frontend/src/main.jsx              |  3 +-
+ frontend/src/operations.js         | 10 +++--
+ frontend/tests/booking-api.test.js | 40 +++++++++++++++---
+ 9 files changed, 195 insertions(+), 54 deletions(-)
 ```

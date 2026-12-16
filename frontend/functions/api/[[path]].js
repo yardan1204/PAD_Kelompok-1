@@ -43,11 +43,20 @@ function bookingData(row) {
 }
 async function list(db, user, log) {
   const { results } = await db.prepare("SELECT * FROM bookings ORDER BY rowid DESC").all();
+  const participantQuery = "SELECT booking,account AS accountId,date,checkedInAt,checkedOutAt FROM participant_visits";
+  const visits = privileged(user) ? await db.prepare(participantQuery).all()
+    : await db.prepare(participantQuery + " WHERE account=?").bind(user.id).all();
+  const byBooking = new Map();
+  for (const visit of visits.results) {
+    if (!byBooking.has(visit.booking)) byBooking.set(visit.booking, []);
+    byBooking.get(visit.booking).push(visit);
+  }
   const visible = results.flatMap(row => {
     const b = bookingData(row);
+    b.participantVisits = byBooking.get(row.id) ?? [];
     if (privileged(user) || row.owner === user.id) return [b];
-    if (!["approved", "pending", "checked_in"].includes(row.status)) return [];
-    return [{ id: b.id, roomId: row.room, status: row.status, date: b.date, endDate: b.endDate, start: b.start, end: b.end, title: "Ruangan dipesan", requesterId: "reserved" }];
+    if (!b.participantVisits.length && !["approved", "pending", "checked_in"].includes(row.status)) return [];
+    return [{ id: b.id, roomId: row.room, status: row.status, date: b.date, endDate: b.endDate, start: b.start, end: b.end, title: "Ruangan dipesan", requesterId: "reserved", participantVisits:b.participantVisits }];
   });
   await attachDoorEvidence(visible, log);
   return visible;
@@ -110,10 +119,33 @@ async function bookingMutation(db, user, input) {
   if (!(await query.run()).meta.changes) conflict();
 }
 
-async function scan(db, env, user, { id, qr, checkout }) {
-  const row = await db.prepare("SELECT * FROM bookings WHERE id=? AND owner=?").bind(id,user.id).first();
+async function participantScan(db, user, row, qr, checkout, now) {
+  if (checkout) {
+    const closed = await db.prepare("UPDATE participant_visits SET checkedOutAt=? WHERE booking=? AND account=? AND checkedOutAt IS NULL").bind(now,row.id,user.id).run();
+    if (!closed.meta.changes) conflict();
+    return;
+  }
+  const booking = bookingData(row);
+  if (!withinCheckInWindow(booking, now)) reject("Check-in hanya tersedia selama jadwal peminjaman.",403);
+  const inserted = await db.prepare(`
+    INSERT OR IGNORE INTO participant_visits(booking,account,date,checkedInAt)
+    SELECT b.id,?,?,? FROM bookings b JOIN rooms r ON r.id=b.room
+    WHERE b.id=? AND b.version=? AND b.status IN ('approved','checked_in') AND r.qr=? AND r.status='available'
+    AND NOT EXISTS (SELECT 1 FROM bookings WHERE owner=? AND (status='checked_in' OR claim>?))
+  `).bind(user.id,dateKey(new Date(now)),now,row.id,row.version,qr || "",user.id,now-30000).run();
+  if (!inserted.meta.changes) reject("Periksa QR, jadwal, dan riwayat kehadiran Anda. Check-in hanya dicatat sekali per hari untuk peminjaman ini.",409);
+}
+
+async function scan(db, env, user, { id, qr, checkout, mode }) {
+  if (checkout !== true && !["attendance","unlock"].includes(mode)) reject("Pilih Scan biasa atau Scan dan buka kunci.");
+  const row = await db.prepare("SELECT * FROM bookings WHERE id=?").bind(id).first();
   if (!row) reject("Peminjaman tidak ditemukan.", 404);
-  const booking = bookingData(row), now = Date.now(), visits = bookingCheckIns(booking);
+  const now = Date.now();
+  if (row.owner !== user.id) {
+    if (mode !== "attendance") reject("Hanya peminjam yang dapat membuka kunci.",403);
+    return participantScan(db,user,row,qr,checkout === true,now);
+  }
+  const booking = bookingData(row), visits = bookingCheckIns(booking);
   const data = JSON.parse(row.data);
   data.lastActor = user.id;
   let status;
@@ -125,28 +157,38 @@ async function scan(db, env, user, { id, qr, checkout }) {
   } else {
     const room = await db.prepare("SELECT door_id FROM rooms WHERE id=? AND qr=? AND status='available'").bind(row.room, qr || "").first();
     if (!room || row.status !== "approved" || !withinCheckInWindow(booking,now)) reject("QR, persetujuan, atau waktu check-in tidak sesuai.", 403);
-    const key = JSON.parse(env.SEYVEN_DOOR_KEYS || "{}")[room.door_id];
-    if (!key) reject("Pintu ini belum terhubung ke Seyven.", 503);
+    const key = mode === "unlock" && JSON.parse(env.SEYVEN_DOOR_KEYS || "{}")[room.door_id];
+    if (mode === "unlock" && !key) reject("Pintu ini belum terhubung ke Seyven.", 503);
     await db.prepare("UPDATE bookings SET claim=0 WHERE owner=? AND claim>0 AND claim<?").bind(user.id, now-30000).run();
-    const claim = await db.prepare("UPDATE bookings SET claim=? WHERE id=? AND status='approved' AND version=? AND claim<? AND NOT EXISTS (SELECT 1 FROM bookings WHERE owner=? AND id<>? AND (status='checked_in' OR claim>0))").bind(now,id,row.version,now-30000,user.id,id).run();
+    const claim = await db.prepare("UPDATE bookings SET claim=? WHERE id=? AND status='approved' AND version=? AND claim<? AND NOT EXISTS (SELECT 1 FROM bookings WHERE owner=? AND id<>? AND (status='checked_in' OR claim>0)) AND NOT EXISTS (SELECT 1 FROM participant_visits WHERE account=? AND checkedOutAt IS NULL)").bind(now,id,row.version,now-30000,user.id,id,user.id).run();
     if (!claim.meta.changes) conflict();
-    let ok = false;
-    const scanRef = crypto.randomUUID();
-    try {
-      const resp = await fetch("https://seyven-demo.pages.dev/api/doors/" + room.door_id + "/unlock", {
-        method:"POST", redirect:"manual", headers:{ "X-API-Key":key, "X-Campus-Scan":scanRef }, signal:AbortSignal.timeout(5000),
-      });
-      const result = await resp.json();
-      ok = resp.ok && result.id === room.door_id && result.locked === false && result.remainingMs > 0;
-    } catch { /* A timeout leaves the claim in place until the unlock pulse expires. */ }
-    if (!ok) reject("Seyven belum mengonfirmasi unlock. Coba lagi setelah 30 detik.", 502);
-    data.checkIns = [...visits, { date:dateKey(new Date(now)), checkedInAt:now, scanRef, doorId:room.door_id }];
+    const visit = {date:dateKey(new Date(now)), checkedInAt:now, mode};
+    if (mode === "unlock") {
+      const scanRef = crypto.randomUUID();
+      await unlockDoor(room.door_id,key,scanRef);
+      Object.assign(visit,{scanRef,doorId:room.door_id});
+    } else {
+      visit.doorEvidence = "attendance";
+    }
+    data.checkIns = [...visits, visit];
     data.checkedInAt = now;
     data.checkedOutAt = null;
     status = "checked_in";
   }
   const result = await db.prepare("UPDATE bookings SET data=?,status=?,claim=0,version=version+1 WHERE id=? AND version=? AND claim=?").bind(JSON.stringify(data),status,id,row.version,checkout ? 0 : now).run();
   if (!result.meta.changes) conflict();
+}
+
+async function unlockDoor(doorId,key,scanRef) {
+    let ok = false;
+    try {
+      const resp = await fetch("https://seyven-demo.pages.dev/api/doors/" + doorId + "/unlock", {
+        method:"POST", redirect:"manual", headers:{ "X-API-Key":key, "X-Campus-Scan":scanRef }, signal:AbortSignal.timeout(5000),
+      });
+      const result = await resp.json();
+      ok = resp.ok && result.id === doorId && result.locked === false && result.remainingMs > 0;
+    } catch { /* A timeout leaves the claim in place until the unlock pulse expires. */ }
+    if (!ok) reject("Seyven belum mengonfirmasi unlock. Coba lagi setelah 30 detik.", 502);
 }
 
 async function documentResponse(request, db, user, id) {
@@ -202,6 +244,11 @@ export async function onRequest({ request, env }) {
       const {qr} = await request.json();
       const room = await db.prepare("SELECT id FROM rooms WHERE qr=?").bind(qr || "").first();
       if (!room) reject("QR ruangan tidak dikenali.",404);
+      return json(room);
+    } else if (post && path === "participant-qr") {
+      const { id } = await request.json();
+      const room = await db.prepare("SELECT r.qr FROM bookings b JOIN rooms r ON r.id=b.room WHERE b.id=? AND b.owner=? AND b.status IN ('approved','checked_in')").bind(id,user.id).first();
+      if (!room) reject("QR peserta hanya tersedia untuk peminjam dengan pengajuan disetujui.",403);
       return json(room);
     } else if (path === "room-qr" && privileged(user)) {
       if (post) {

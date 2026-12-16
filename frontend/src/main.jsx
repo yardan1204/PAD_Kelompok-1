@@ -40,7 +40,7 @@ import { CatalogProvider, useCatalog } from "./Catalog";
 import { ResourceList, ResourceForm } from "./Management.jsx";
 import { ScheduleForm } from "./AcademicSchedule";
 import { AdminDashboard, UtilizationReport } from "./Dashboards";
-import { Access, RoomQR } from "./RoomQR";
+import { Access, RoomQR, ParticipantQR } from "./RoomQR";
 import { Profile } from "./Profile";
 import { BankVerification } from "./BankVerification";
 import { BorrowerDashboard } from "./BorrowerDashboard";
@@ -1239,6 +1239,7 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
                 <Link className="cs-btn cs-btn-primary w-full" to="/scan">
                   Pindai QR
                 </Link>
+                <ParticipantQR key={booking.id} bookingId={booking.id} localToken={bookedRoom?.token} />
                 {!serverMode && <><p className="cs-caption">Kode cadangan</p><code className="cs-code">{booking.id}</code></>}
               </section>
             )}

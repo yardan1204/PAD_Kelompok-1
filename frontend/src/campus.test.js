@@ -19,6 +19,17 @@ test('pengajuan boleh dimulai saat jadwal sebelumnya selesai', () => {
   assert.match(checkBooking({ ...booking, start: '18:29' }, room, [], now), /jadwal kuliah/)
 })
 
+test('check-in mengikuti jam harian WIB, termasuk awal dan sebelum akhir', () => {
+  const range = { ...booking, endDate: '2026-12-17' }
+  const accepts = time => withinCheckInWindow(range, Date.parse(time + '+07:00'))
+  assert.equal(accepts('2026-12-15T18:29:59'), false)
+  assert.equal(accepts('2026-12-15T18:30:00'), true)
+  assert.equal(accepts('2026-12-16T19:29:59'), true)
+  assert.equal(accepts('2026-12-16T19:30:00'), false)
+  assert.equal(accepts('2026-12-17T01:00:00'), false)
+  assert.equal(accepts('2026-12-18T18:30:00'), false)
+})
+
 test('pengajuan sendiri dapat diubah dan bentrok dengan pengajuan aktif lain ditolak', () => {
   assert.equal(checkBooking(booking, room, [{ ...booking, status: 'pending' }], now), '')
   assert.match(checkBooking(booking, room, [{ ...booking, id: 'other', status: 'approved' }], now), /peminjaman lain/)
