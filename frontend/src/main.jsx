@@ -32,6 +32,7 @@ import {
 } from "./campus.js";
 import { Layout, Login, PageHeading } from "./Layout";
 import { RoomCatalog, RoomDetails } from "./Rooms";
+import { BookingAvailability } from "./BookingAvailability";
 import { FacilityReports } from "./FacilityReports";
 import { Scan } from "./Scan";
 import { useOperations } from "./Operations.jsx";
@@ -47,7 +48,6 @@ import { BorrowerDashboard } from "./BorrowerDashboard";
 import { isBorrowerPage, isSuperAdminPage } from "./navigation";
 import {
   accountRole,
-  accountRoleLabels,
   isBorrower,
   ownsBooking,
   passwordHash,
@@ -714,6 +714,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
   const navigate = useNavigate();
   const existing = bookings.find((item) => item.id === id);
   const borrower = isBorrower(account);
+  const [fileNames, setFileNames] = useState([]);
   const [saving, setSaving] = useState(false);
   const [values, setValues] = useState(
     () =>
@@ -794,9 +795,13 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
       notify("Unggah satu surat peminjaman dalam format PDF.", "error");
       return;
     }
-    if (!borrower && (files.some(file => !documentTypes.includes(file.type)) ||
+    if (borrower && files.length && (files[0].size > 10 * 1024 * 1024 || !files[0].name.toLowerCase().endsWith(".pdf"))) {
+      notify("Pilih satu file PDF dengan ukuran maksimal 10 MB.", "error");
+      return;
+    }
+    if (!borrower && (files.length > 5 || files.some(file => !documentTypes.includes(file.type)) ||
         files.reduce((total, file) => total + file.size, 0) > 1024 * 1024)) {
-      notify("Pilih dokumen PDF, JPG, atau PNG dengan ukuran total maksimal 1 MB.", "error");
+      notify("Pilih hingga 5 dokumen PDF, JPG, atau PNG dengan ukuran total maksimal 1 MB.", "error");
       return;
     }
     setSaving(true);
@@ -842,7 +847,6 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
     <div className="booking-editor">
       <PageHeading
         title={title}
-        description="Pengajuan berstatus Menunggu persetujuan sampai diverifikasi pengelola ruang. Kolom bertanda * wajib diisi."
       >
         {mode !== "room" && (
           <BackLink to={backTo}>
@@ -852,26 +856,6 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
       </PageHeading>
       <section>
         <form className="cs-card cs-card-body booking-form" onSubmit={submit}>
-          {!borrower && <fieldset className="cs-fieldset">
-            <legend className="cs-legend">Data Pemohon</legend>
-            <dl className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <dt className="cs-form-label">Nama Pemohon</dt>
-                <dd>
-                  {existing
-                    ? (existing.requester ?? "Pemohon lama")
-                    : account.name}
-                </dd>
-              </div>
-              <div>
-                <dt className="cs-form-label">Peran</dt>
-                <dd>{accountRoleLabels[accountRole(account)]}</dd>
-              </div>
-            </dl>
-            <p className="cs-form-hint mt-2">
-              Diambil otomatis dari akun yang sedang login.
-            </p>
-          </fieldset>}
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Ruang &amp; Peserta</legend>
             <div className="grid gap-5 sm:grid-cols-3">
@@ -928,7 +912,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                   value={values.endDate || values.date} onChange={setField("endDate")} />
               </label>
               <label className="cs-form-label">
-                Jam mulai setiap hari *
+                Jam mulai *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -938,7 +922,7 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
               <label className="cs-form-label">
-                Jam selesai setiap hari *
+                Jam selesai *
                 <input
                   className="cs-form-control"
                   type="time"
@@ -948,6 +932,8 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
                 />
               </label>
             </div>
+            <BookingAvailability room={room} values={values} bookings={bookings} schedules={schedules}
+              onChoose={(start,end) => setValues(old => ({...old,start,end}))} />
           </fieldset>
           {borrower && <>
             <fieldset className="cs-fieldset space-y-3">
@@ -1025,16 +1011,23 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
           </fieldset>
           <fieldset className="cs-fieldset">
             <legend className="cs-legend">Dokumen pendukung</legend>
-            {borrower && <a className="cs-btn cs-btn-secondary cs-btn-sm mb-3"
-              href={import.meta.env.BASE_URL + "documents/template-surat-peminjaman-ruangan.docx"} download>
-              Unduh Template Surat Peminjaman (Word)
-            </a>}
-            <label className="cs-form-label">
-              {borrower ? "Unggah Surat Peminjaman *" : "Unggah dokumen"}
-              <input className="cs-form-control" type="file" name="documents" multiple={!borrower}
-                accept={borrower ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png"} />
-            </label>
-            <p className="cs-caption">{borrower ? "Isi template, simpan sebagai PDF, lalu unggah 1 file maksimal 10 MB." : "PDF, JPG, atau PNG. Ukuran total maksimal 1 MB."}</p>
+            <div className="booking-section-row">
+              <p className="cs-form-label">{borrower ? "Surat peminjaman *" : "Lampiran (opsional)"}</p>
+              <a className="cs-btn cs-btn-secondary cs-btn-sm" href={import.meta.env.BASE_URL + "documents/template-surat-peminjaman-ruangan.docx"} download>Unduh template Word</a>
+            </div>
+            <div className="booking-attachment">
+              <label className="booking-file-picker cs-btn cs-btn-secondary cs-btn-sm">
+                Pilih {borrower ? "surat" : "dokumen"}
+                <input className="sr-only" type="file" name="documents" multiple={!borrower}
+                  aria-describedby="booking-document-help"
+                  accept={borrower ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png"}
+                  onChange={event => setFileNames(Array.from(event.target.files, file => file.name))} />
+              </label>
+              <span aria-live="polite">{fileNames.length ? fileNames.join(", ") : "Belum ada file dipilih"}</span>
+            </div>
+            <p id="booking-document-help" className="cs-caption">{borrower
+              ? "Isi template surat, simpan sebagai PDF, lalu unggah satu file dengan ukuran maksimal 10 MB."
+              : "Pilih hingga 5 file PDF, JPG, atau PNG dengan ukuran total maksimal 1 MB."}</p>
             {borrower && <p className="cs-caption">Setelah mengajukan, hubungi layanan laboratorium melalui <a className="cs-link" href="https://linktr.ee/labfri" target="_blank" rel="noreferrer">informasi layanan Lab FRI</a>.</p>}
             {existing?.documents?.length > 0 && <p className="cs-caption">
               Dokumen tersimpan: {existing.documents.map(doc => doc.name).join(", ")}. Unggahan baru menggantikan dokumen tersebut.

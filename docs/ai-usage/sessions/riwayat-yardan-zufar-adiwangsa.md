@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 08:32:35 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 08:38:23 +00:00
 
 ---
 
@@ -5458,4 +5458,42 @@ Diff stat:
  frontend/src/main.jsx       |  17 +-
  frontend/src/navigation.js  |   2 +-
  4 files changed, 7 insertions(+), 636 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-083823 — 2026-12-16 08:38:23 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Jadikan jadwal harian sebagai tampilan awal dan perjelas pengajuan booking
+
+### Prompt Asli
+> Default jadwal Admin dan mahasiswa ke harian, hapus pengantar serta ringkasan pemohon, sederhanakan label waktu, tampilkan bentrok dan slot kosong, serta rapikan unggahan dokumen dan tambahkan tombol template.
+
+### Output / Respons AI
+Komponen kalender dan ketersediaan, formulir, aturan pemeriksaan konflik, serta CSS.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Kalender membuka tampilan mingguan, bentrok hanya diberitahukan saat mengirim, dan tombol template hanya tersedia bagi peminjam.
+- **Pekerjaan AI**: Gunakan mode harian secara default, tampilkan jadwal dan slot kosong yang sama pada seluruh tanggal, pakai data konflik yang sama dengan validasi pengajuan, dan perbarui panel dokumen.
+- **After (Kondisi Akhir)**: Pengguna dapat melihat pemakaian ruangan, memilih rentang tersedia, mengunduh template Word, dan melihat nama lampiran sebelum mengirim.
+- **Pengujian**: 20 tes Node lulus, build Vite berhasil, dan uji Edge meliputi pergantian tampilan, konflik hari kedua, pemilihan slot, kontrol unggah, serta unduhan Word untuk alur peminjam dan pengelola.
+
+### File Terdampak
+```text
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/campus.js
+M	frontend/src/design/admin.css
+M	frontend/src/main.jsx
+Untracked:
+frontend/src/BookingAvailability.jsx
+```
+Diff stat:
+```text
+ frontend/src/BookingRoom.jsx  | 17 ++++++-----
+ frontend/src/campus.js        | 27 +++++++++++-------
+ frontend/src/design/admin.css | 29 +++++++++++++++----
+ frontend/src/main.jsx         | 65 +++++++++++++++++++------------------------
+ 4 files changed, 77 insertions(+), 61 deletions(-)
 ```

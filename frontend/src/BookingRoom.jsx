@@ -554,7 +554,7 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
     Number.isFinite(Date.parse(dateParam + "T00:00:00+07:00"))
       ? dateParam
       : today;
-  const weekly = params.get("view") !== "day";
+  const weekly = params.get("view") === "week";
   const weekStart = startOfWeek(day);
   const currentWeek = startOfWeek(today);
   const weekDays = Array.from({ length: 7 }, (_, index) =>
@@ -570,9 +570,8 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
   const room =
     visibleRooms.find(({ id }) => id === params.get("ruang")) ??
     visibleRooms[0];
-  const visibleRoomIds = new Set(
-    (weekly && room ? [room] : visibleRooms).map(({ id }) => id),
-  );
+  const shownRooms = room && (weekly || room.id === params.get("ruang")) ? [room] : visibleRooms;
+  const visibleRoomIds = new Set(shownRooms.map(({ id }) => id));
   const eventsByRoom = new Map();
   const events = [
     ...(weekly ? weekDays : [day]).flatMap((date) =>
@@ -599,7 +598,7 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
     .map(({ id, name }) => ({
       id,
       name,
-      rooms: visibleRooms.filter((room) => room.buildingId === id),
+      rooms: shownRooms.filter((room) => room.buildingId === id),
     }))
     .filter((group) => group.rooms.length);
   const bookingLink = (roomId, date, times) =>
@@ -652,7 +651,7 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
         <h1 id="booking-room-title">{readOnly ? "Jadwal Ruangan" : "Booking Ruangan"}</h1>
         {!readOnly && <Link
           className="cs-btn cs-btn-primary"
-          to={bookingLink(weekly ? room?.id : undefined, requestDate)}
+          to={bookingLink(weekly || params.has("ruang") ? room?.id : undefined, requestDate)}
         >
           Ajukan Booking
         </Link>}
@@ -718,7 +717,7 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
           <div className="booking-timeline-actions">
             <Link
               className="cs-btn cs-btn-secondary"
-              to={{ search: weekly ? "" : "?view=day" }}
+              to={{ search: weekly ? "?view=week" : "" }}
               onClick={() => setSelectedRange(null)}
               aria-label="Reset filter"
               title="Reset filter"
@@ -793,14 +792,14 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
             <button
               type="button"
               aria-pressed={weekly}
-              onClick={() => updateFilter("view", "")}
+              onClick={() => updateFilter("view", "week")}
             >
               Mingguan
             </button>
             <button
               type="button"
               aria-pressed={!weekly}
-              onClick={() => updateFilter("view", "day")}
+              onClick={() => updateFilter("view", "")}
             >
               Harian
             </button>

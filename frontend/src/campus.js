@@ -134,6 +134,19 @@ export const statusLabels = {
   completed: 'Selesai',
 }
 
+export function roomCommitments(roomId, date, bookings, changes, excludeId) {
+  if (isSunday(date)) return [{ start: '00:00', end: '24:00', title: 'Tutup hari Minggu', reason: 'Booking ruangan tidak tersedia pada hari Minggu.' }]
+  return [
+    ...roomClosures(date).filter(e => e.roomId === roomId)
+      .map(e => ({ ...e, title: 'Ruangan tutup', reason: 'Ruangan tutup pada waktu tersebut.' })),
+    ...schedulesForDay(date, changes).filter(e => e.roomId === roomId)
+      .map(e => ({ ...e, reason: 'Jam tersebut berbenturan dengan jadwal kuliah.' })),
+    ...bookings.filter(b => b.roomId === roomId && (!excludeId || b.id !== excludeId) &&
+      ['approved','pending','checked_in'].includes(b.status) && bookingIncludesDate(b, date))
+      .map(b => ({ ...b, reason: 'Jam tersebut berbenturan dengan peminjaman lain.' })),
+  ].sort((a,b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end))
+}
+
 export function checkBooking(booking, room, bookings, now = new Date(), changes = []) {
   if (!room || room.status !== 'available') return 'Ruangan sedang tidak dapat dipinjam.'
   if (!booking.title.trim()) return 'Isi nama kegiatan.'
@@ -151,17 +164,11 @@ export function checkBooking(booking, room, bookings, now = new Date(), changes 
     return `Jumlah peserta harus antara 1 dan ${room.capacity}.`
   }
 
-  const overlaps = (event) => event.roomId === room.id
-    && event.start < booking.end && booking.start < event.end
+  if (last - Date.parse(booking.date + 'T00:00:00Z') > 366 * 86400000) return 'Rentang peminjaman maksimal 366 hari antara tanggal mulai dan selesai.'
   for (let date = booking.date; date <= endDate; date = addDays(date, 1)) {
-    if (isSunday(date)) return 'Booking ruangan tidak tersedia pada hari Minggu.'
-    if (roomClosures(date).some(overlaps)) return 'Ruangan tutup pada waktu tersebut.'
-    if (schedulesForDay(date, changes).some(overlaps)) return 'Jam tersebut berbenturan dengan jadwal kuliah.'
-  }
-  if (bookings.some((item) => item.id !== booking.id &&
-    item.date <= endDate && (item.endDate || item.date) >= booking.date &&
-    ['approved', 'pending', 'checked_in'].includes(item.status) && overlaps(item))) {
-    return 'Jam tersebut berbenturan dengan peminjaman lain.'
+    const clash = roomCommitments(room.id, date, bookings, changes, booking.id)
+      .find(event => event.start < booking.end && booking.start < event.end)
+    if (clash) return clash.reason + ' ' + displayDate(date) + ' · ' + clash.start + '–' + clash.end + ' WIB.'
   }
   return ''
 }
