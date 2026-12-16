@@ -1,5 +1,6 @@
 import { bookingCheckIns, checkBooking, dateKey, withinCheckInWindow } from "../../src/campus.js";
 import { accountIdForLogin } from "../../src/loginNames.js";
+import { attachDoorEvidence } from "../../functions-support/door-evidence.js";
 
 const json = (body, status = 200, headers = {}) => Response.json(body, {
   status, headers: { "Cache-Control": "private, no-store", ...headers },
@@ -40,14 +41,16 @@ async function login(request, db) {
 function bookingData(row) {
   return { ...JSON.parse(row.data), id: row.id, requesterId: row.owner, roomId: row.room, status: row.status, version: row.version };
 }
-async function list(db, user) {
+async function list(db, user, log) {
   const { results } = await db.prepare("SELECT * FROM bookings ORDER BY rowid DESC").all();
-  return results.flatMap(row => {
+  const visible = results.flatMap(row => {
     const b = bookingData(row);
     if (privileged(user) || row.owner === user.id) return [b];
     if (!["approved", "pending", "checked_in"].includes(row.status)) return [];
     return [{ id: b.id, roomId: row.room, status: row.status, date: b.date, endDate: b.endDate, start: b.start, end: b.end, title: "Ruangan dipesan", requesterId: "reserved" }];
   });
+  await attachDoorEvidence(visible, log);
+  return visible;
 }
 const conflict = () => reject("Data peminjaman telah berubah atau jadwal bertabrakan. Muat ulang daftar.", 409);
 async function bookingMutation(db, user, input) {
@@ -127,15 +130,16 @@ async function scan(db, env, user, { id, qr, checkout }) {
     const claim = await db.prepare("UPDATE bookings SET claim=? WHERE id=? AND status='approved' AND version=? AND claim<? AND NOT EXISTS (SELECT 1 FROM bookings WHERE owner=? AND id<>? AND (status='checked_in' OR claim>0))").bind(now,id,row.version,now-30000,user.id,id).run();
     if (!claim.meta.changes) conflict();
     let ok = false;
+    const scanRef = crypto.randomUUID();
     try {
       const resp = await fetch("https://seyven-demo.pages.dev/api/doors/" + room.door_id + "/unlock", {
-        method:"POST", redirect:"manual", headers:{ "X-API-Key":key }, signal:AbortSignal.timeout(5000),
+        method:"POST", redirect:"manual", headers:{ "X-API-Key":key, "X-Campus-Scan":scanRef }, signal:AbortSignal.timeout(5000),
       });
       const result = await resp.json();
       ok = resp.ok && result.id === room.door_id && result.locked === false && result.remainingMs > 0;
     } catch { /* A timeout leaves the claim in place until the unlock pulse expires. */ }
     if (!ok) reject("Seyven belum mengonfirmasi unlock. Coba lagi setelah 30 detik.", 502);
-    data.checkIns = [...visits, { date:dateKey(new Date(now)), checkedInAt:now }];
+    data.checkIns = [...visits, { date:dateKey(new Date(now)), checkedInAt:now, scanRef, doorId:room.door_id }];
     data.checkedInAt = now;
     data.checkedOutAt = null;
     status = "checked_in";
@@ -189,7 +193,7 @@ export async function onRequest({ request, env }) {
       await db.prepare("DELETE FROM sessions WHERE token=?").bind(hash).run();
       return json({ok:true},200,{"Set-Cookie":cookie+"=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0"});
     }
-    if (request.method === "GET" && path === "session") return json({user, bookings:await list(db,user)});
+    if (request.method === "GET" && path === "session") return json({user, bookings:await list(db,user,env.SEYVEN_LOG)});
     if (path.startsWith("documents/") || path === "documents") return await documentResponse(request,db,user,path.split("/")[1]);
     if (post && path === "bookings") await bookingMutation(db,user,await request.json());
     else if (post && path === "scan") await scan(db,env,user,await request.json());
@@ -205,7 +209,7 @@ export async function onRequest({ request, env }) {
       } else if (request.method !== "GET") reject("Metode tidak tersedia.",405);
       return json((await db.prepare("SELECT id,qr FROM rooms").all()).results);
     } else reject("Layanan tidak ditemukan.",404);
-    return json({ bookings:await list(db,user) });
+    return json({ bookings:await list(db,user,env.SEYVEN_LOG) });
   } catch (error) {
     return error instanceof Response ? error : json({error:"Layanan Campus Space gagal memproses permintaan."},500);
   }

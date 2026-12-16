@@ -107,7 +107,7 @@ export function Scan({ bookings, account, onChange, onServerScan, kampusku = fal
     try {
       if (serverMode) {
         await onServerScan({ id:booking.id, qr:key, checkout:out });
-        const text = out ? "Check-out berhasil dicatat." : "Seyven mengonfirmasi pintu terbuka. Check-in tercatat.";
+        const text = out ? "Check-out berhasil dicatat." : "Check-in tercatat. Tekan Buka gagang pada simulator Seyven selama kunci terbuka.";
         setMessage(text);
         notify(text);
         return;

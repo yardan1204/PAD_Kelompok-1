@@ -18,7 +18,7 @@ import {
   startOfWeek,
   statusLabels,
 } from "./campus";
-import { periodUtilization } from "./operations";
+import { evidenceLabels, localTime, periodUtilization, usageDuration } from "./operations";
 import { Field, GridTable, Panel, Metrics } from "./ManagementUI";
 import { RoomOccupancy } from "./RoomOccupancy";
 import { PageHeading } from "./Layout";
@@ -120,7 +120,7 @@ const fmt = (n) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 export function UtilizationReport({ ops, bookings }) {
   const { rooms, schedules } = useCatalog();
   const week = startOfWeek(dateKey());
-  const [range, setRange] = useState([week, addDays(week, 4)]);
+  const [range, setRange] = useState([week, addDays(week, 6)]);
   const rows = rooms.map((room) => ({
     ...room,
     ...periodUtilization(
@@ -137,6 +137,7 @@ export function UtilizationReport({ ops, bookings }) {
       .filter((r) => r.status === "available")
       .reduce((v, r) => v + r[key], 0);
   const available = sum("available");
+  const sessions = rows.flatMap(room => room.sessions.map(s => ({...s, room}))).sort((a,b) => b.start-a.start);
   const low = rows.filter((r) => r.category === "Underutilized"),
     high = rows.filter((r) => r.category === "Overutilized");
   return (
@@ -194,11 +195,11 @@ export function UtilizationReport({ ops, bookings }) {
               rows.filter((r) => r.status === "available").length,
             ],
             [CalendarDays, "Jam terjadwal", fmt(sum("scheduled")), "purple"],
-            [Timer, "Jam pemakaian aktual", fmt(sum("actual")), "green"],
+            [Timer, "Pemakaian aktual", usageDuration(sum("actual") * 3600000), "green"],
             [
               Activity,
               "Utilisasi aktual",
-              available ? fmt((sum("actual") / available) * 100) + "%" : "—",
+              available ? fmt((sum("operatingActual") / available) * 100) + "%" : "—",
               "amber",
             ],
           ]}
@@ -224,11 +225,24 @@ export function UtilizationReport({ ops, bookings }) {
                 </td>
                 <td>{r.status === "maintenance" ? "—" : fmt(r.available)}</td>
                 <td>{fmt(r.scheduled)} j</td>
-                <td>{fmt(r.actual)} j</td>
+                <td>{usageDuration(r.actual * 3600000)}</td>
                 <td>{r.rate == null ? "—" : fmt(r.rate) + "%"}</td>
                 <td>{r.category}</td>
               </tr>
             ))}
+          </GridTable>
+        </Panel>
+        <Panel title="Sesi pemakaian dan ghost booking">
+          <GridTable columns={["Ruangan", "Pengajuan", "Check-in pertama (WIB)", "Check-out terakhir (WIB)", "Log gagang", "Pemakaian aktual"]}
+            empty={!sessions.length && "Belum ada sesi pemakaian pada periode ini."}>
+            {sessions.map(s => <tr key={s.room.id + "/" + s.key}>
+              <td>{s.room.code}</td>
+              <td>{s.booking ? <Link className="cs-link" to={"/peminjaman/" + s.booking.id}>{s.booking.title}</Link> : "Absensi"}</td>
+              <td>{localTime(s.start)}</td><td>{s.end ? localTime(s.end) : "Belum check-out"}</td>
+              <td>{evidenceLabels[s.evidence]}{s.openedAt && <small className="block">{localTime(s.openedAt)}</small>}</td>
+              <td>{s.evidence === "ghost" ? "0 detik" : ["opened","attendance"].includes(s.evidence)
+                ? usageDuration((s.end ?? ops.now)-s.start) : "—"}</td>
+            </tr>)}
           </GridTable>
         </Panel>
         <Panel title="Rekomendasi keputusan">
@@ -255,9 +269,9 @@ export function UtilizationReport({ ops, bookings }) {
               </p>
             )}
             <p className="cs-form-hint">
-              Perhitungan mencakup jam operasional yang sudah berlalu,
-              Senin–Jumat pukul 07.00–17.00 WIB. Interval pemakaian yang tumpang
-              tindih dihitung satu kali.
+              Durasi sesi dihitung dari check-in pertama sampai check-out terakhir. Sesi aktif memakai waktu berjalan.
+              Persentase utilisasi memakai jam operasional Senin–Jumat pukul 07.00–17.00 WIB.
+              Scan tanpa log pembukaan gagang dalam lima detik akses Seyven tercatat sebagai ghost booking.
             </p>
           </div>
         </Panel>

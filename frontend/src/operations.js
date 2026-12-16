@@ -42,7 +42,8 @@ function events(roomId, date, bookings, schedules) {
   ].filter((b) => b.roomId === roomId);
 }
 export function liveStatus(room, visits, bookings, now, schedules) {
-  if (bookings.some((b) => b.roomId === room.id && b.status === "checked_in"))
+  if (bookings.some((b) => b.roomId === room.id && b.status === "checked_in" &&
+    bookingCheckIns(b).some(v => !v.checkedOutAt && v.doorEvidence === "opened")))
     return "occupied";
   if (visits.some((v) => v.roomId === room.id && !v.out)) return "occupied";
   if (room.status === "maintenance") return "maintenance";
@@ -55,6 +56,49 @@ export function liveStatus(room, visits, bookings, now, schedules) {
     ? "booked"
     : "available";
 }
+export function roomUsageSessions(roomId, visits, bookings) {
+  const sessions = new Map();
+  function record(key, booking, start, end, evidence, openedAt) {
+    const group = sessions.get(key);
+    if (!group) {
+      sessions.set(key,{ key, booking, start, end, evidence, openedAt });
+      return;
+    }
+    group.start = Math.min(group.start,start);
+    group.end = group.end == null || end == null ? null : Math.max(group.end,end);
+    if (openedAt != null) group.openedAt = Math.min(group.openedAt ?? Infinity, openedAt);
+  }
+  const roomBookings = bookings.filter(b => b.roomId === roomId);
+  for (const booking of roomBookings) {
+    for (const visit of bookingCheckIns(booking)) {
+      const evidence = visit.doorEvidence ?? "unknown";
+      const day = dateKey(new Date(visit.checkedInAt));
+      const key = evidence === "opened" ? booking.id + "/" + day : booking.id + "/" + visit.checkedInAt;
+      record(key, booking, visit.checkedInAt, visit.checkedOutAt, evidence, visit.handleOpenedAt);
+    }
+  }
+  for (const visit of visits.filter(v => v.roomId === roomId)) {
+    const day = dateKey(new Date(visit.in));
+    const matched = roomBookings.filter(b => bookingIncludesDate(b, day) &&
+      b.start && b.end && visit.in >= at(day,b.start) && visit.in < at(day,b.end) &&
+      bookingCheckIns(b).some(v => v.date === day && v.doorEvidence === "opened"));
+    const booking = matched.length === 1 ? matched[0] : null;
+    record((booking?.id ?? "attendance") + "/" + day, booking, visit.in, visit.out,
+      booking ? "opened" : "attendance");
+  }
+  return [...sessions.values()];
+}
+
+export function usageDuration(ms) {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60;
+  return [hours && hours + " jam", minutes && minutes + " menit", (seconds % 60 || (!hours && !minutes)) && (seconds % 60) + " detik"].filter(Boolean).join(" ");
+}
+
+export const evidenceLabels = {
+  opened: "Gagang dibuka", ghost: "Ghost booking", waiting: "Menunggu gagang",
+  unknown: "Log belum terverifikasi", attendance: "Absensi manual",
+};
 function union(intervals, min, max) {
   let total = 0,
     cursor = min;
@@ -71,7 +115,7 @@ export function utilization(room, visits, bookings, day, now, schedules) {
     visits,
     bookings,
     week,
-    addDays(week, 4),
+    addDays(week, 6),
     now,
     schedules,
   );
@@ -87,16 +131,16 @@ export function periodUtilization(
   schedules,
 ) {
   let available = 0,
-    actual = 0,
+    operatingActual = 0,
     scheduled = 0;
-  const intervals = visits
-    .filter((v) => v.roomId === room.id)
-    .map((v) => [v.in, v.out ?? now])
-    .concat(
-      bookings
-        .filter((b) => b.roomId === room.id)
-        .flatMap(b => bookingCheckIns(b).map(visit => [visit.checkedInAt, visit.checkedOutAt ?? now])),
-    );
+  const firstMs = at(first,"00:00"), lastMs = Math.min(at(addDays(last,1),"00:00"),now);
+  const sessions = roomUsageSessions(room.id, visits, bookings).filter(s => {
+    const counted = s.evidence === "opened" || s.evidence === "attendance";
+    const end = s.end ?? (counted ? now : s.start);
+    return s.start <= lastMs && dateKey(new Date(s.start)) <= last && end >= firstMs;
+  });
+  const intervals = sessions.filter(s => ["opened","attendance"].includes(s.evidence)).map(s => [s.start,s.end ?? now]);
+  const actual = union([...intervals],firstMs,lastMs);
   const lastElapsed = dateKey(new Date(now));
   for (
     let date = first;
@@ -109,7 +153,7 @@ export function periodUtilization(
       end = Math.min(at(date, "17:00"), now);
     if (end <= start) continue;
     available += end - start;
-    actual += union([...intervals], start, end);
+    operatingActual += union([...intervals], start, end);
     scheduled += union(
       events(room.id, date, bookings, schedules).map(span),
       start,
@@ -118,9 +162,11 @@ export function periodUtilization(
   }
   const rate =
     available && room.status !== "maintenance"
-      ? (actual / available) * 100
+      ? (operatingActual / available) * 100
       : null;
   return {
+    sessions,
+    operatingActual: operatingActual / hour,
     actual: actual / hour,
     scheduled: scheduled / hour,
     available: available / hour,

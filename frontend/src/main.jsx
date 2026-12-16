@@ -55,7 +55,7 @@ import {
   resources,
 } from "./management";
 import { confirmAction, notify } from "./alerts";
-import { localTime } from "./operations";
+import { evidenceLabels, localTime } from "./operations";
 import { Metrics } from "./ManagementUI";
 import { storeBookingLetter, readBookingLetter, removeBookingLetter } from "./bookingDocuments.js";
 import { DataTable } from "./DataTable";
@@ -101,6 +101,30 @@ function App() {
     ...catalog.users.find(u => u.id === remoteUser.id), ...remoteUser,
   } : localAccount;
   const [bookings, setBookings] = useState(() => serverMode ? [] : loadBookings());
+  const needsDoorLog = serverMode && bookings.some(b => b.checkIns?.some(v =>
+    v.scanRef && ["waiting","unknown"].includes(v.doorEvidence)));
+  useEffect(() => {
+    if (!needsDoorLog) return;
+    let closed = false, timer;
+    async function syncEvidence() {
+      try {
+        const data = await api("session");
+        if (closed) return;
+        const evidence = new Map(data.bookings.flatMap(b => (b.checkIns || [])
+          .filter(v => v.scanRef).map(v => [v.scanRef, v])));
+        setBookings(current => current.map(b => !b.checkIns ? b : { ...b,
+          checkIns: b.checkIns.map(v => {
+            const entry = evidence.get(v.scanRef);
+            return entry && entry.checkedOutAt === v.checkedOutAt
+              ? { ...v, doorEvidence:entry.doorEvidence, handleOpenedAt:entry.handleOpenedAt } : v;
+          }),
+        }));
+      } catch { /* Keep the last observation until the log can be read again. */ }
+      finally { if (!closed) timer = setTimeout(syncEvidence,15000); }
+    }
+    timer = setTimeout(syncEvidence,5500);
+    return () => { closed = true; clearTimeout(timer); };
+  }, [needsDoorLog, remoteUser?.id]);
   async function refreshSession() {
     const data = await api("session");
     setRemoteUser(data.user);
@@ -1121,6 +1145,10 @@ function BookingDetails({ bookings, onChange, account, slaHours, history = false
               })}
             </ol>
             {booking.decidedAt && <p className="cs-caption">Keputusan pengelola · {localTime(booking.decidedAt)} WIB</p>}
+            {booking.checkIns?.map(v => <p key={v.checkedInAt} className="cs-caption">
+              Scan {localTime(v.checkedInAt)} WIB · {evidenceLabels[v.doorEvidence ?? "unknown"]}
+              {v.handleOpenedAt && " · " + localTime(v.handleOpenedAt) + " WIB"}
+            </p>)}
           </section>
           <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Catatan pengelola</h2>

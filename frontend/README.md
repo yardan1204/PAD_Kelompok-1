@@ -22,7 +22,9 @@ Provisioning mengambil `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `SEYVEN_
 
 Di Dashboard, pilih **Absensi** untuk mencatat ID dan nama per orang, lalu checkout dengan ID yang sama. Ruang menjadi occupied selama ada peserta di dalam. Ruang dengan jadwal aktif tanpa peserta tercatat menjadi booked. Perawatan ditandai tersendiri.
 
-Utilisasi membandingkan gabungan interval pemakaian dengan gabungan interval jadwal, terhadap jam tersedia Senin–Jumat pukul 07.00–17.00 WIB. Minggu berjalan hanya mencakup waktu yang telah berlalu. Durasi beberapa peserta yang hadir bersama dihitung sekali. SLA awal 24 jam kalender dapat diubah untuk pengajuan berikutnya pada tab Approval & SLA. Persetujuan dan penolakan menyimpan waktu keputusan.
+Pemakaian dihitung dari check-in pertama sampai check-out terakhir per peminjaman dan hari. Sesi aktif memakai waktu berjalan. Persentase utilisasi memakai jam tersedia Senin–Jumat pukul 07.00–17.00 WIB. Untuk sesi QR, tekan **Buka gagang** pada simulator selama jendela unlock lima detik. Campus Space mencocokkan ID scan dan pintu pada log Seyven. Scan tanpa pembukaan gagang setelah jendela berakhir tercatat sebagai ghost booking dengan durasi aktual nol. Log yang belum tersedia ditandai belum terverifikasi.
+
+SLA awal 24 jam kalender dapat diubah untuk pengajuan berikutnya pada tab Approval & SLA. Persetujuan dan penolakan menyimpan waktu keputusan.
 
 ## Pembacaan meter
 

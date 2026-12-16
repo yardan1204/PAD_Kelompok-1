@@ -6,6 +6,10 @@
     "binding": "DB",
     "database_name": "campus-space-booking",
     "database_id": "a1744129-9803-42f8-b07b-75849ac53e9d"
+  }, {
+    "binding": "SEYVEN_LOG",
+    "database_name": "seyven-rooms",
+    "database_id": "3c33fcb5-600c-4d6d-994b-31a639e1933b"
   }],
   "env": { "preview": { "d1_databases": [] } }
 }

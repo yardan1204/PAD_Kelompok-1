@@ -81,7 +81,7 @@ function WeeklyUsage({
   const first = startOfWeek(week);
   const shortDate = (date) =>
     displayDate(date, { day: "numeric", month: "short" });
-  const days = ["Sen", "Sel", "Rab", "Kam", "Jum"].map((label, i) => {
+  const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((label, i) => {
     const date = addDays(first, i);
     let scheduled = 0,
       actual = 0;
@@ -116,7 +116,7 @@ function WeeklyUsage({
             <ChevronLeft size={16} />
           </button>
           <label>
-            {shortDate(first)} – {shortDate(addDays(first, 4))}
+            {shortDate(first)} – {shortDate(addDays(first, 6))}
             <input
               aria-label="Minggu yang memuat tanggal"
               type="date"

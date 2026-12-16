@@ -92,7 +92,7 @@ test("laporan menggabungkan jam QR dan absensi, serta melewati akhir pekan", () 
   const start = Date.parse("2026-12-11T08:00:00+07:00"),
     end = start + 7200000;
   const booking = { roomId: room.id, status: "checked_in", checkedInAt: start };
-  assert.equal(liveStatus(room, [], [booking], start), "occupied");
+  assert.notEqual(liveStatus(room, [], [booking], start), "occupied");
   const stats = periodUtilization(
     room,
     [{ roomId: room.id, in: start, out: end }],
