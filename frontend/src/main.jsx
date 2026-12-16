@@ -130,22 +130,40 @@ function App() {
     setBookings(data.bookings);
   }
   const location = useLocation();
+  const calendarPage = ["/jadwal", "/schedules", "/booking-ruangan", "/dashboard/admin"].includes(location.pathname)
+    ? location.pathname : "";
   useEffect(() => {
     if (serverMode) {
-      const refresh = () => refreshSession().then(() => setServiceError("")).catch(err => {
-        if (err.status === 401) { setRemoteUser(null); setBookings([]); setServiceError(""); }
-        else setServiceError(err.message);
-      }).finally(() => setLoading(false));
+      const controller = new AbortController();
+      let busy = false;
+      const refresh = async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const data = await api("session", undefined, { signal:controller.signal });
+          setRemoteUser(data.user);
+          setBookings(data.bookings);
+          setServiceError("");
+        } catch (err) {
+          if (controller.signal.aborted) return;
+          if (err.status === 401) { setRemoteUser(null); setBookings([]); setServiceError(""); }
+          else setServiceError(err.message);
+        } finally {
+          busy = false;
+          if (!controller.signal.aborted) setLoading(false);
+        }
+      };
       refresh();
+      const timer = calendarPage && setInterval(() => { if (!document.hidden) refresh(); },30000);
       window.addEventListener("focus", refresh);
-      return () => window.removeEventListener("focus", refresh);
+      return () => { controller.abort(); clearInterval(timer); window.removeEventListener("focus", refresh); };
     }
     const sync = (e) => {
       if (!e.key || e.key === storageKey) setBookings(loadBookings());
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [calendarPage]);
   async function updateBookings(items, message) {
     try {
       if (serverMode) {

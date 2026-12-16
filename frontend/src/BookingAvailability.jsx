@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import { addDays, dateKey, displayDate, roomCommitments } from "./campus.js";
-
-const calendarStart = 6 * 60;
-const calendarEnd = 21 * 60;
+import { addDays, dateKey, displayDate, roomCommitments, calendarStartMinute as calendarStart, calendarEndMinute as calendarEnd } from "./campus.js";
 
 function minutes(time) {
   const [hour, minute] = time.split(":").map(Number);
@@ -58,7 +55,7 @@ export function BookingAvailability({ room, values, bookings, schedules, onChoos
     <p className="font-semibold">{days.length > 1 ? "Waktu kosong pada seluruh tanggal pilihan" : "Waktu kosong"} (WIB)</p>
     <div className="booking-free">{free.length ? free.map(([a,b]) =>
       <button key={a} type="button" className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => onChoose(a,b)}>{a}–{b}</button>
-    ) : <span>Tidak ada slot kosong dalam kalender 06:00–21:00.</span>}</div>
+    ) : <span>Tidak ada slot kosong dalam kalender 06:00–21:30.</span>}</div>
     {clash && <p className="booking-conflict" role="status">Waktu bertabrakan dengan {clash.title || "peminjaman lain"} pada {displayDate(conflictDay.day)}, {clash.start}–{clash.end} WIB.</p>}
   </section>;
 }

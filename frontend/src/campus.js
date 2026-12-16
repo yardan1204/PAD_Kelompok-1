@@ -134,6 +134,23 @@ export const statusLabels = {
   completed: 'Selesai',
 }
 
+// Kalender Integra Lab mencakup slot 21:00–21:30 WIB.
+export const calendarStartMinute = 6 * 60;
+export const calendarEndMinute = 21 * 60 + 30;
+export const calendarSlotMinutes = 30;
+
+export function roomCalendarEvents(date, changes, bookings, rooms = []) {
+  if (isSunday(date)) return rooms.map(room => ({
+    id: 'closed-' + room.id + '-' + date, roomId: room.id, date, start: '06:00', end: '21:30', title: 'Libur', status: 'closed',
+  }));
+  return [
+    ...schedulesForDay(date, changes).map(e => ({ ...e, status: 'class' })),
+    ...roomClosures(date).map(e => ({ ...e, status: 'closed' })),
+    ...bookings.filter(b => ['approved','pending','checked_in','completed'].includes(b.status) && bookingIncludesDate(b,date))
+      .map(b => ({ ...b, date })),
+  ];
+}
+
 export function roomCommitments(roomId, date, bookings, changes, excludeId) {
   if (isSunday(date)) return [{ start: '00:00', end: '24:00', title: 'Tutup hari Minggu', reason: 'Booking ruangan tidak tersedia pada hari Minggu.' }]
   return [

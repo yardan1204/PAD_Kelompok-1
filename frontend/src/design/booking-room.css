@@ -148,9 +148,10 @@
 
 .booking-timeline-hours {
   display: grid;
-  grid-template-columns: repeat(var(--timeline-hours), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--slot-count), minmax(0, 1fr));
 }
 
+.booking-timeline-hours span:not(:last-child) { grid-column: span 2; }
 .booking-timeline-hours span {
   padding: 0.5rem 0;
   border-inline-end: 1px solid rgb(255 255 255 / 0.2);
@@ -545,12 +546,13 @@
   border-inline-end: 2px solid var(--cs-color-border-strong);
   z-index: 2;
   display: grid;
-  grid-template-rows: repeat(15, calc(var(--weekly-slot-height) * 2));
+  grid-template-rows: repeat(var(--slot-count), var(--weekly-slot-height));
   background: var(--cs-color-primary-soft);
   color: var(--cs-color-text-primary);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
+.booking-week-hours span:not(:last-child) { grid-row: span 2; }
 .booking-week-hours span {
   display: grid;
   place-items: center;

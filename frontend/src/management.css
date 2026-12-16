@@ -40,6 +40,13 @@
   .occ-summary { align-items: flex-end; }
   .occ-period { grid-column: 1 / -1; padding: 0; border: 0; }
 }
+.occ-range-buttons, .occ-range-form { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+.occ-range-buttons { margin-inline-start: auto; }
+.occ-range-form { margin: 0 1.125rem .875rem; }
+@media (max-width: 42rem) {
+  .occ-range-buttons { grid-column: 1 / -1; margin-inline-start: 0; }
+  .occ-range-form { align-items: flex-end; }
+}
 .occ-scroll { overflow: auto; max-height: 34rem; }
 .occ-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .occ-table th, .occ-table td { min-width: 5.4rem; padding: .45rem .65rem; text-align: center; border: solid var(--cs-color-border); border-width: 1px 1px 0 0; }

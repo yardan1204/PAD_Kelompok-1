@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 08:38:23 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 08:41:00 +00:00
 
 ---
 
@@ -5496,4 +5496,50 @@ Diff stat:
  frontend/src/design/admin.css | 29 +++++++++++++++----
  frontend/src/main.jsx         | 65 +++++++++++++++++++------------------------
  4 files changed, 77 insertions(+), 61 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-084100 — 2026-12-16 08:41:00 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Tambahkan periode okupansi dan sinkronkan dengan jadwal ruangan
+
+### Prompt Asli
+> Tambahkan tombol custom tanggal dari kapan sampai kapan untuk okupansi dan pastikan data sinkron dengan jadwal ruangan.
+
+### Output / Respons AI
+Perubahan dashboard okupansi, kalender ruangan, dan tes.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Rekap hanya per semester dan kalender ruangan tidak menampilkan slot terakhir pada rekap.
+- **Pekerjaan AI**: Tambahkan filter tanggal inklusif, ringkasan per ruangan, tautan untuk memeriksa jadwal, sumber kegiatan dan slot bersama, pembaruan data saat kalender aktif, serta uji rentang parsial.
+- **After (Kondisi Akhir)**: Okupansi dan Jadwal Ruangan membaca kelas dan booking yang sama hingga pukul 21.30 WIB. Pengajuan menunggu dan penutupan ditampilkan terpisah dari penggunaan.
+- **Pengujian**: 21 tes Node lulus, build produksi selesai, uji Edge memeriksa tanggal terbalik, akhir pekan, 2 dari 62 slot, serta navigasi ke jadwal ruangan yang sesuai.
+
+### File Terdampak
+```text
+M	frontend/src/BookingAvailability.jsx
+M	frontend/src/BookingRoom.jsx
+M	frontend/src/RoomOccupancy.jsx
+M	frontend/src/campus.js
+M	frontend/src/design/booking-room.css
+M	frontend/src/main.jsx
+M	frontend/src/management.css
+M	frontend/src/occupancy.js
+M	frontend/src/occupancy.test.js
+```
+Diff stat:
+```text
+ frontend/src/BookingAvailability.jsx |  7 ++---
+ frontend/src/BookingRoom.jsx         | 23 ++++------------
+ frontend/src/RoomOccupancy.jsx       | 53 ++++++++++++++++++++++++++++++------
+ frontend/src/campus.js               | 17 ++++++++++++
+ frontend/src/design/booking-room.css |  6 ++--
+ frontend/src/main.jsx                | 30 ++++++++++++++++----
+ frontend/src/management.css          |  7 +++++
+ frontend/src/occupancy.js            | 51 ++++++++++++++++++++++++++--------
+ frontend/src/occupancy.test.js       | 18 +++++++++++-
+ 9 files changed, 160 insertions(+), 52 deletions(-)
 ```

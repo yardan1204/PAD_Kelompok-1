@@ -16,22 +16,20 @@ import {
   displayDate,
   isSunday,
   startOfWeek,
-  roomClosures,
   buildingLabel,
   roomTypeLabels,
   roomTypeLabel,
-  schedulesForDay,
-  bookingIncludesDate,
+  roomCalendarEvents,
+  calendarStartMinute as startMinute,
+  calendarEndMinute as endMinute,
+  calendarSlotMinutes as slotLength,
 } from "./campus";
 import "./design/booking-room.css";
 
-const startMinute = 6 * 60;
-const endMinute = 21 * 60;
 const duration = endMinute - startMinute;
-const slotLength = 30;
 const slotCount = duration / slotLength;
 const hours = Array.from(
-  { length: duration / 60 },
+  { length: Math.ceil(duration / 60) },
   (_, index) => startMinute + index * 60,
 );
 
@@ -573,16 +571,7 @@ export default function BookingRoom({ bookings, now, readOnly = false }) {
   const shownRooms = room && (weekly || room.id === params.get("ruang")) ? [room] : visibleRooms;
   const visibleRoomIds = new Set(shownRooms.map(({ id }) => id));
   const eventsByRoom = new Map();
-  const events = [
-    ...(weekly ? weekDays : [day]).flatMap((date) =>
-      [
-        ...schedulesForDay(date, schedules).map(item => ({ ...item, status: "class" })),
-        ...roomClosures(date).map(item => ({ ...item, status: "closed" })),
-        ...bookings.filter(item => Object.hasOwn(bookingStatuses, item.status) && bookingIncludesDate(item, date))
-          .map(item => ({ ...item, date })),
-      ],
-    ),
-  ];
+  const events = (weekly ? weekDays : [day]).flatMap(date => roomCalendarEvents(date, schedules, bookings, shownRooms));
   for (const event of events) {
     if (
       !visibleRoomIds.has(event.roomId) ||
