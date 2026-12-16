@@ -500,7 +500,7 @@ export function Layout({ children, onLogout, bookings, account }) {
                     to={
                       borrower
                         ? "/riwayat-booking?status=pending"
-                        : "/dashboard?tab=approval"
+                        : "/admin/approval-pengajuan"
                     }
                     className="cs-link"
                   >

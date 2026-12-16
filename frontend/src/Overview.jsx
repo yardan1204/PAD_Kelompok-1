@@ -205,7 +205,7 @@ export function Overview({
             "Menunggu persetujuan",
             bookings.filter((b) => b.status === "pending").length,
             "amber",
-            "/dashboard?tab=approval",
+            "/admin/approval-pengajuan",
           ],
           [
             Monitor,

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { ApprovalActions } from "./ApprovalPengajuan";
 import { Overview } from "./Overview";
 import { GridTable } from "./ManagementUI";
 import { PageHeading } from "./Layout";
-import { dateKey, checkBooking, statusLabels } from "./campus.js";
+import { dateKey, statusLabels } from "./campus.js";
 import {
   liveStatus,
   utilization,
@@ -16,7 +17,7 @@ import {
 } from "./operations.js";
 
 import { useCatalog } from "./Catalog";
-import { askForDecisionNote, notify } from "./alerts";
+import { notify } from "./alerts";
 
 const key = "campus-space.operations.v1";
 function read() {
@@ -172,40 +173,6 @@ export function Operations({ ops, bookings, onBookings }) {
       )
     )
       node.reset();
-  }
-  async function decide(b, status) {
-    const note = status === "approved" ? null : await askForDecisionNote(
-      status === "rejected" ? "Tolak pengajuan" : "Minta revisi",
-      status === "rejected" ? "Alasan penolakan" : "Catatan revisi",
-    );
-    if (status !== "approved" && !note) return;
-    action(() => {
-      if (status === "approved") {
-        const error = checkBooking(
-          b,
-          rooms.find((r) => r.id === b.roomId),
-          bookings,
-          new Date(),
-          schedules,
-        );
-        if (error) throw Error(error);
-      }
-      return onBookings(
-        bookings.map((item) =>
-          item.id === b.id
-            ? {
-                ...item,
-                status,
-                ...(status === "rejected" && { rejectionReason: note }),
-                ...(status === "revision" && { revisionNote: note }),
-                decidedAt: Date.now(),
-                slaHours: item.slaHours ?? data.slaHours,
-              }
-            : item,
-        ),
-        "Keputusan tersimpan.",
-      );
-    }, "");
   }
   async function snapshot(file) {
     if (!file) return;
@@ -562,23 +529,7 @@ export function Operations({ ops, bookings, onBookings }) {
                   localTime(b.decidedAt),
                   approvalSla(b, now, data.slaHours),
                   b.status === "pending" ? (
-                    <div className="ops-row">
-                      <button
-                        className="cs-btn cs-btn-primary cs-btn-sm"
-                        onClick={() => decide(b, "approved")}
-                      >
-                        Setujui
-                      </button>
-                      <button
-                        className="cs-btn cs-btn-secondary cs-btn-sm"
-                        onClick={() => decide(b, "rejected")}
-                      >
-                        Tolak
-                      </button>
-                      <button className="cs-btn cs-btn-secondary cs-btn-sm" onClick={() => decide(b, "revision")}>
-                        Minta revisi
-                      </button>
-                    </div>
+                    <ApprovalActions booking={b} bookings={bookings} onBookings={onBookings} slaHours={data.slaHours} />
                   ) : (
                     <span className="cs-badge" data-status={b.status}>
                       {statusLabels[b.status]}

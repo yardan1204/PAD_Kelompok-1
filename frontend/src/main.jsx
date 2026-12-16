@@ -36,6 +36,7 @@ import { Schedule } from "./Schedule";
 import { FacilityReports } from "./FacilityReports";
 import { Scan } from "./Scan";
 import { Operations, useOperations } from "./Operations.jsx";
+import { ApprovalActions, ApprovalPengajuan } from "./ApprovalPengajuan.jsx";
 import { CatalogProvider, useCatalog } from "./Catalog";
 import { ResourceList, ResourceForm } from "./Management.jsx";
 import { ScheduleForm } from "./AcademicSchedule";
@@ -262,6 +263,10 @@ function App() {
           />
         ))}
         <Route
+          path="admin/approval-pengajuan"
+          element={<ApprovalPengajuan bookings={bookings} onBookings={updateBookings} slaHours={ops.data.slaHours} />}
+        />
+        <Route
           path="dashboard/admin"
           element={<AdminDashboard bookings={bookings} />}
         />
@@ -394,6 +399,7 @@ function App() {
           path="bookings/:id"
           element={
             <BookingDetails
+              slaHours={ops.data.slaHours}
               account={account}
               bookings={bookings}
               onChange={updateBookings}
@@ -439,6 +445,7 @@ function App() {
           path="peminjaman/:id"
           element={
             <BookingDetails
+              slaHours={ops.data.slaHours}
               account={account}
               bookings={bookings}
               onChange={updateBookings}
@@ -1029,15 +1036,16 @@ function BookingForm({ bookings, onChange, slaHours, account }) {
     </div>
   );
 }
-function BookingDetails({ bookings, onChange, account, history = false }) {
+function BookingDetails({ bookings, onChange, account, slaHours, history = false }) {
   const { knownRooms: rooms } = useCatalog();
   const navigate = useNavigate();
   const { id } = useParams();
+  const fromApproval = useLocation().state?.fromApproval && !isBorrower(account);
 
   const booking = bookings.find((item) => item.id === id);
   if (!booking || ( (history || isBorrower(account)) && !ownsBooking(booking, account)))
     return <Missing />;
-  const back = history || isBorrower(account) ? "/riwayat-booking" : "/peminjaman";
+  const back = fromApproval ? "/admin/approval-pengajuan" : history || isBorrower(account) ? "/riwayat-booking" : "/peminjaman";
   const bookedRoom = rooms.find(room => room.id === booking.roomId);
   const canCancel =
     ownsBooking(booking, account) &&
@@ -1050,7 +1058,7 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
         description={booking.title}
       >
         <BackLink to={back}>
-          {back === "/riwayat-booking" ? "Riwayat Booking" : "Peminjaman"}
+          {fromApproval ? "Approval Pengajuan" : back === "/riwayat-booking" ? "Riwayat Booking" : "Peminjaman"}
         </BackLink>
       </PageHeading>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -1204,6 +1212,9 @@ function BookingDetails({ bookings, onChange, account, history = false }) {
             )}
           <section className="cs-card cs-card-body space-y-3">
             <h2 className="text-xl font-extrabold text-ink">Tindakan</h2>
+            {!isBorrower(account) && booking.status === "pending" && (
+              <ApprovalActions booking={booking} bookings={bookings} onBookings={onChange} slaHours={slaHours} />
+            )}
             {["pending", "rejected", "cancelled"].includes(booking.status) && (
               <button
                 className="cs-btn cs-btn-secondary"

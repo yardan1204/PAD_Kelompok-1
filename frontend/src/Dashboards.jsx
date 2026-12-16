@@ -68,7 +68,7 @@ export function AdminDashboard({ bookings }) {
               "Pengajuan Perlu Diproses",
               count("pending"),
               "amber",
-              "/dashboard?tab=approval",
+              "/admin/approval-pengajuan",
             ],
             [
               CheckCircle2,
@@ -91,9 +91,9 @@ export function AdminDashboard({ bookings }) {
           tools={
             <Link
               className="cs-btn cs-btn-secondary"
-              to="/dashboard?tab=approval"
+              to="/admin/approval-pengajuan"
             >
-              Kelola persetujuan
+              Approval Pengajuan
             </Link>
           }
         >

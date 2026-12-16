@@ -24,6 +24,7 @@ export const menu = [
     items: [
       ["/dashboard", "Dashboard", LayoutDashboard],
       ["/dashboard/admin", "Dashboard Admin", LayoutDashboard],
+      ["/admin/approval-pengajuan", "Approval Pengajuan", ListChecks],
       ["/ruangan", "Jelajahi Ruangan", Search],
       ["/jadwal", "Jadwal Ruangan", CalendarDays],
       ["/dashboard/utilization", "Laporan Utilisasi", BarChart3],
