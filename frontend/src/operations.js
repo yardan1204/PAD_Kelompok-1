@@ -93,6 +93,32 @@ export function roomUsageSessions(roomId, visits, bookings) {
   return [...sessions.values()];
 }
 
+export function bookingAttendance(bookings, first, last, now) {
+  const rows = [];
+  const today = dateKey(new Date(now));
+  for (const booking of bookings) {
+    if (!["approved","checked_in","completed","no_show"].includes(booking.status)) continue;
+    const ownerVisits = bookingCheckIns(booking);
+    const participants = booking.participantVisits ?? [];
+    const until = [booking.endDate || booking.date, last, today].sort()[0];
+    const from = first > booking.date ? first : booking.date;
+    for (let day = from; day <= until; day = addDays(day,1)) {
+      if (at(day,booking.start) > now) continue;
+      const people = new Set(participants.filter(v => v.date === day && v.checkedInAt <= now)
+        .map(v => v.accountId).filter(Boolean));
+      const scans = ownerVisits.filter(v => dateKey(new Date(v.checkedInAt)) === day && v.checkedInAt <= now);
+      if (scans.some(v => ["attendance","opened"].includes(v.doorEvidence))) {
+        people.add(booking.requesterId || "owner");
+      }
+      const ghost = scans.some(v => v.doorEvidence === "ghost");
+      const unverified = scans.some(v => !v.doorEvidence || ["waiting","unknown"].includes(v.doorEvidence));
+      const expected = Number(booking.participants) || 0;
+      rows.push({ booking, day, expected, present:people.size, ghost, unverified });
+    }
+  }
+  return rows.sort((a,b) => (b.day+b.booking.start).localeCompare(a.day+a.booking.start));
+}
+
 export function usageDuration(ms) {
   const seconds = Math.floor(Math.max(0, ms) / 1000);
   const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60;
@@ -141,8 +167,8 @@ export function periodUtilization(
   const sessions = roomUsageSessions(room.id, visits, bookings).filter(s => {
     const counted = s.evidence === "opened" || s.evidence === "attendance";
     const end = s.end ?? (counted ? now : s.start);
-    return s.start <= lastMs && dateKey(new Date(s.start)) <= last && end >= firstMs;
-  });
+    return s.start <= lastMs && dateKey(new Date(s.start)) <= last && (end > firstMs || s.start >= firstMs);
+  }).map(s => ({...s, duration: Math.max(0, Math.min(lastMs,s.end ?? now) - Math.max(firstMs,s.start))}));
   const intervals = sessions.filter(s => ["opened","attendance"].includes(s.evidence)).map(s => [s.start,s.end ?? now]);
   const actual = union([...intervals],firstMs,lastMs);
   const lastElapsed = dateKey(new Date(now));

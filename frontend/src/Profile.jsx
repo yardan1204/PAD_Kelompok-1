@@ -8,8 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useCatalog } from "./Catalog";
-import { bankFields } from "./bankAccounts";
-import { BankStatus } from "./BankVerification";
+import { bankFields, bankStatus, bankStatusLabels } from "./bankAccounts";
 import { PageHeading } from "./Layout";
 import { Field } from "./ManagementUI";
 import { accountRole, accountRoleLabels, saveRecord } from "./management";
@@ -218,7 +217,7 @@ export function Profile({ account }) {
               fields={[...bankFields, { key: "statusLabel", label: "Status" }]}
               account={{
                 ...account,
-                statusLabel: <BankStatus account={account} />,
+                statusLabel: bankStatusLabels[bankStatus(account)],
               }}
             />
             {account.bankVerification === "action_required" &&

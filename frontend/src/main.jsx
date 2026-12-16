@@ -43,7 +43,6 @@ import { ScheduleForm } from "./AcademicSchedule";
 import { AdminDashboard, UtilizationReport } from "./Dashboards";
 import { Access, RoomQR, ParticipantQR } from "./RoomQR";
 import { Profile } from "./Profile";
-import { BankVerification } from "./BankVerification";
 import { BorrowerDashboard } from "./BorrowerDashboard";
 import { isBorrowerPage, isSuperAdminPage } from "./navigation";
 import {
@@ -59,7 +58,7 @@ import { Metrics } from "./ManagementUI";
 import { storeBookingLetter, readBookingLetter, removeBookingLetter } from "./bookingDocuments.js";
 import { DataTable } from "./DataTable";
 import { findLoginAccount } from "./roleAccounts.js";
-import { api, serverMode } from "./serverApi.js";
+import { api, appUrl, laravelMode, routerBase, serverMode } from "./serverApi.js";
 import "./styles.css";
 
 const BookingRoom = lazy(() => import("./BookingRoom"));
@@ -83,8 +82,8 @@ function loadBookings() {
 }
 
 function App() {
-  const ops = useOperations();
   const catalog = useCatalog();
+  const ops = useOperations(catalog);
   const sessionKey = "cs-superadmin-demo-v1";
   const [session, setSession] = useState(
     () =>
@@ -126,11 +125,12 @@ function App() {
   }, [needsDoorLog, remoteUser?.id]);
   async function refreshSession() {
     const data = await api("session");
+    if (laravelMode) catalog.replaceCatalog(data.catalog);
     setRemoteUser(data.user);
     setBookings(data.bookings);
   }
   const location = useLocation();
-  const calendarPage = ["/jadwal", "/schedules", "/booking-ruangan", "/dashboard/admin"].includes(location.pathname)
+  const calendarPage = ["/jadwal", "/schedules", "/booking-ruangan", "/dashboard/admin", "/dashboard/utilization"].includes(location.pathname)
     ? location.pathname : "";
   useEffect(() => {
     if (serverMode) {
@@ -141,12 +141,16 @@ function App() {
         busy = true;
         try {
           const data = await api("session", undefined, { signal:controller.signal });
+          if (laravelMode) catalog.replaceCatalog(data.catalog);
           setRemoteUser(data.user);
           setBookings(data.bookings);
           setServiceError("");
         } catch (err) {
           if (controller.signal.aborted) return;
-          if (err.status === 401) { setRemoteUser(null); setBookings([]); setServiceError(""); }
+          if (err.status === 401) {
+            if (laravelMode) catalog.replaceCatalog(null);
+            setRemoteUser(null); setBookings([]); setServiceError("");
+          }
           else setServiceError(err.message);
         } finally {
           busy = false;
@@ -263,7 +267,7 @@ function App() {
         }
         sessionStorage.removeItem("cs-superadmin-demo-v1");
         localStorage.removeItem("cs-superadmin-demo-v1");
-        window.location.replace("/login");
+        window.location.replace(appUrl("/login"));
       }}
     >
       <Routes>
@@ -347,10 +351,6 @@ function App() {
         })}
         <Route path="rooms/qr-codes" element={<RoomQR />} />
         <Route path="admin/rbac" element={<Access />} />
-        <Route
-          path="admin/verifikasi-rekening"
-          element={<BankVerification account={account} />}
-        />
         <Route
           path="schedules/create"
           element={<ScheduleForm bookings={bookings} />}
@@ -1335,7 +1335,7 @@ function Missing() {
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={routerBase}>
       <CatalogProvider>
         <App />
       </CatalogProvider>

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { initialOperations } from "./operations.js";
+import { laravelMode } from "./serverApi.js";
 
 const key = "campus-space.operations.v1";
 function read() {
   const raw = localStorage.getItem(key);
   return raw ? { ...initialOperations, ...JSON.parse(raw) } : initialOperations;
 }
-export function useOperations() {
-  const [data, setData] = useState(read);
+export function useOperations(catalog) {
+  const [data, setData] = useState(() => laravelMode ? initialOperations : read());
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const update = (e) => {
-      if (!e.key || e.key === key) setData(read());
+      if (!laravelMode && (!e.key || e.key === key)) setData(read());
     };
     window.addEventListener("storage", update);
     const timer = setInterval(() => setNow(Date.now()), 15000);
@@ -21,6 +22,9 @@ export function useOperations() {
     };
   }, []);
   async function save(transform) {
+    if (laravelMode) return catalog.save(current => ({
+      ...current, tickets:transform({...initialOperations,tickets:current.tickets}).tickets,
+    }));
     const change = () => {
       const next = transform(read());
       localStorage.setItem(key, JSON.stringify(next));
@@ -29,6 +33,7 @@ export function useOperations() {
     };
     if (navigator.locks) await navigator.locks.request(key, change);
     else change();
+    return true;
   }
-  return { data, now, save };
+  return { data:laravelMode ? {...initialOperations,tickets:catalog.tickets} : data, now, save };
 }

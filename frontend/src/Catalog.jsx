@@ -4,7 +4,24 @@ import { notify } from "./alerts";
 import { addRoleAccounts } from "./roleAccounts.js";
 
 const key = "campus-space.catalog.v1";
+import { api, laravelMode } from "./serverApi.js";
 const Context = createContext(null);
+const emptyCatalog = { rooms:[], archivedRooms:[], buildings:[], faculties:[], programs:[], schedules:[], users:[], tickets:[] };
+
+function catalogChanges(current, next) {
+  const changes = [];
+  for (const kind of Object.keys(emptyCatalog)) {
+    if (current[kind] === next[kind]) continue;
+    const before = new Map(current[kind].map(row => [row.id, row]));
+    const after = new Map(next[kind].map(row => [row.id, row]));
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      if (before.get(id) !== after.get(id)) {
+        changes.push({kind, before:before.get(id) ?? null, after:after.get(id) ?? null});
+      }
+    }
+  }
+  return changes;
+}
 const roomCatalogVersion = 4;
 const seedBuildings = [
   { id: "tult", name: "Telkom University Landmark Tower (TULT)" },
@@ -128,8 +145,9 @@ function read() {
 }
 
 export function CatalogProvider({ children }) {
-  const [data, setData] = useState(read);
+  const [data, setData] = useState(() => laravelMode ? emptyCatalog : read());
   useEffect(() => {
+    if (laravelMode) return;
     const sync = (event) => {
       if (!event.key || event.key === key) setData(read());
     };
@@ -144,7 +162,13 @@ export function CatalogProvider({ children }) {
         localStorage.setItem(key, JSON.stringify(next));
         setData(next);
       };
-      if (navigator.locks) await navigator.locks.request(key, apply);
+      if (laravelMode) {
+        const changes = catalogChanges(data,transform(data));
+        if (changes.length) {
+          const result = await api("catalog",{changes});
+          setData({...emptyCatalog,...result.catalog});
+        }
+      } else if (navigator.locks) await navigator.locks.request(key, apply);
       else apply();
       if (message) notify(message);
       return true;
@@ -163,6 +187,7 @@ export function CatalogProvider({ children }) {
       value={{
         ...data,
         knownRooms: [...data.rooms, ...(data.archivedRooms ?? [])],
+        replaceCatalog: catalog => setData({...emptyCatalog,...catalog}),
         save,
       }}
     >

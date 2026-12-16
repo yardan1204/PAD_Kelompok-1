@@ -1,4 +1,5 @@
 import { roomTypeLabels } from "./campus";
+import { laravelMode } from "./serverApi.js";
 import { useState } from "react";
 import {
   Link,
@@ -428,12 +429,12 @@ export function ResourceForm({ kind, account }) {
       if (kind === "users") {
         if (fields.password !== fields.confirmation)
           throw Error("Konfirmasi kata sandi tidak cocok.");
-        if (fields.password) {
+        if (fields.password && !laravelMode) {
           fields.salt = crypto.randomUUID();
           fields.hash = await passwordHash(fields.password, fields.salt);
         }
         fields.active = id === account.id || !id || fields.active === "on";
-        delete fields.password;
+        if (!laravelMode || !fields.password) delete fields.password;
         delete fields.confirmation;
       }
       const recordId = id || crypto.randomUUID();

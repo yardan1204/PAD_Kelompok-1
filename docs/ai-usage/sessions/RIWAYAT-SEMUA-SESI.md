@@ -7549,3 +7549,84 @@ Diff stat:
  frontend/src/occupancy.test.js       | 18 +++++++++++-
  9 files changed, 160 insertions(+), 52 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-085223 — 2026-12-16 08:52:23 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbaiki laporan utilisasi dan hubungkan antarmuka bersama untuk Laravel
+
+### Prompt Asli
+> Hapus halaman Verifikasi Rekening. Pastikan ghost booking bekerja dan tampilkan peserta pengajuan dibanding jumlah check-in. Deploy React lebih dahulu.
+
+### Output / Respons AI
+Frontend bersama, fungsi log terbatas dan pengujian.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Laporan hanya menampilkan sesi, menu masih berisi verifikasi rekening.
+- **Pekerjaan AI**: Hapus halaman dan menu verifikasi, hitung kehadiran unik per hari dan peminjaman, perbarui sesi berkala, tambahkan mode build Laravel serta akses bukti log per pintu.
+- **After (Kondisi Akhir)**: Laporan mencantumkan jumlah pengajuan, kehadiran, persentase, dan status bukti. Kalender kanonis dapat dibaca Laravel.
+- **Pengujian**: 23 tes Node lulus dan build React produksi berhasil.
+
+### File Terdampak
+```text
+M	composer.json
+M	frontend/package.json
+D	frontend/src/BankVerification.jsx
+M	frontend/src/Catalog.jsx
+M	frontend/src/Dashboards.jsx
+M	frontend/src/Layout.jsx
+M	frontend/src/Management.jsx
+M	frontend/src/Operations.jsx
+M	frontend/src/Profile.jsx
+M	frontend/src/RoomQR.jsx
+M	frontend/src/main.jsx
+M	frontend/src/navigation.js
+M	frontend/src/operations.js
+M	frontend/src/publishedRoomSchedule.js
+M	frontend/src/serverApi.js
+M	frontend/tests/door-usage.test.js
+M	frontend/vite.config.js
+M	package.json
+Untracked:
+app/Http/Controllers/CampusBookingController.php
+app/Http/Controllers/CampusScanController.php
+app/Http/Controllers/CampusSessionController.php
+app/Services/CampusBookingService.php
+app/Services/CampusDoorService.php
+app/Services/CampusSessionService.php
+app/Support/CampusIdentity.php
+config/campus_doors.php
+database/migrations/2026_12_17_000000_add_campus_catalog_fields.php
+database/migrations/2026_12_17_000001_extend_campus_bookings.php
+database/migrations/2026_12_17_000002_create_campus_participant_visits.php
+frontend/functions/api/door-evidence.js
+frontend/src/publishedRoomSchedule.json
+frontend/tests/door-log.test.js
+resources/views/campus.blade.php
+routes/campus-ui.php
+```
+Diff stat:
+```text
+ composer.json                         |    1 +
+ frontend/package.json                 |    1 +
+ frontend/src/BankVerification.jsx     |  244 ---
+ frontend/src/Catalog.jsx              |   29 +-
+ frontend/src/Dashboards.jsx           |   25 +-
+ frontend/src/Layout.jsx               |    2 +-
+ frontend/src/Management.jsx           |    5 +-
+ frontend/src/Operations.jsx           |   13 +-
+ frontend/src/Profile.jsx              |    5 +-
+ frontend/src/RoomQR.jsx               |    6 +-
+ frontend/src/main.jsx                 |   22 +-
+ frontend/src/navigation.js            |    2 -
+ frontend/src/operations.js            |   30 +-
+ frontend/src/publishedRoomSchedule.js | 2697 +--------------------------------
+ frontend/src/serverApi.js             |   21 +-
+ frontend/tests/door-usage.test.js     |   18 +-
+ frontend/vite.config.js               |    8 +-
+ package.json                          |    3 +-
+ 18 files changed, 153 insertions(+), 2979 deletions(-)
+```

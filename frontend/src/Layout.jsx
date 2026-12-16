@@ -52,7 +52,7 @@ export function Login({ onLogin }) {
     <div className="cs-auth cs-login">
       <img
         className="cs-login-photo"
-        src="/images/tult.jpg"
+        src={import.meta.env.BASE_URL + "images/tult.jpg"}
         width="5472"
         height="3078"
         alt=""

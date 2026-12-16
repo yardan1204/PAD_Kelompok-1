@@ -17,7 +17,7 @@ import { useCatalog } from "./Catalog";
 import { PageHeading } from "./Layout";
 import { Panel, SearchBox } from "./ManagementUI";
 import { confirmAction, notify } from "./alerts";
-import { api, serverMode } from "./serverApi";
+import { api, appUrl, serverMode } from "./serverApi";
 import { menu } from "./navigation";
 
 export function ParticipantQR({ bookingId, localToken }) {
@@ -25,7 +25,7 @@ export function ParticipantQR({ bookingId, localToken }) {
   async function show() {
     try {
       const qr = serverMode ? (await api("participant-qr",{id:bookingId})).qr : localToken;
-      if (qr) setUrl(location.origin + "/scan/" + encodeURIComponent(qr));
+      if (qr) setUrl(appUrl("/scan/" + encodeURIComponent(qr)));
     } catch (error) { notify(error.message,"error"); }
   }
 
@@ -112,7 +112,7 @@ export function RoomQR() {
               <p>{r.code}</p>
             </div>
             {roomToken(r) ? <QRCodeSVG
-              value={location.origin + "/scan/" + roomToken(r)}
+              value={appUrl("/scan/" + encodeURIComponent(roomToken(r)))}
               size={152}
               marginSize={4}
               title={"QR " + r.code}

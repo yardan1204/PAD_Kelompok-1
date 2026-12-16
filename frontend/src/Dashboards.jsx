@@ -17,7 +17,7 @@ import {
   displayDate,
   startOfWeek,
 } from "./campus";
-import { evidenceLabels, localTime, periodUtilization, usageDuration } from "./operations";
+import { bookingAttendance, evidenceLabels, localTime, periodUtilization, usageDuration } from "./operations";
 import { Field, GridTable, Panel, Metrics } from "./ManagementUI";
 import { RoomOccupancy } from "./RoomOccupancy";
 import { PageHeading } from "./Layout";
@@ -127,6 +127,8 @@ export function UtilizationReport({ ops, bookings }) {
       .filter((r) => r.status === "available")
       .reduce((v, r) => v + r[key], 0);
   const available = sum("available");
+  const attendance = bookingAttendance(bookings, ...range, ops.now);
+  const ghostCount = attendance.filter(row => row.ghost).length;
   const sessions = rows.flatMap(room => room.sessions.map(s => ({...s, room}))).sort((a,b) => b.start-a.start);
   const low = rows.filter((r) => r.category === "Underutilized"),
     high = rows.filter((r) => r.category === "Overutilized");
@@ -194,6 +196,25 @@ export function UtilizationReport({ ops, bookings }) {
             ],
           ]}
         />
+        <Panel title="Kehadiran per peminjaman" tools={<strong>{ghostCount} ghost booking</strong>}>
+          <GridTable columns={["Tanggal", "Ruangan", "Pemohon dan kegiatan", "Diajukan", "Check-in unik", "Kehadiran", "Status"]}
+            empty={!attendance.length && "Belum ada jadwal peminjaman yang dimulai pada periode ini."}>
+            {attendance.map(({booking,day,expected,present,ghost,unverified}) => (
+              <tr key={booking.id + day}>
+                <td>{displayDate(day)}<small className="block">{booking.start}–{booking.end} WIB</small></td>
+                <td>{rooms.find(r => r.id === booking.roomId)?.code ?? booking.roomId}</td>
+                <td><Link className="cs-link" to={"/peminjaman/" + booking.id}>{booking.requester || booking.id}</Link>
+                  <small className="block">{booking.title}</small></td>
+                <td>{expected || "—"}</td><td>{present}</td>
+                <td>{expected ? fmt(100 * present / expected) + "%" : "—"}</td>
+                <td>{ghost ? <strong className="text-danger">Ghost booking</strong> : unverified ? "Menunggu log" :
+                  !present ? "Belum check-in" : present > expected ? "Melebihi pengajuan" :
+                  present === expected ? "Lengkap" : (expected - present) + " belum hadir"}</td>
+              </tr>
+            ))}
+          </GridTable>
+          <p className="occ-note mt-3">Setiap akun dihitung satu kali per peminjaman per hari, termasuk pemohon yang check-in. Scan biasa langsung tercatat. Scan dengan unlock memerlukan log pembukaan gagang Seyven.</p>
+        </Panel>
         <Panel title="Terjadwal dan aktual per ruangan">
           <GridTable
             columns={[
@@ -231,7 +252,7 @@ export function UtilizationReport({ ops, bookings }) {
               <td>{localTime(s.start)}</td><td>{s.end ? localTime(s.end) : "Belum check-out"}</td>
               <td>{evidenceLabels[s.evidence]}{s.openedAt && <small className="block">{localTime(s.openedAt)}</small>}</td>
               <td>{s.evidence === "ghost" ? "0 detik" : ["opened","attendance"].includes(s.evidence)
-                ? usageDuration((s.end ?? ops.now)-s.start) : "—"}</td>
+                ? usageDuration(s.duration) : "—"}</td>
             </tr>)}
           </GridTable>
         </Panel>

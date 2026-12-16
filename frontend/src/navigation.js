@@ -1,7 +1,6 @@
 import {
   BarChart3,
   Building2,
-  BadgeCheck,
   CalendarDays,
   DoorOpen,
   GraduationCap,
@@ -28,7 +27,6 @@ export const menu = [
       ["/jadwal", "Jadwal Ruangan", CalendarDays],
       ["/dashboard/utilization", "Laporan Utilisasi", BarChart3],
       ["/profil", "Profil", UserRound],
-      ["/admin/verifikasi-rekening", "Verifikasi Rekening", BadgeCheck],
     ],
   },
   {
