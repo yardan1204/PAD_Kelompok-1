@@ -48,6 +48,7 @@ test("pengajuan dan persetujuan terpisah; QR pemilik berhasil satu kali setelah 
   const relay = t.mock.method(globalThis,"fetch",async (url,opts) => {
     assert.equal(url,"https://seyven-demo.pages.dev/api/doors/123/unlock");
     assert.equal(opts.headers["X-API-Key"],"test-only");
+    assert.equal(opts.redirect,"manual");
     return Response.json({id:123,locked:false,remainingMs:5000});
   });
   assert.equal((await post("mahasiswa","scan",scan)).status,200);

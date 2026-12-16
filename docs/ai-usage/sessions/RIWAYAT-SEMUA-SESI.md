@@ -6995,3 +6995,35 @@ warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adi
  frontend/src/management.css                        |  17 +++
  14 files changed, 330 insertions(+), 162 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-073603 — 2026-12-16 07:36:03 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbaiki pengiriman unlock Pages Functions
+
+### Prompt Asli
+> Buat integrasi Cloudflare dan Seyven siap digunakan.
+
+### Output / Respons AI
+Koreksi transport unlock dan periksa ulang produksi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Uji situs produksi berhasil login empat role dan menyetujui pengajuan. Fetch ditolak runtime saat redirect disetel error.
+- **Pekerjaan AI**: Gunakan mode manual agar request tidak mengikuti pengalihan dan bisa dikirim melalui Workers.
+- **After (Kondisi Akhir)**: Pintu menerima request langsung ke hostname Seyven dengan header key dari secret produksi.
+- **Pengujian**: Runtime lokal mereproduksi TypeError mode redirect. Semua 17 tes lulus setelah koreksi.
+
+### File Terdampak
+```text
+M	frontend/functions/api/[[path]].js
+M	frontend/tests/booking-api.test.js
+```
+Diff stat:
+```text
+ frontend/functions/api/[[path]].js | 2 +-
+ frontend/tests/booking-api.test.js | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+```

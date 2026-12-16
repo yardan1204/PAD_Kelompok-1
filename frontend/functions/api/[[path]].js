@@ -125,7 +125,7 @@ async function scan(db, env, user, { id, qr, checkout }) {
     let ok = false;
     try {
       const resp = await fetch("https://seyven-demo.pages.dev/api/doors/" + room.door_id + "/unlock", {
-        method:"POST", redirect:"error", headers:{ "X-API-Key":key }, signal:AbortSignal.timeout(5000),
+        method:"POST", redirect:"manual", headers:{ "X-API-Key":key }, signal:AbortSignal.timeout(5000),
       });
       const result = await resp.json();
       ok = resp.ok && result.id === room.door_id && result.locked === false && result.remainingMs > 0;
