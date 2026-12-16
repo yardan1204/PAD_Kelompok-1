@@ -95,9 +95,10 @@ function App() {
   const localAccount = catalog.users.find(
     (u) => u.id === (session === "1" ? "demo" : session) && u.active,
   );
-  const account = serverMode ? remoteUser && {
-    ...catalog.users.find(u => u.id === remoteUser.id), ...remoteUser,
-  } : localAccount;
+  const profile = remoteUser && catalog.users.find(u => u.id === remoteUser.id);
+  const account = !serverMode ? localAccount : remoteUser && (
+    laravelMode ? profile ?? remoteUser : { ...profile, ...remoteUser }
+  );
   const [bookings, setBookings] = useState(() => serverMode ? [] : loadBookings());
   const needsDoorLog = serverMode && bookings.some(b => b.checkIns?.some(v =>
     v.scanRef && ["waiting","unknown"].includes(v.doorEvidence)));

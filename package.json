@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build && npm run build:campus",
+        "build:campus": "npm --prefix frontend run build:laravel",
         "dev": "vite"
     },
     "devDependencies": {

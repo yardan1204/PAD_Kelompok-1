@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-12-16 08:56:41 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 09:07:35 +00:00
 
 ---
 
@@ -5682,4 +5682,67 @@ Diff stat:
  package.json                                  |    3 +-
  routes/web.php                                |    2 +
  7 files changed, 2708 insertions(+), 6 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-090735 — 2026-12-16 09:07:35 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sinkronisasi Laravel dengan Campus Space dan laporan kehadiran
+
+### Prompt Asli
+> Lanjutkan Laravel setelah React tayang, hapus Verifikasi Rekening dan perbaiki laporan utilisasi dan ghost booking
+
+### Output / Respons AI
+Laravel Campus, migrasi, seeder lokal, petunjuk setup dan tes
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Laravel menggunakan tampilan Blade dan alur scan lama
+- **Pekerjaan AI**: Gunakan build React bersama dengan API sesi Laravel, katalog, pengajuan dan dokumen, approval, scan peserta, bukti Seyven dan kalender terbit. Backup SQLite lokal lalu migrasi dan cocokkan 17 ruangan.
+- **After (Kondisi Akhir)**: Mode Campus aktif lokal, database Laravel terpisah dari D1, kredensial pintu tetap privat. React ca2b4de terverifikasi di Pages.
+- **Pengujian**: 23 tes Node, 153 tes PHP suite dan 4 tes integrasi Campus setelah penambahan kasus kalender, build kedua mode, 4 login Edge lokal serta laporan admin lokal dan Pages. Pembacaan log HTTP 200 dan unlock diuji dengan mock.
+
+### File Terdampak
+```text
+M	.env.example
+M	composer.json
+M	config/access.php
+M	frontend/src/main.jsx
+M	package.json
+M	phpunit.xml
+M	routes/web.php
+Untracked:
+app/Http/Controllers/CampusBookingController.php
+app/Http/Controllers/CampusCatalogController.php
+app/Http/Controllers/CampusScanController.php
+app/Http/Controllers/CampusSessionController.php
+app/Http/Middleware/CampusSession.php
+app/Services/CampusBookingService.php
+app/Services/CampusCalendar.php
+app/Services/CampusCatalog.php
+app/Services/CampusDoorService.php
+app/Services/CampusSessionService.php
+app/Support/CampusIdentity.php
+config/campus_doors.php
+database/migrations/2026_12_17_000000_add_campus_catalog_fields.php
+database/migrations/2026_12_17_000001_extend_campus_bookings.php
+database/migrations/2026_12_17_000002_create_campus_participant_visits.php
+database/seeders/CampusSpaceSeeder.php
+docs/campus-laravel.md
+resources/views/campus.blade.php
+routes/campus-ui.php
+tests/Feature/CampusSpaceTest.php
+```
+Diff stat:
+```text
+ .env.example          |  6 ++++++
+ composer.json         |  1 +
+ config/access.php     |  1 +
+ frontend/src/main.jsx |  7 ++++---
+ package.json          |  3 ++-
+ phpunit.xml           |  3 +++
+ routes/web.php        | 12 ++++++++++++
+ 7 files changed, 29 insertions(+), 4 deletions(-)
 ```

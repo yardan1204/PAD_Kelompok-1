@@ -16,6 +16,18 @@ use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\UtilizationDashboardController;
 
+if (config('access.campus_ui') || app()->runningUnitTests()) {
+    require __DIR__.'/campus-ui.php';
+}
+
+// Keep legacy mutation endpoints separate from the Campus session and scan policy.
+if (config('access.campus_ui')) {
+    Route::redirect('/', '/campus');
+    Route::redirect('/login', '/campus/login')->name('login');
+    Route::redirect('/dashboard', '/campus')->name('dashboard');
+    return;
+}
+
 // ==========================================
 // 0. AUTENTIKASI (khusus tamu)
 // ==========================================

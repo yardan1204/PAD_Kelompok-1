@@ -19,6 +19,9 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="CAMPUS_UI" value="false"/>
+        <env name="CAMPUS_SUPERADMIN_ONLY" value="true"/>
+        <env name="CAMPUS_SEYVEN_DOORS_FILE" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
