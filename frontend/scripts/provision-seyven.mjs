@@ -22,9 +22,9 @@ async function query(db, sql, params = []) {
 }
 const catalog = new Map(rooms.map(room => [room.code.toUpperCase(),room]));
 const local = new DatabaseSync(resolve("../database/database.sqlite"),{readOnly:true});
-for (const r of local.prepare("SELECT id,code,name,capacity,status FROM rooms").all()) {
+for (const r of local.prepare("SELECT id,code FROM rooms").all()) {
   const existing = catalog.get(r.code.toUpperCase());
-  catalog.set(r.code.toUpperCase(), { ...(existing || {...r,id:r.code}), campusNumericId:r.id });
+  if (existing) catalog.set(r.code.toUpperCase(), { ...existing, campusNumericId:r.id });
 }
 local.close();
 const keys = {};

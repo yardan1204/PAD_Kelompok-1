@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { menuForAccount } from "./navigation";
+import { serverMode } from "./serverApi";
 import {
   accountRole,
   accountRoleLabels,
@@ -85,17 +86,18 @@ export function Login({ onLogin }) {
             <header>
               <h1 className="cs-page-title">Sign In</h1>
               <p className="cs-page-description">
-                Single Account, Single Sign On login
+                {serverMode ? "Gunakan email dan kata sandi akun Campus Space Anda." : "Masuk ke demo lokal Campus Space."}
               </p>
             </header>
             <div>
               <label className="cs-form-label" htmlFor="username">
-                Username
+                {serverMode ? "Email" : "Username"}
               </label>
               <input
                 className="cs-form-control"
                 id="username"
-                defaultValue={import.meta.env.DEV ? "superadmin.demo" : ""}
+                type={serverMode ? "email" : "text"}
+                defaultValue={serverMode ? "" : "superadmin.demo"}
                 name="username"
                 autoComplete="username"
                 required
@@ -109,7 +111,7 @@ export function Login({ onLogin }) {
                 <input
                   className="cs-form-control"
                   id="password"
-                  defaultValue={import.meta.env.DEV ? "campus-demo" : ""}
+                  defaultValue={serverMode ? "" : "campus-demo"}
                   name="password"
                   autoComplete="current-password"
                   required
@@ -135,20 +137,14 @@ export function Login({ onLogin }) {
                 />
                 Remember me
               </label>
-              <a
-                className="cs-link"
-                href="https://satu.telkomuniversity.ac.id/auth/forgot-password"
-              >
-                Forgot password
-              </a>
             </div>
             <button className="cs-btn cs-btn-primary w-full">
               Login <LogIn className="cs-icon" />
             </button>
           </form>
-          <p className="cs-form-hint absolute top-full mt-2">
+          {!serverMode && <p className="cs-form-hint absolute top-full mt-2">
             Untuk peran lain, masuk dengan email profil atau alias mahasiswa@campus.test, dosen@campus.test, dan admin@campus.test. Sandi demo campus-demo.
-          </p>
+          </p>}
         </div>
       </main>
       <section className="cs-auth-brand" aria-label="Campus Space">

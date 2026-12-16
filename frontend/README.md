@@ -14,7 +14,7 @@ Gunakan Node.js 22.13 atau lebih baru, jalankan `npm ci`, lalu `npm run dev`. Ja
 
 ## Integrasi Seyven
 
-Binding `DB` mengarah ke `campus-space-booking`. Setelah migrasi D1, jalankan `node scripts/provision-seyven.mjs` dari folder ini untuk mencocokkan katalog React dan database SQLite Laravel dengan kode ruangan Seyven. Script memakai kembali pintu dan akun yang sudah ada. Key unik simulator disimpan dalam secret Pages `SEYVEN_DOOR_KEYS`. Jalankan kembali setelah rotasi key di Seyven. Cetak ulang QR jika token ruangan diperbarui.
+Binding `DB` mengarah ke `campus-space-booking`. Setelah migrasi D1, jalankan `node scripts/provision-seyven.mjs` dari folder ini untuk memasangkan ruang yang ada di katalog Booking Ruangan dengan Seyven. ID SQLite Laravel digunakan jika kode ruangnya cocok. Script memakai kembali pintu dan akun yang sudah ada. Key unik simulator disimpan dalam secret Pages `SEYVEN_DOOR_KEYS`. Jalankan kembali setelah rotasi key di Seyven. Cetak ulang QR jika token ruangan diperbarui.
 
 Provisioning mengambil `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `SEYVEN_DATABASE_ID`, `WRANGLER_JS` (path CLI Wrangler) dan `CAMPUS_CREDENTIAL_FILE` (file privat di luar repositori untuk akun baru) dari environment proses administrasi.
 

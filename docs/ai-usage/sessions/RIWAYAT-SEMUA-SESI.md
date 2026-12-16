@@ -7094,3 +7094,37 @@ Diff stat:
  frontend/src/navigation.js  |  1 +
  6 files changed, 24 insertions(+), 61 deletions(-)
 ```
+
+---
+
+## Sesi AI-20261216-074831 — 2026-12-16 07:48:31 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbaiki panduan login dan bersihkan ruang lama Seyven
+
+### Prompt Asli
+> Perbaiki saya tidak bisa login. Di web Seyven hapus data ruangan sebelumnya yang tidak terpakai.
+
+### Output / Respons AI
+Login ke halaman Approval Pengajuan untuk admin berfungsi; login Seyven dan katalog terverifikasi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Form login produksi menampilkan petunjuk demo dan SSO kampus. Seyven memuat 13 pintu lama di luar katalog booking.
+- **Pekerjaan AI**: Menguji login produksi, membedakan petunjuk login online dan lokal, mencadangkan 13 pemetaan lama secara terenkripsi, lalu menghapus pintu dan pemetaan tanpa booking. Membatasi provisioning ke katalog aktif dan memperbarui secret.
+- **After (Kondisi Akhir)**: Seyven dan katalog booking memuat 17 kode ruang yang sama. Riwayat pintu dipertahankan.
+- **Pengujian**: Uji formulir produksi dengan Edge lokal: empat akun mencapai halaman perannya dan tetap masuk setelah reload. Login Seyven dan daftar 17 ruang diverifikasi melalui API. 17 tes lulus dan Vite berhasil.
+
+### File Terdampak
+```text
+M	frontend/README.md
+M	frontend/scripts/provision-seyven.mjs
+M	frontend/src/Layout.jsx
+```
+Diff stat:
+```text
+ frontend/README.md                    |  2 +-
+ frontend/scripts/provision-seyven.mjs |  4 ++--
+ frontend/src/Layout.jsx               | 20 ++++++++------------
+ 3 files changed, 11 insertions(+), 15 deletions(-)
+```
