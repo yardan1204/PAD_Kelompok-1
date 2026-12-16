@@ -13,7 +13,7 @@ class RegisterRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() === null;
+        return ! config('access.superadmin_only') && $this->user() === null;
     }
 
     public function rules(): array

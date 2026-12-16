@@ -6,7 +6,7 @@
 @section('inline_error_fields', 'name,email,password')
 
 @section('content')
-    <form method="POST" action="{{ route('register.store') }}" class="cs-card cs-card-body space-y-5">
+    <form method="POST" action="{{ route('register.store') }}" class="space-y-5">
         @csrf
         <div>
             <h1 class="cs-page-title">Daftar Akun</h1>

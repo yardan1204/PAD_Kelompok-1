@@ -6,10 +6,10 @@ use App\Models\Room;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /** PROMPT 2 Tahap 4: halaman Pengelola, Admin, Pimpinan dengan data demo seeder. */
-class ManagerPagesTest extends TestCase
+class ManagerPagesTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -31,17 +31,16 @@ class ManagerPagesTest extends TestCase
         $room = Room::where('code', 'TULT-0805')->firstOrFail();
 
         foreach ([
-            route('dashboard') => 'Dashboard admin akademik',
+            route('dashboard') => 'id="page-title" class="cs-page-title">Dashboard</h1>',
             route('bookings.index') => 'Kelola peminjaman.',
             route('dashboard.utilization') => 'Bagaimana ruang digunakan?',
-            route('rooms.manage') => 'Ruangan &amp; Foto.',
+            route('buildings.index') => 'Manajemen Gedung',
+            route('rooms.manage') => 'Manajemen Ruangan',
             route('rooms.create') => 'Tambah ruang.',
             route('rooms.edit', $room) => 'Ubah ruang R1.',
-            route('rooms.facilities.index', $room) => 'Fasilitas R1.',
             route('rooms.qr.index') => 'QR ruangan.',
             route('admin.users.index') => 'Pengguna.',
             route('admin.users.create') => 'Tambah pengguna.',
-            route('admin.units.index') => 'Unit akademik.',
         ] as $url => $title) {
             $this->get($url)->assertOk()->assertSee($title, false)->assertSee('cs-breadcrumb', false);
         }
@@ -97,7 +96,7 @@ class ManagerPagesTest extends TestCase
 
         $html = $this->get(route('dashboard'))->assertOk()->getContent();
         $this->assertStringContainsString(route('dashboard.utilization'), $html);
-        $this->assertStringNotContainsString('href="' . route('rooms.index') . '"', $html);
+        $this->assertStringContainsString('href="' . route('rooms.index') . '"', $html);
         $this->assertStringNotContainsString('href="' . route('rooms.manage') . '"', $html);
         $this->assertStringNotContainsString('Pengelolaan', $html);
         $this->assertStringNotContainsString('data-dialog-open="reject-', $html);

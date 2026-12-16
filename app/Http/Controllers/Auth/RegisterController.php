@@ -17,6 +17,7 @@ class RegisterController extends Controller
 {
     public function create(): View
     {
+        abort_if(config('access.superadmin_only'), 403, 'Pendaftaran publik sedang ditutup.');
         return view('auth.register');
     }
 

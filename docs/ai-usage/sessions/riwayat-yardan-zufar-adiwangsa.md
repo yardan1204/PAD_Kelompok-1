@@ -3,7 +3,7 @@
 ## Identitas Anggota
 - **Nama Lengkap (`user.name`)**: Yardan Zufar Adiwangsa
 - **Email Git (`user.email`)**: yardanadiwangsa4@gmail.com
-- **Pembaruan Terakhir**: 2026-10-21 00:13:10 +00:00
+- **Pembaruan Terakhir**: 2026-12-16 05:34:35 +00:00
 
 ---
 
@@ -434,4 +434,4086 @@ Dieksekusi langsung oleh AI pada working tree.
 ```text
 Untracked:
 docs/presentation_materials_and_diagrams.md
+```
+
+---
+
+## Sesi AI-20261208-122536 — 2026-12-08 12:25:36 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Selaraskan Design.figcraft dengan UI di main
+
+### Prompt Asli
+> tolong akses kodingan yang ada di folder ini:
+> "C:\Users\Yardan\Documents\Kuliah\MKP\Perancangan Aplikasi Dinamis\Tubes_Kelompok-1
+> untuk figcraft itu di folder ini:
+> "C:\Users\Yardan\Documents\Kuliah\MKP\Perancangan Aplikasi Dinamis\Tubes_Kelompok-1\Design.figcraft"
+>
+> nah tolong cek juga di repo apakah ada update juga atau tidak:
+> [https://github.com/yardan1204/PAD_Kelompok-1](https://github.com/yardan1204/PAD_Kelompok-1)
+>
+> kalau sudah terupdate tolong masukkan ke figcraft
+
+### Output / Respons AI
+Main lokal dan GitHub sama pada ce8327f. Design.figcraft diperbarui dengan alur skeleton dan validasi waktu mulai.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Design.figcraft lokal hanya memiliki satu halaman kosong. Git menyimpan lima halaman desain.
+- **Pekerjaan AI**: Mencadangkan file lokal, memakai desain Git sebagai dasar, menghapus contoh banner lama, memperbarui alur skeleton, dan menambahkan keadaan valid dan galat untuk formulir peminjaman dan jadwal.
+- **After (Kondisi Akhir)**: Dokumen FigCraft memiliki enam halaman. Empat halaman lain dan 26 gambar sesuai versi Git.
+- **Pengujian**: Git ls-remote, pembacaan dan verifikasi struktur via FigCraft MCP, render halaman dan pemeriksaan visual, serta node --check. Tes aplikasi tidak dijalankan.
+
+### File Terdampak
+```text
+M	Design.figcraft
+```
+Diff stat:
+```text
+ Design.figcraft | Bin 7386989 -> 7380761 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+```
+
+---
+
+## Sesi AI-20261208-123035 — 2026-12-08 12:30:35 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Rapikan jarak dan perataan desain Campus Space
+
+### Prompt Asli
+> tolong rapihkan lagi karena ini ada yang terlalu mepet desainnya,
+> "C:\Users\Yardan\Documents\Project\Website\Training_Laravel\Design.figcraft"
+> itu contoh desain yang web lain
+
+### Output / Respons AI
+Jarak konten di keenam halaman Design.figcraft dirapikan dengan acuan tata letak Training Laravel.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Beberapa badge bertumpang tindih dan jarak antarelemen terlalu rapat.
+- **Pekerjaan AI**: Menata ulang jarak contoh komponen, label dan tangkapan layar, kartu alur, baris matriks, skeleton, serta formulir validasi.
+- **After (Kondisi Akhir)**: Enam halaman tersimpan dan 538 node serta 26 gambar dipertahankan.
+- **Pengujian**: Memeriksa jarak dan identitas layer lewat FigCraft MCP, merender dan meninjau enam halaman, serta memeriksa file dan cadangan dengan hash.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ docs/ai-usage/CHANGELOG-AI.md                      |   1 +
+ docs/ai-usage/PROMPT-LOG.md                        |   1 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       |  38 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     |  40 ++++++++++++++++++++-
+ 5 files changed, 79 insertions(+), 1 deletion(-)
+```
+
+---
+
+## Sesi AI-20261209-053344 — 2026-12-09 05:33:44 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sesuaikan tema aplikasi dengan Template_Laravel
+
+### Prompt Asli
+> hapus ini di sidebar:
+> **Ruang untuk setiap kegiatan.**
+> 
+> Periksa jadwal, ajukan peminjaman, dan catat penggunaan lewat QR ruangan.
+> Campus Space · FRI
+> 
+> Waktu aplikasi: WIB (UTC+7)
+> 
+> lalu tolong ubah template desainnya menggunakan template yang serupa dengan folder ini "C:\Users\Yardan\Documents\Project\Website\Template_Laravel"
+> untuk warna seperti sidebarnya boleh di ubah menjadi biru tapi material seperti tabel dll, navbar itu tolong samakan dengan template desain folder tersebut
+
+### Output / Respons AI
+Sidebar biru, navbar dengan pencarian dan kontrol sidebar, serta tabel dan palet komponen diperbarui.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Sidebar menampilkan kartu informasi dan footer zona waktu.
+- **Pekerjaan AI**: Ubah layout Blade, CSS komponen bersama dan kontrol sidebar desktop.
+- **After (Kondisi Akhir)**: Layout baru diterapkan di Final_Tubes.
+- **Pengujian**: Build Vite berhasil. 130 tes Laravel lulus. Toggle sidebar diuji di Chrome desktop dan ponsel.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/layouts/app.blade.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ docs/ai-usage/CHANGELOG-AI.md                      |   2 +
+ docs/ai-usage/PROMPT-LOG.md                        |   2 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       |  82 +++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     |  84 ++++++++++++++++-
+ resources/css/campus-space.css                     | 101 ++++++++++-----------
+ resources/js/campus-space.js                       |   7 ++
+ resources/views/layouts/app.blade.php              |  27 +++---
+ 8 files changed, 237 insertions(+), 68 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-053724 — 2026-12-09 05:37:24 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbarui login dan breadcrumb
+
+### Prompt Asli
+> Tambahkan gambar DSC_0659-1-2.webp di login, sesuaikan breadcrumb dengan gambar, hapus ajakan daftar dan waktu aplikasi di login.
+
+### Output / Respons AI
+Foto ditambahkan, tautan daftar dan zona waktu dihilangkan dari login, breadcrumb memakai Home dan chevron.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Login memakai panel polos dan menampilkan ajakan daftar serta waktu aplikasi.
+- **Pekerjaan AI**: Memperbarui Blade, CSS dan aset foto.
+- **After (Kondisi Akhir)**: Halaman login dan breadcrumb diperbarui.
+- **Pengujian**: Build Vite dan pemeriksaan render login dan breadcrumb berhasil.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+Untracked:
+public/images/login-campus.webp
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ docs/ai-usage/CHANGELOG-AI.md                      |   3 +
+ docs/ai-usage/PROMPT-LOG.md                        |   3 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 145 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 147 ++++++++++++++++++++-
+ resources/css/campus-space.css                     | 140 ++++++++++++--------
+ resources/js/campus-space.js                       |   7 +
+ resources/views/auth/login.blade.php               |   3 -
+ resources/views/components/page-header.blade.php   |   4 +-
+ resources/views/layouts/app.blade.php              |  27 ++--
+ resources/views/layouts/guest.blade.php            |   7 +-
+ 11 files changed, 409 insertions(+), 77 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-054104 — 2026-12-09 05:41:04 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perjelas foto login
+
+### Prompt Asli
+> tolong revisi, tampilannya karena buram
+
+### Output / Respons AI
+Dieksekusi langsung oleh AI pada working tree.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Foto 507 x 230 diperbesar memenuhi panel.
+- **Pekerjaan AI**: Tempatkan foto dengan rasio asli di antara identitas dan judul, batasi ukuran, hilangkan lapisan gelap.
+- **After (Kondisi Akhir)**: Foto tampil utuh pada panel login.
+- **Pengujian**: Build Vite dan render GET /login berhasil.
+
+### File Terdampak
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+Untracked:
+public/images/login-campus.webp
+```
+Diff stat:
+```text
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ docs/ai-usage/CHANGELOG-AI.md                      |   4 +
+ docs/ai-usage/PROMPT-LOG.md                        |   4 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 213 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 215 ++++++++++++++++++++-
+ resources/css/campus-space.css                     | 134 +++++++------
+ resources/js/campus-space.js                       |   7 +
+ resources/views/auth/login.blade.php               |   3 -
+ resources/views/components/page-header.blade.php   |   4 +-
+ resources/views/layouts/app.blade.php              |  27 ++-
+ resources/views/layouts/guest.blade.php            |   9 +-
+ 11 files changed, 543 insertions(+), 77 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-060323 — 2026-12-09 06:03:23 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbarui kalender, profil, dashboard, dan RBAC Final_Tubes
+
+### Prompt Asli
+> Pindahkan tombol sidebar, ratakan breadcrumb ke kanan, buat kalender dan blok slot pengajuan dengan filter serta detail ruang dan Google Maps. Tambahkan dropdown profil multi-role, logout, pengaturan RBAC dan dua dashboard sesuai peran dengan acuan Training_Laravel.
+
+### Output / Respons AI
+Dieksekusi langsung oleh AI pada working tree.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Kalender mingguan dan akun satu peran tanpa pengaturan modul.
+- **Pekerjaan AI**: Kalender bulanan dan mingguan, blok waktu 30 menit, dialog konfirmasi, detail lokasi, dropdown profil, peran tambahan, hak akses modul dan rute dashboard sesuai peran.
+- **After (Kondisi Akhir)**: Perubahan aktif di Final_Tubes. Migrasi diterapkan. Seluruh 19 ruangan belum memiliki foto terunggah.
+- **Pengujian**: 132 tes Laravel lulus dengan 994 assertion. Build Vite berhasil. Interaksi pemilihan slot, dialog, profil dan sidebar diperiksa di Chrome desktop serta ponsel.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Models/User.php
+M	app/Services/CalendarService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/ManagerPagesTest.php
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/login-campus.webp
+resources/views/admin/rbac.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   6 +-
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Models/User.php                                |  21 +-
+ app/Services/CalendarService.php                   |  16 ++
+ docs/ai-usage/CHANGELOG-AI.md                      |   5 +
+ docs/ai-usage/PROMPT-LOG.md                        |   5 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 281 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 283 ++++++++++++++++++++-
+ resources/css/campus-space.css                     | 165 ++++++++----
+ resources/js/campus-space.js                       |  71 ++++++
+ resources/views/auth/login.blade.php               |   3 -
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/page-header.blade.php   |   4 +-
+ resources/views/components/sidebar-link.blade.php  |   2 +-
+ resources/views/layouts/app.blade.php              |  70 ++---
+ resources/views/layouts/guest.blade.php            |   9 +-
+ resources/views/rooms/show.blade.php               |   8 +
+ resources/views/schedules/index.blade.php          |  50 +---
+ routes/web.php                                     |  10 +-
+ tests/Feature/BorrowerPagesTest.php                |   2 +-
+ tests/Feature/ManagerPagesTest.php                 |   2 +-
+ 23 files changed, 892 insertions(+), 152 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-061052 — 2026-12-09 06:10:52 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Pin lokasi TULT dan Cacuk serta tata letak RBAC
+
+### Prompt Asli
+> Gunakan titik lokasi TULT dan Cacuk dari tautan pengguna dan samakan tampilan RBAC dengan Training_Laravel.
+
+### Output / Respons AI
+Dieksekusi langsung oleh AI pada working tree.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Peta memakai pencarian gedung dan formulir peran ditampilkan sebagai kartu.
+- **Pekerjaan AI**: Petakan kedua pin, gunakan navigasi modul serta tab pratinjau dan hak akses, dan simpan perubahan satu modul.
+- **After (Kondisi Akhir)**: Detail ruang memakai titik Google Maps dan admin dapat mengatur izin per modul.
+- **Pengujian**: Build Vite dan empat tes fitur profil, RBAC, dan peta berhasil.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Models/User.php
+M	app/Services/CalendarService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/ManagerPagesTest.php
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/login-campus.webp
+resources/views/admin/rbac.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/css/campus-space.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/js/campus-space.js', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/page-header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   6 +-
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Models/User.php                                |  21 +-
+ app/Services/CalendarService.php                   |  16 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   6 +
+ docs/ai-usage/PROMPT-LOG.md                        |   6 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 392 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 394 ++++++++++++++++++++-
+ resources/css/campus-space.css                     | 184 +++++++---
+ resources/js/campus-space.js                       |  71 ++++
+ resources/views/auth/login.blade.php               |   3 -
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/page-header.blade.php   |   4 +-
+ resources/views/components/sidebar-link.blade.php  |   2 +-
+ resources/views/layouts/app.blade.php              |  70 ++--
+ resources/views/layouts/guest.blade.php            |   9 +-
+ resources/views/rooms/show.blade.php               |  17 +
+ resources/views/schedules/index.blade.php          |  50 +--
+ routes/web.php                                     |  10 +-
+ tests/Feature/BorrowerPagesTest.php                |   2 +-
+ tests/Feature/ManagerPagesTest.php                 |   2 +-
+ 23 files changed, 1144 insertions(+), 152 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-062408 — 2026-12-09 06:24:08 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Menerapkan desain TailAdmin pada Campus Space
+
+### Prompt Asli
+> Tolong akses ke folder C:\Users\Yardan\Documents\Kuliah\MKP\Perancangan Aplikasi Dinamis\Final_Tubes
+> 
+> tolong sesuaikan semua desain yang ada di web tersebut dan pindahkan agar menggunakan seperti template:
+> "C:\Users\Yardan\Documents\Project\Website\Template_Laravel"
+
+### Output / Respons AI
+Tampilan Final_Tubes mengikuti Template_Laravel melalui layout dan komponen bersama. Identitas kampus dan menu per peran dipertahankan.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Sidebar biru tua, login dengan panel merek di kiri, dan halaman galat memakai layout login.
+- **Pekerjaan AI**: Menyesuaikan layout aplikasi, autentikasi dan galat, font Outfit, tema warna, kartu, komponen navigasi, drawer, tema gelap dan aset grid berlisensi MIT. Menguji pada database sementara.
+- **After (Kondisi Akhir)**: Antarmuka desktop dan seluler menggunakan pola TailAdmin dengan konten Campus Space. Perubahan lokal lain sudah ada sebelum sesi.
+- **Pengujian**: Build Vite dan cache Blade berhasil. 134 tes Laravel lulus dengan 1007 assertion. Chrome desktop dan ponsel memverifikasi autentikasi, galat, dashboard, tema, navigasi, jadwal, ruangan, peminjaman, administrasi, laporan, dan tata letak cetak QR.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Models/User.php
+M	app/Services/CalendarService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/login-campus.webp
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   6 +-
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Models/User.php                                |  21 +-
+ app/Services/CalendarService.php                   |  16 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   7 +
+ docs/ai-usage/PROMPT-LOG.md                        |   7 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 503 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 505 ++++++++++++++++++++-
+ resources/css/app.css                              |   1 +
+ resources/css/campus-space.css                     | 449 +++++++++---------
+ resources/js/campus-space.js                       | 107 ++++-
+ resources/views/auth/login.blade.php               |   5 +-
+ resources/views/auth/register.blade.php            |   2 +-
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/icon.blade.php          |   2 +
+ resources/views/components/page-header.blade.php   |  35 +-
+ resources/views/components/sidebar-link.blade.php  |   4 +-
+ resources/views/components/stat-card.blade.php     |   4 -
+ resources/views/errors/layout.blade.php            |   6 +-
+ resources/views/layouts/app.blade.php              |  90 ++--
+ resources/views/layouts/guest.blade.php            |  85 ++--
+ resources/views/rooms/show.blade.php               |  17 +
+ resources/views/schedules/index.blade.php          |  50 +-
+ routes/web.php                                     |  10 +-
+ tests/Feature/BorrowerPagesTest.php                |   2 +-
+ tests/Feature/ManagerPagesTest.php                 |   2 +-
+ vite.config.js                                     |   4 +-
+ 29 files changed, 1565 insertions(+), 406 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-064104 — 2026-12-09 06:41:04 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Memasang foto TULT dan panel masuk penuh di kanan
+
+### Prompt Asli
+> untuk login page kalau bisa gambarnya ini hampir full screen dan kalau misalnya tampilannya melebihi card login maka di crop tampilan webnya atau di timpa, jadi card form ini ada di lapisan paling atas, lalu untuk card login itu letakkan di sebelah kanan,
+> 
+> lalu teks ini:
+> Campus Space
+> 
+> Kelola ruang. Catat penggunaan. Temukan peluang.
+> 
+> itu di hapus saja,
+> 
+> untuk gambar login itu pakai yang gambar ini:
+> "C:\Users\Yardan\Downloads\TULT-HALF.jpg"
+> 
+> dan kalau bisa untuk form login ini dia full atas bawah jadi bukan card melayang
+
+### Output / Respons AI
+Halaman login memakai foto asli TULT-HALF.jpg dan panel kanan penuh dari atas ke bawah. Kedua baris footer dihapus.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Foto kampus kecil berada di panel merek dan desktop menampilkan formulir di kiri. Footer berisi nama dan slogan.
+- **Pekerjaan AI**: Menyalin foto ke public/images, mengubah layout login dan gaya responsif, serta menghapus footer aplikasi dan gaya terkait.
+- **After (Kondisi Akhir)**: Desktop dan tablet menampilkan foto bersisian dengan panel login. Pada ponsel panel selebar layar dan foto tampak samar di belakang isian.
+- **Pengujian**: Build Vite dan cache Blade berhasil, 134 tes Laravel lulus dengan 1007 assertion. Pemeriksaan Chrome pada empat ukuran memverifikasi sumber gambar, tepi panel dan lebar konten.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Models/User.php
+M	app/Services/CalendarService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   6 +-
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Models/User.php                                |  21 +-
+ app/Services/CalendarService.php                   |  16 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   8 +
+ docs/ai-usage/PROMPT-LOG.md                        |   8 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 623 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 625 ++++++++++++++++++++-
+ resources/css/app.css                              |   1 +
+ resources/css/campus-space.css                     | 504 ++++++++++-------
+ resources/js/campus-space.js                       | 107 +++-
+ resources/views/auth/login.blade.php               |   5 +-
+ resources/views/auth/register.blade.php            |   2 +-
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/icon.blade.php          |   2 +
+ resources/views/components/page-header.blade.php   |  35 +-
+ resources/views/components/sidebar-link.blade.php  |   4 +-
+ resources/views/components/stat-card.blade.php     |   4 -
+ resources/views/errors/layout.blade.php            |   6 +-
+ resources/views/layouts/app.blade.php              |  94 ++--
+ resources/views/layouts/guest.blade.php            |  87 +--
+ resources/views/rooms/show.blade.php               |  17 +
+ resources/views/schedules/index.blade.php          |  50 +-
+ routes/web.php                                     |  10 +-
+ tests/Feature/BorrowerPagesTest.php                |   2 +-
+ tests/Feature/ManagerPagesTest.php                 |   2 +-
+ vite.config.js                                     |   4 +-
+ 29 files changed, 1858 insertions(+), 416 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-065738 — 2026-12-09 06:57:38 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Menyesuaikan akses Superadmin, navigasi Lucide, KPI, persetujuan dan okupansi harian
+
+### Prompt Asli
+> tolong perbaiki dropdown user nya disini panahnya masih belum sesuai dan belum ada pilihan ganti role, untuk semua role tolong di hapus dulu saja, jadi hanya ada role superadmin yang bisa akses ke semua halaman website, untuk di halaman login page hapus button dark mode, untuk button close sidebar tolong samakan seperti web yang ada di folder "C:\Users\Yardan\Documents\Project\Website\Training_Laravel", semua icon yang ada di website pakai icon lucide, untuk kpi card tolong samakan desainnya seperti yang di training_laravel, lalu untuk di dashboard admin ini kpi cardnya itu ada, Total Ruangan, Ruangan Terpakai, Ruangan Tidak Terpakai, Perlu Tindakan
+> lalu di bawah card kpi nya ini ada tabel Waiting For Approval, lalu di bawahnya ada seperti tabel okupansi atau dashboard okupansi seperti di gambar, ini kalau terlalu banyak kontennya boleh di pisahkan berdasarkan lokasi ruangan
+
+### Output / Respons AI
+Mode default hanya mengizinkan Superadmin termasuk akun dengan peran utama admin lama. Menu profil menawarkan satu pilihan dan dashboard menampilkan KPI, antrean persetujuan dan slot okupansi per gedung.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Akses multirole, kartu statistik besar, antrean dan status ruang berdampingan, ikon SVG kustom.
+- **Pekerjaan AI**: Membatasi login, sesi dan penugasan role, mempertahankan data historis, memasang sprite Lucide dan menyesuaikan komponen UI. Kalender dan peminjaman menjadi sumber tabel okupansi. Menambahkan tes batas slot, hak akses, dan navigasi.
+- **After (Kondisi Akhir)**: Superadmin dapat membuka modul pengelolaan dan peminjaman. Dashboard membedakan check-in aktual dan okupansi terjadwal, filter tanggal dan tabel per gedung.
+- **Pengujian**: Build Vite dan cache Blade berhasil. 137 tes Laravel lulus dengan 1046 assertion, termasuk mode Superadmin dan regresi multirole. Browser desktop dan seluler memverifikasi dropdown, ikon, buka tutup sidebar, tabel, lebar halaman, dan login tanpa tombol tema.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |  12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   5 +
+ app/Http/Controllers/Auth/RegisterController.php   |   1 +
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/DashboardController.php       |   8 +-
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |   2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |   6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |   2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |   4 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |   2 +-
+ app/Models/User.php                                |  49 +-
+ app/Policies/BookingPolicy.php                     |   2 +-
+ app/Services/BookingService.php                    |   2 +-
+ app/Services/CalendarService.php                   |  16 +
+ app/Services/DashboardService.php                  |  34 +-
+ docs/ai-usage/CHANGELOG-AI.md                      |   9 +
+ docs/ai-usage/PROMPT-LOG.md                        |   9 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 753 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 755 ++++++++++++++++++++-
+ resources/css/app.css                              |   1 +
+ resources/css/campus-space.css                     | 551 ++++++++-------
+ resources/js/campus-space.js                       | 121 +++-
+ resources/views/admin/users/index.blade.php        |   2 +-
+ .../views/admin/users/partials/form.blade.php      |   5 +-
+ resources/views/auth/login.blade.php               |   5 +-
+ resources/views/auth/register.blade.php            |   2 +-
+ .../bookings/partials/actions/pending.blade.php    |   4 +-
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/icon.blade.php          |  48 +-
+ resources/views/components/page-header.blade.php   |  35 +-
+ resources/views/components/sidebar-link.blade.php  |   4 +-
+ resources/views/components/stat-card.blade.php     |  15 +-
+ resources/views/dashboard/manager.blade.php        | 142 ++--
+ resources/views/errors/layout.blade.php            |   6 +-
+ resources/views/layouts/app.blade.php              | 102 +--
+ resources/views/layouts/guest.blade.php            |  89 +--
+ resources/views/layouts/partials/flash.blade.php   |   6 +-
+ resources/views/rooms/show.blade.php               |  17 +
+ resources/views/schedules/index.blade.php          |  50 +-
+ routes/web.php                                     |  15 +-
+ tests/Feature/AuthAccessTest.php                   |   4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |   2 +-
+ tests/Feature/BookingQrFlowTest.php                |   4 +-
+ tests/Feature/BorrowerPagesTest.php                |   6 +-
+ tests/Feature/CampusControllerTest.php             |   4 +-
+ tests/Feature/CrudManagementTest.php               |   4 +-
+ tests/Feature/DatabaseSeederTest.php               |   4 +-
+ tests/Feature/ErrorPagesTest.php                   |   1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |   4 +-
+ tests/Feature/ManagerPagesTest.php                 |   6 +-
+ tests/Feature/RoleDashboardTest.php                |   4 +-
+ tests/Feature/RoomLiveStatusTest.php               |   2 +-
+ tests/Feature/RoomManagePageTest.php               |   4 +-
+ tests/Feature/RoomShowTest.php                     |   3 +-
+ tests/Feature/UiComponentsTest.php                 |   6 +-
+ tests/Feature/UtilizationSummaryTest.php           |   2 +-
+ tests/Feature/WeeklyCalendarTest.php               |   2 +-
+ vite.config.js                                     |   4 +-
+ 60 files changed, 2389 insertions(+), 599 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-070238 — 2026-12-09 07:02:38 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Memperbarui formulir login dan tautan pemulihan password
+
+### Prompt Asli
+> untuk di login page ubah Email menjadi Username, lalu tambahkan placeholder Masukkan username
+> dan yang password Masukkan password, di field kata sandi ubah menjadi Password, dan tambahkan icon mata juga, lalu tambahkan teks ini di bawah teks Sign In:
+> Single Account, Single Sign On login, dibagian login di sebelah kanan teks Masuk tambahkan icon log-in, lalu teks Masuknya ubah menjadi Login
+> 
+> lalu untuk lupa password tolong redirect ke link ini:
+> [https://satu.telkomuniversity.ac.id/auth/forgot-password](https://satu.telkomuniversity.ac.id/auth/forgot-password)
+> ini untuk Forgot passwordnya sejajar dengan checkbox ingat saya, untuk teks ingat saya tolong diubah ke bahasa inggris
+
+### Output / Respons AI
+Formulir memakai username, placeholder, ikon mata dan Login Lucide, serta Forgot password sejajar dengan Remember me.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Form login memakai email, judul dan tombol Masuk, tanpa tautan pemulihan.
+- **Pekerjaan AI**: Menyesuaikan Blade, CSS, JavaScript, sprite Lucide dan validasi login. Username akun lama memakai bagian sebelum @ jika unik. Menambahkan tes login dan nama ambigu.
+- **After (Kondisi Akhir)**: Formulir login baru mendukung username dan alamat lengkap. Tautan pemulihan mengarah ke SATU Telkom University.
+- **Pengujian**: Build Vite berhasil. Seluruh 139 tes lulus (1059 assertion), termasuk pengujian username. Setelah menambah tautan, 5 tes terfokus lulus dan Chrome memverifikasi target URL, posisi sebaris dan perilaku ikon mata di desktop serta dua ukuran ponsel.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    | Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |  12 +-
+ app/Http/Controllers/Auth/LoginController.php      |  14 +-
+ app/Http/Controllers/Auth/RegisterController.php   |   1 +
+ app/Http/Controllers/BookingController.php         |   6 +
+ app/Http/Controllers/DashboardController.php       |   8 +-
+ app/Http/Controllers/ScheduleController.php        |  21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |   2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |   6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |   2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |   4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |  28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |   2 +-
+ app/Models/User.php                                |  49 +-
+ app/Policies/BookingPolicy.php                     |   2 +-
+ app/Providers/AppServiceProvider.php               |  10 +-
+ app/Services/BookingService.php                    |   2 +-
+ app/Services/CalendarService.php                   |  16 +
+ app/Services/DashboardService.php                  |  34 +-
+ docs/ai-usage/CHANGELOG-AI.md                      |  10 +
+ docs/ai-usage/PROMPT-LOG.md                        |  10 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 939 ++++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 941 ++++++++++++++++++++-
+ resources/css/app.css                              |   1 +
+ resources/css/campus-space.css                     | 563 ++++++------
+ resources/js/campus-space.js                       | 131 ++-
+ resources/views/admin/users/index.blade.php        |   2 +-
+ .../views/admin/users/partials/form.blade.php      |   5 +-
+ resources/views/auth/login.blade.php               |  53 +-
+ resources/views/auth/register.blade.php            |   2 +-
+ .../bookings/partials/actions/pending.blade.php    |   4 +-
+ resources/views/bookings/partials/form.blade.php   |   4 +-
+ resources/views/components/icon.blade.php          |  48 +-
+ resources/views/components/page-header.blade.php   |  35 +-
+ resources/views/components/sidebar-link.blade.php  |   4 +-
+ resources/views/components/stat-card.blade.php     |  15 +-
+ resources/views/dashboard/manager.blade.php        | 142 ++--
+ resources/views/errors/layout.blade.php            |   6 +-
+ resources/views/layouts/app.blade.php              | 102 +--
+ resources/views/layouts/guest.blade.php            |  89 +-
+ resources/views/layouts/partials/flash.blade.php   |   6 +-
+ resources/views/rooms/show.blade.php               |  17 +
+ resources/views/schedules/index.blade.php          |  50 +-
+ routes/web.php                                     |  15 +-
+ tests/Feature/AuthAccessTest.php                   |   4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |   2 +-
+ tests/Feature/BookingQrFlowTest.php                |   4 +-
+ tests/Feature/BorrowerPagesTest.php                |   6 +-
+ tests/Feature/CampusControllerTest.php             |   4 +-
+ tests/Feature/CrudManagementTest.php               |   4 +-
+ tests/Feature/DatabaseSeederTest.php               |   4 +-
+ tests/Feature/ErrorPagesTest.php                   |   1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |   4 +-
+ tests/Feature/ManagerPagesTest.php                 |   6 +-
+ tests/Feature/RoleDashboardTest.php                |   4 +-
+ tests/Feature/RoomLiveStatusTest.php               |   2 +-
+ tests/Feature/RoomManagePageTest.php               |   4 +-
+ tests/Feature/RoomShowTest.php                     |   3 +-
+ tests/Feature/UiComponentsTest.php                 |   6 +-
+ tests/Feature/UtilizationSummaryTest.php           |   2 +-
+ tests/Feature/WeeklyCalendarTest.php               |   2 +-
+ vite.config.js                                     |   4 +-
+ 62 files changed, 2853 insertions(+), 626 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-070947 — 2026-12-09 07:09:47 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Memperbarui favicon dan identitas halaman login
+
+### Prompt Asli
+> favicon ico pakai file ini:
+> "C:\Users\Yardan\Downloads\favicon.ico"
+> 
+> lalu teks ini:
+> **Fakultas Rekayasa Industri** &#x20;
+> itu di hapus saja di login pagenya,
+> 
+> lalu untuk campus space Laboratorium FRI ubah menjadi Laboratorium Telkom University
+> lalu untuk teks ini:
+> **Ruang untuk setiap kegiatan.** &#x20;
+> itu kalau bisa dibuat 1 baris saja, dan
+> 
+> Periksa jadwal laboratorium, ajukan peminjaman, lalu catat penggunaan ruangan lewat QR di pintu.
+> itu hapus saja catat penggunaan ruangan lewat qrnya, dan ini untuk kode akses itu diberikan disini juga nantinya
+
+### Output / Respons AI
+Halaman masuk menggunakan nama Laboratorium Telkom University dan ikon yang diberikan. Deskripsi menyebut ketersediaan kode akses di aplikasi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Favicon kosong, panel masuk menyebut FRI dan QR, judul dibatasi lebar paragraf.
+- **Pekerjaan AI**: Menyalin favicon, menghubungkannya melalui head bersama, mengganti nama dan logo login, mengubah teks dan melepaskan batas lebar judul pada panel login.
+- **After (Kondisi Akhir)**: Judul satu baris pada desktop. Favicon sesuai sumber dan identitas baru tampil pada desktop serta ponsel.
+- **Pengujian**: Hash favicon identik; browser memuat favicon HTTP 200. Tampilan diperiksa pada lebar 390, 1024, 1280, dan 1440 piksel. Build Vite, cache Blade, dan 7 tes terkait lulus.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   14 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |    8 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   10 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   34 +-
+ docs/ai-usage/CHANGELOG-AI.md                      |   11 +
+ docs/ai-usage/PROMPT-LOG.md                        |   11 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 1135 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 1137 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  563 +++++-----
+ resources/js/campus-space.js                       |  131 ++-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   53 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |    4 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   35 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/dashboard/manager.blade.php        |  142 +--
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  102 +-
+ resources/views/layouts/guest.blade.php            |  115 +-
+ resources/views/layouts/partials/flash.blade.php   |    6 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   15 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |    6 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    6 +-
+ tests/Feature/RoleDashboardTest.php                |    4 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 63 files changed, 3271 insertions(+), 628 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-071205 — 2026-12-09 07:12:05 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Memulihkan merek Campus Space pada halaman login
+
+### Prompt Asli
+> untuk yang tulisan Campus Space ini tetap saja dan logonya pakai yang sebelumnya juga, dan untuk teks Laboratorium Telkom Univ itu buat kapital semua dengan ukuran teks yang serupa seperti sebelumnya
+
+### Output / Respons AI
+Nama Campus Space dan logo C dipulihkan dengan subjudul LABORATORIUM TELKOM UNIVERSITY pada login desktop dan ponsel.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Nama laboratorium sebelumnya menggantikan merek utama dan favicon digunakan sebagai logo halaman masuk.
+- **Pekerjaan AI**: Memperbaiki blok merek di layout tamu dan memakai kelas tipografi subjudul sebelumnya.
+- **After (Kondisi Akhir)**: Campus Space kembali sebagai nama utama, subjudul 0.6875rem kapital, favicon tab sesuai file pengguna.
+- **Pengujian**: Render HTTP login 200, verifikasi DOM merek desktop dan ponsel, hash favicon identik, git diff --check berhasil.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   14 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |    8 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   10 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   34 +-
+ docs/ai-usage/CHANGELOG-AI.md                      |   12 +
+ docs/ai-usage/PROMPT-LOG.md                        |   12 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 1340 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 1342 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  563 ++++----
+ resources/js/campus-space.js                       |  131 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   53 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |    4 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   35 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/dashboard/manager.blade.php        |  142 ++-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  102 +-
+ resources/views/layouts/guest.blade.php            |  106 +-
+ resources/views/layouts/partials/flash.blade.php   |    6 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   15 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |    6 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    6 +-
+ tests/Feature/RoleDashboardTest.php                |    4 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 63 files changed, 3676 insertions(+), 626 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-072445 — 2026-12-09 07:24:45 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sesuaikan dashboard, navbar, dan login
+
+### Prompt Asli
+> Sejajarkan judul dashboard dengan breadcrumb, hapus Lihat Laporan, tambahkan bahasa dan notifikasi seperti Training Laravel, ubah placeholder login ke Inggris. Saat password salah hapus ringkasan validasi, hilangkan pesan sukses logout, stabilkan posisi pop-up, gunakan bahasa Inggris dan tombol OK.
+
+### Output / Respons AI
+Header dashboard, navbar dwibahasa, notifikasi peminjaman, dan umpan balik login diperbarui.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Ada sapaan panjang, ringkasan validasi ganda dan pesan sukses logout.
+- **Pekerjaan AI**: Ubah layout, terjemahan, navbar, controller login dan tes.
+- **After (Kondisi Akhir)**: SweetAlert berbahasa Inggris dengan OK dan kedua input ditandai.
+- **Pengujian**: 35 tes dashboard dan akses lulus. Setelah perubahan login, 16 tes autentikasi lulus. Build Vite berhasil.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |    8 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   34 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   13 +
+ docs/ai-usage/PROMPT-LOG.md                        |   13 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 1532 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 1534 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  580 +++++---
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   75 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   35 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  159 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  156 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   16 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 4216 insertions(+), 712 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-072835 — 2026-12-09 07:28:35 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Duplikasi Dashboard Admin sebagai Dashboard
+
+### Prompt Asli
+> tolong duplikat halaman dashboard admin, untuk halaman duplikatnya ini jadi halaman Dashboard
+
+### Output / Respons AI
+Admin memiliki dua halaman Dashboard dengan menu masing-masing.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Kedua rute menampilkan judul yang sama dengan satu menu sidebar.
+- **Pekerjaan AI**: Pisahkan menu, view admin, judul dan breadcrumb sambil menggunakan data dan layout yang sama.
+- **After (Kondisi Akhir)**: Dashboard dan Dashboard Admin dapat dibuka secara terpisah.
+- **Pengujian**: 21 tes lulus, 187 assertion.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   34 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   14 +
+ docs/ai-usage/PROMPT-LOG.md                        |   14 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 1737 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 1739 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  580 ++++---
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   75 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   35 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  161 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  159 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   16 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 4636 insertions(+), 713 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-074012 — 2026-12-09 07:40:12 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Rapikan header dashboard dan navbar
+
+### Prompt Asli
+> tolong di perbaiki; untuk yang di navbar ubah menjadi seperti ini (gambar referensi)
+
+### Output / Respons AI
+Header dashboard dan deretan ikon serta profil navbar mengikuti referensi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Judul lebih besar dan kontrol bahasa berbentuk singkatan.
+- **Pekerjaan AI**: Sesuaikan judul, breadcrumb, gutter, ikon bahasa, avatar dan tipografi profil.
+- **After (Kondisi Akhir)**: Header lebih ringkas dan navbar menampilkan lonceng, tema, bahasa dan profil.
+- **Pengujian**: Build Vite berhasil. 20 tes lulus, 195 assertion.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   34 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   15 +
+ docs/ai-usage/PROMPT-LOG.md                        |   15 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 1943 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 1945 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  599 +++---
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   75 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  161 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   16 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 5081 insertions(+), 719 deletions(-)
+```
+
+---
+
+## Sesi AI-20261209-074651 — 2026-12-09 07:46:51 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Sesuaikan KPI dan riwayat pengajuan
+
+### Prompt Asli
+> Untuk yang dashboard selain karyawan, itu card kpi nya itu seperti ini: Pengajuan Disetujui | Pengajuan Diproses | Pengajuan Ditolak | Perlu Tindakan. lalu card dibawahnya ini merupakan card riwayat pengajuan
+
+### Output / Respons AI
+Empat KPI pengajuan dan riwayat semua status di dashboard pengelola, admin, dan pimpinan.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: KPI ruangan dan daftar pengajuan yang menunggu persetujuan.
+- **Pekerjaan AI**: Hitung KPI berdasarkan status dan tampilkan riwayat pengajuan dengan paginasi dan status.
+- **After (Kondisi Akhir)**: Riwayat menampilkan pengajuan terbaru terlebih dahulu. Diproses dan Perlu Tindakan sama-sama memakai status menunggu persetujuan.
+- **Pengujian**: 22 tes dashboard lulus, 216 assertion.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   16 +
+ docs/ai-usage/PROMPT-LOG.md                        |   16 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 2149 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 2151 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  599 +++---
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   75 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 5517 insertions(+), 726 deletions(-)
+```
+
+---
+
+## Sesi AI-20261211-143325 — 2026-12-11 14:33:25 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Perbaiki latar dan foto halaman login Final_Tubes
+
+### Prompt Asli
+> Perbaiki ketika saya misal input salah password itu di background dia kedip backgroundnya sebentar, untuk backgroundnya kan di redupkan ya, nah lalu gambarnya itu seperti ada yang memotong di bagian bawahnya. Ini di folder Final_Tubes.
+
+### Output / Respons AI
+Dialog Login failed tampil dengan latar redup yang stabil dan bagian bawah foto terlihat lebih jelas.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: SweetAlert dari CDN menunggu window load dan mengubah presentasi backdrop. Foto berposisi tengah dengan gradien bawah yang kuat.
+- **Pekerjaan AI**: Pakai dialog bawaan browser dengan gaya proyek di login.blade.php, jangkar foto ke bawah dan perhalus gradien di campus-space.css, lalu sesuaikan assertion UsernameLoginTest.
+- **After (Kondisi Akhir)**: Backdrop dan dialog muncul bersamaan tanpa pengaturan ulang scrollbar. Posisi foto konsisten sebelum, selama, dan sesudah dialog. Batas bawah bawaan foto sumber tetap sama.
+- **Pengujian**: Vite build berhasil. 24 tes Laravel lulus dengan 216 assertion. Chrome 1366x768 dan 390x540 memverifikasi dialog, backdrop, posisi foto, dan fokus kembali ke password.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   17 +
+ docs/ai-usage/PROMPT-LOG.md                        |   17 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 2355 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 2357 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  599 +++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   78 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 5934 insertions(+), 726 deletions(-)
+```
+
+---
+
+## Sesi AI-20261211-144239 — 2026-12-11 14:42:39 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Kembalikan tampilan SweetAlert login Final_Tubes
+
+### Prompt Asli
+> ini kenapa sweetalertnya berubah?, buat agar seperti sebelumnya
+
+### Output / Respons AI
+SweetAlert asli dengan ikon merah dan tombol OK dikembalikan sambil menjaga efek redup dan posisi foto tetap stabil.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Popup menggunakan dialog bawaan browser sehingga tampil berbeda dari SweetAlert sebelumnya.
+- **Pekerjaan AI**: Kembalikan SweetAlert 11.14.5 dan opsi aslinya, gunakan backdrop yang sama saat skrip dimuat, dan matikan transisi backdrop melalui CSS halaman login.
+- **After (Kondisi Akhir)**: SweetAlert asli tampil kembali. Latar sama redupnya sebelum dan saat popup, dan posisi foto tetap.
+- **Pengujian**: Vite build dan 16 tes Laravel lulus. Chrome 1366x768 dan 390x540 memverifikasi ikon, tombol, backdrop saat pemuatan tertunda, posisi foto, dan fokus password.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   19 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   27 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   18 +
+ docs/ai-usage/PROMPT-LOG.md                        |   18 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 2561 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 2563 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  613 +++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |   85 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 6369 insertions(+), 726 deletions(-)
+```
+
+---
+
+## Sesi AI-20261211-144843 — 2026-12-11 14:48:43 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Cegah foto TULT dimuat ulang saat password salah
+
+### Prompt Asli
+> ini untuk bugnya itu lebih ke seperti di gambar tult nya ini di render ulang gitu, karena kan seperti terrefresh gitu, nah tolong perbaiki, dan misalnya sebelumnya ada perbaikan tapi tidak berguna itu di hapus saja agar tidak terlalu banyak kodingan tidak terpakai
+
+### Output / Respons AI
+Login gagal sekarang membuka SweetAlert pada halaman yang sama tanpa memuat ulang dokumen dan foto TULT.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Submit login gagal menyebabkan redirect kembali ke halaman login dan pemuatan ulang foto.
+- **Pekerjaan AI**: Kirim form dengan fetch, sediakan respons JSON dari LoginController dan limiter login, hapus lapisan redup sementara, serta uji respons gagal, limit, dan redirect tujuan saat berhasil.
+- **After (Kondisi Akhir)**: Username, foto, dan halaman tetap sama pada login gagal. Password dikosongkan untuk percobaan berikutnya. Login berhasil membuka tujuan semula.
+- **Pengujian**: Vite build berhasil. 26 tes Laravel dan 233 assertion lulus. Chrome 1366x768 dan 390x540 masing-masing menguji dua percobaan gagal tanpa permintaan ulang dokumen atau foto.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+M	app/Models/User.php
+M	app/Policies/BookingPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   42 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Models/User.php                                |   49 +-
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Providers/AppServiceProvider.php               |   30 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   19 +
+ docs/ai-usage/PROMPT-LOG.md                        |   19 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 2767 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 2769 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  601 +++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |  152 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   21 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    4 +-
+ tests/Feature/CrudManagementTest.php               |    4 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |    8 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    4 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 68 files changed, 6860 insertions(+), 730 deletions(-)
+```
+
+---
+
+## Sesi AI-20261211-153119 — 2026-12-11 15:31:19 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Tambah Manajemen Gedung dan Manajemen Ruangan
+
+### Prompt Asli
+> Tolong tambahkan halaman Manajemen Gedung, lalu tambahkan Manajemen Ruangan, untuk halaman Ruangan & Foto di hapus saja dan halaman Fasilitas juga dan Halaman Unit Akademik
+
+### Output / Respons AI
+Menu Pengelolaan berisi Manajemen Gedung dan Manajemen Ruangan, sementara halaman pengelolaan lama dilepas.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Gedung hanya berupa input bebas. Menu Ruangan & Foto, Fasilitas, dan Unit Akademik masih tampil.
+- **Pekerjaan AI**: Tambah master gedung, CRUD, relasi dengan ruangan, validasi dan pilihan gedung pada form. Ganti halaman Ruangan & Foto dengan Manajemen Ruangan, hapus halaman dan rute pengelolaan lama, lalu selaraskan RBAC dan tes.
+- **After (Kondisi Akhir)**: Migrasi lokal memasukkan dua gedung dari data lama. Data 19 ruang, 44 fasilitas, 3 unit, 20 jadwal, dan 21 peminjaman lolos perbandingan sebelum dan sesudah.
+- **Pengujian**: Vite build lulus. Seluruh 146 tes Laravel lulus dengan 1132 assertion pada APP_LOCALE=id. Chrome memverifikasi menu, tambah gedung, halaman ruangan versi ponsel, dan pilihan gedung. Tes badge lama mengharapkan Indonesia ketika locale default en.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+D	app/Http/Controllers/Admin/AcademicUnitController.php
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+D	app/Http/Controllers/FacilityController.php
+M	app/Http/Controllers/RoomController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+D	app/Http/Requests/Admin/StoreAcademicUnitRequest.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+D	app/Http/Requests/Admin/UpdateAcademicUnitRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+D	app/Http/Requests/StoreFacilityRequest.php
+M	app/Http/Requests/StoreRoomRequest.php
+D	app/Http/Requests/UpdateFacilityRequest.php
+M	app/Models/Room.php
+M	app/Models/User.php
+D	app/Policies/AcademicUnitPolicy.php
+M	app/Policies/BookingPolicy.php
+D	app/Policies/FacilityPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Services/RoomService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+D	resources/views/admin/units/edit.blade.php
+D	resources/views/admin/units/index.blade.php
+D	resources/views/admin/units/partials/form.blade.php
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+D	resources/views/facilities/edit.blade.php
+D	resources/views/facilities/index.blade.php
+D	resources/views/facilities/partials/form.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/create.blade.php
+M	resources/views/rooms/edit.blade.php
+M	resources/views/rooms/index.blade.php
+M	resources/views/rooms/manage.blade.php
+M	resources/views/rooms/partials/form.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Controllers/BuildingController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Models/Building.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+database/migrations/2026_12_11_000001_create_buildings_table.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/rbac.blade.php
+resources/views/buildings/edit.blade.php
+resources/views/buildings/index.blade.php
+resources/views/buildings/partials/form.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/BuildingManagementTest.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ .../Controllers/Admin/AcademicUnitController.php   |   70 -
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   42 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/FacilityController.php        |   69 -
+ app/Http/Controllers/RoomController.php            |    7 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ .../Requests/Admin/StoreAcademicUnitRequest.php    |   31 -
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ .../Requests/Admin/UpdateAcademicUnitRequest.php   |   20 -
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Http/Requests/StoreFacilityRequest.php         |   37 -
+ app/Http/Requests/StoreRoomRequest.php             |    2 +
+ app/Http/Requests/UpdateFacilityRequest.php        |   24 -
+ app/Models/Room.php                                |   13 +
+ app/Models/User.php                                |   49 +-
+ app/Policies/AcademicUnitPolicy.php                |   30 -
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Policies/FacilityPolicy.php                    |   30 -
+ app/Providers/AppServiceProvider.php               |   30 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Services/RoomService.php                       |   53 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   20 +
+ docs/ai-usage/PROMPT-LOG.md                        |   20 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 2973 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 2975 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  601 ++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/units/edit.blade.php         |   26 -
+ resources/views/admin/units/index.blade.php        |   59 -
+ .../views/admin/units/partials/form.blade.php      |   20 -
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |  152 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/facilities/edit.blade.php          |   28 -
+ resources/views/facilities/index.blade.php         |   72 -
+ resources/views/facilities/partials/form.blade.php |   29 -
+ resources/views/layouts/app.blade.php              |  171 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/create.blade.php             |    2 +-
+ resources/views/rooms/edit.blade.php               |    2 +-
+ resources/views/rooms/index.blade.php              |    2 +-
+ resources/views/rooms/manage.blade.php             |   21 +-
+ resources/views/rooms/partials/form.blade.php      |   21 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   61 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    6 +-
+ tests/Feature/CrudManagementTest.php               |   50 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |   13 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    8 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 91 files changed, 7388 insertions(+), 1381 deletions(-)
+```
+
+---
+
+## Sesi AI-20261211-153915 — 2026-12-11 15:39:15 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Tambahkan Manajemen Fakultas dan program studi
+
+### Prompt Asli
+> tambahkan halaman Manajemen Fakultas yang dimana ini bisa menambahkan atau menghapus program studi juga
+
+### Output / Respons AI
+Admin dan Superadmin dapat mengelola fakultas dan menambah atau menghapus program studi dari fakultas pemilik.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Data fakultas sudah ada pada academic_units untuk ruangan, tanpa halaman manajemen dan data program studi.
+- **Pekerjaan AI**: Tambahkan controller, halaman, relasi dan migrasi program studi. Daftarkan modul RBAC dan label fakultas di form ruangan.
+- **After (Kondisi Akhir)**: Tiga fakultas dan 19 ruangan tetap utuh di database lokal. Program studi dikelola per fakultas dan penghapusan fakultas yang masih memiliki data terkait ditolak.
+- **Pengujian**: Vite build lulus. 149 tes Laravel dan 1172 assertion lulus pada locale Indonesia. Chrome memverifikasi navigasi fakultas, tambah dan hapus program studi dengan konfirmasi, serta tampilan ponsel.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+D	app/Http/Controllers/Admin/AcademicUnitController.php
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+D	app/Http/Controllers/FacilityController.php
+M	app/Http/Controllers/RoomController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+D	app/Http/Requests/Admin/StoreAcademicUnitRequest.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+D	app/Http/Requests/Admin/UpdateAcademicUnitRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+D	app/Http/Requests/StoreFacilityRequest.php
+M	app/Http/Requests/StoreRoomRequest.php
+D	app/Http/Requests/UpdateFacilityRequest.php
+M	app/Models/AcademicUnit.php
+M	app/Models/Room.php
+M	app/Models/User.php
+D	app/Policies/AcademicUnitPolicy.php
+M	app/Policies/BookingPolicy.php
+D	app/Policies/FacilityPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Services/RoomService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+D	resources/views/admin/units/edit.blade.php
+D	resources/views/admin/units/index.blade.php
+D	resources/views/admin/units/partials/form.blade.php
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+D	resources/views/facilities/edit.blade.php
+D	resources/views/facilities/index.blade.php
+D	resources/views/facilities/partials/form.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/create.blade.php
+M	resources/views/rooms/edit.blade.php
+M	resources/views/rooms/index.blade.php
+M	resources/views/rooms/manage.blade.php
+M	resources/views/rooms/partials/form.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Controllers/Admin/FacultyController.php
+app/Http/Controllers/Admin/ProgramStudyController.php
+app/Http/Controllers/BuildingController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Models/Building.php
+app/Models/ProgramStudy.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+database/migrations/2026_12_11_000001_create_buildings_table.php
+database/migrations/2026_12_11_000002_create_program_studies_table.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/faculties/edit.blade.php
+resources/views/admin/faculties/index.blade.php
+resources/views/admin/faculties/partials/form.blade.php
+resources/views/admin/rbac.blade.php
+resources/views/buildings/edit.blade.php
+resources/views/buildings/index.blade.php
+resources/views/buildings/partials/form.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/BuildingManagementTest.php
+tests/Feature/FacultyManagementTest.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ .../Controllers/Admin/AcademicUnitController.php   |   70 -
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   42 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/FacilityController.php        |   69 -
+ app/Http/Controllers/RoomController.php            |    7 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ .../Requests/Admin/StoreAcademicUnitRequest.php    |   31 -
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ .../Requests/Admin/UpdateAcademicUnitRequest.php   |   20 -
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Http/Requests/StoreFacilityRequest.php         |   37 -
+ app/Http/Requests/StoreRoomRequest.php             |    2 +
+ app/Http/Requests/UpdateFacilityRequest.php        |   24 -
+ app/Models/AcademicUnit.php                        |    7 +-
+ app/Models/Room.php                                |   13 +
+ app/Models/User.php                                |   49 +-
+ app/Policies/AcademicUnitPolicy.php                |   30 -
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Policies/FacilityPolicy.php                    |   30 -
+ app/Providers/AppServiceProvider.php               |   30 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Services/RoomService.php                       |   53 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   21 +
+ docs/ai-usage/PROMPT-LOG.md                        |   21 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 3232 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 3234 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  601 ++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/units/edit.blade.php         |   26 -
+ resources/views/admin/units/index.blade.php        |   59 -
+ .../views/admin/units/partials/form.blade.php      |   20 -
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |  152 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/facilities/edit.blade.php          |   28 -
+ resources/views/facilities/index.blade.php         |   72 -
+ resources/views/facilities/partials/form.blade.php |   29 -
+ resources/views/layouts/app.blade.php              |  172 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/create.blade.php             |    2 +-
+ resources/views/rooms/edit.blade.php               |    2 +-
+ resources/views/rooms/index.blade.php              |    2 +-
+ resources/views/rooms/manage.blade.php             |   21 +-
+ resources/views/rooms/partials/form.blade.php      |   31 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   67 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    6 +-
+ tests/Feature/CrudManagementTest.php               |   50 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |   13 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    8 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 92 files changed, 7929 insertions(+), 1384 deletions(-)
+```
+
+---
+
+## Sesi AI-20261212-050500 — 2026-12-12 05:05:00 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Periksa kesiapan koneksi SSO iGracias Campus Space
+
+### Prompt Asli
+> coba hubungkan
+
+### Output / Respons AI
+Diperlukan spesifikasi integrasi serta App Key khusus aplikasi untuk menyelesaikan dan menguji koneksi.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Login memakai autentikasi lokal Laravel.
+- **Pekerjaan AI**: Memeriksa login, konfigurasi proyek dan dokumentasi integrasi PuTI.
+- **After (Kondisi Akhir)**: Belum terhubung karena konfigurasi dan akses API untuk Campus Space belum ditemukan.
+- **Pengujian**: Inspeksi konfigurasi dan kode. Login SSO belum diuji.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+D	app/Http/Controllers/Admin/AcademicUnitController.php
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+D	app/Http/Controllers/FacilityController.php
+M	app/Http/Controllers/RoomController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+D	app/Http/Requests/Admin/StoreAcademicUnitRequest.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+D	app/Http/Requests/Admin/UpdateAcademicUnitRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+D	app/Http/Requests/StoreFacilityRequest.php
+M	app/Http/Requests/StoreRoomRequest.php
+D	app/Http/Requests/UpdateFacilityRequest.php
+M	app/Models/AcademicUnit.php
+M	app/Models/Room.php
+M	app/Models/User.php
+D	app/Policies/AcademicUnitPolicy.php
+M	app/Policies/BookingPolicy.php
+D	app/Policies/FacilityPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Services/RoomService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+D	resources/views/admin/units/edit.blade.php
+D	resources/views/admin/units/index.blade.php
+D	resources/views/admin/units/partials/form.blade.php
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+D	resources/views/facilities/edit.blade.php
+D	resources/views/facilities/index.blade.php
+D	resources/views/facilities/partials/form.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/create.blade.php
+M	resources/views/rooms/edit.blade.php
+M	resources/views/rooms/index.blade.php
+M	resources/views/rooms/manage.blade.php
+M	resources/views/rooms/partials/form.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Controllers/Admin/FacultyController.php
+app/Http/Controllers/Admin/ProgramStudyController.php
+app/Http/Controllers/BuildingController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Models/Building.php
+app/Models/ProgramStudy.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+database/migrations/2026_12_11_000001_create_buildings_table.php
+database/migrations/2026_12_11_000002_create_program_studies_table.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/faculties/edit.blade.php
+resources/views/admin/faculties/index.blade.php
+resources/views/admin/faculties/partials/form.blade.php
+resources/views/admin/rbac.blade.php
+resources/views/buildings/edit.blade.php
+resources/views/buildings/index.blade.php
+resources/views/buildings/partials/form.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+tests/Feature/BuildingManagementTest.php
+tests/Feature/FacultyManagementTest.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ .../Controllers/Admin/AcademicUnitController.php   |   70 -
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   42 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/FacilityController.php        |   69 -
+ app/Http/Controllers/RoomController.php            |    7 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ .../Requests/Admin/StoreAcademicUnitRequest.php    |   31 -
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ .../Requests/Admin/UpdateAcademicUnitRequest.php   |   20 -
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Http/Requests/StoreFacilityRequest.php         |   37 -
+ app/Http/Requests/StoreRoomRequest.php             |    2 +
+ app/Http/Requests/UpdateFacilityRequest.php        |   24 -
+ app/Models/AcademicUnit.php                        |    7 +-
+ app/Models/Room.php                                |   13 +
+ app/Models/User.php                                |   49 +-
+ app/Policies/AcademicUnitPolicy.php                |   30 -
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Policies/FacilityPolicy.php                    |   30 -
+ app/Providers/AppServiceProvider.php               |   30 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Services/RoomService.php                       |   53 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    1 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   22 +
+ docs/ai-usage/PROMPT-LOG.md                        |   22 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 3501 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 3503 +++++++++++++++++++-
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  601 ++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/views/admin/units/edit.blade.php         |   26 -
+ resources/views/admin/units/index.blade.php        |   59 -
+ .../views/admin/units/partials/form.blade.php      |   20 -
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |  152 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/facilities/edit.blade.php          |   28 -
+ resources/views/facilities/index.blade.php         |   72 -
+ resources/views/facilities/partials/form.blade.php |   29 -
+ resources/views/layouts/app.blade.php              |  172 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/create.blade.php             |    2 +-
+ resources/views/rooms/edit.blade.php               |    2 +-
+ resources/views/rooms/index.blade.php              |    2 +-
+ resources/views/rooms/manage.blade.php             |   21 +-
+ resources/views/rooms/partials/form.blade.php      |   31 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   67 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |    4 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    6 +-
+ tests/Feature/CrudManagementTest.php               |   50 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |   13 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    8 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 92 files changed, 8469 insertions(+), 1384 deletions(-)
+```
+
+---
+
+## Sesi AI-20261212-122725 — 2026-12-12 12:27:25 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Hubungkan QR Campus Space, Kampusku dan prototipe pintu Seyven
+
+### Prompt Asli
+> kira kira apakah bisa berkomunikasi antar web? misal di campus space ini saya sudah cetak qr, dan saya buka prototipe aplikasi my telu (duplikatnya namanya kampusku), nah setelah qr terscan dan akses user ini memang tercatat ada akses maka smart doorlocknya ini akan terbuka, jadi nanti untuk presentasi setelah cetak qr itu yang akan di buka 2 web yaitu web smart doorlock dan web kampusku
+
+### Output / Respons AI
+Dua tampilan web untuk presentasi menghubungkan akses peminjam, status kunci dan checkout.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Prototipe pintu memakai QR demo dan belum memeriksa peminjaman Campus Space.
+- **Pekerjaan AI**: Menambah KampuskuController, halaman Kampusku, rute web dan API status pintu, integrasi pemindai QR cetak, dan pengujian. Tampilan Seyven membaca status dari Campus Space.
+- **After (Kondisi Akhir)**: Check-in memakai akun serta jadwal peminjaman, membuka pintu terkait selama lima detik, lalu kunjungan berakhir melalui checkout.
+- **Pengujian**: 150 tes Laravel lulus (1193 assertion), build Vite berhasil. Chrome memindai gambar dari halaman cetak, membuka pintu lintas web, auto-lock dan checkout memakai basis data uji terpisah. Kamera HP fisik belum diuji.
+
+### File Terdampak
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+M	Design.figcraft
+D	app/Http/Controllers/Admin/AcademicUnitController.php
+M	app/Http/Controllers/Admin/UserController.php
+M	app/Http/Controllers/Auth/LoginController.php
+M	app/Http/Controllers/Auth/RegisterController.php
+M	app/Http/Controllers/BookingController.php
+M	app/Http/Controllers/DashboardController.php
+D	app/Http/Controllers/FacilityController.php
+M	app/Http/Controllers/RoomController.php
+M	app/Http/Controllers/ScheduleController.php
+M	app/Http/Middleware/EnsureUserHasRole.php
+M	app/Http/Middleware/EnsureUserIsActive.php
+D	app/Http/Requests/Admin/StoreAcademicUnitRequest.php
+M	app/Http/Requests/Admin/StoreUserRequest.php
+D	app/Http/Requests/Admin/UpdateAcademicUnitRequest.php
+M	app/Http/Requests/Admin/UpdateUserRequest.php
+M	app/Http/Requests/Auth/LoginRequest.php
+M	app/Http/Requests/Auth/RegisterRequest.php
+D	app/Http/Requests/StoreFacilityRequest.php
+M	app/Http/Requests/StoreRoomRequest.php
+D	app/Http/Requests/UpdateFacilityRequest.php
+M	app/Models/AcademicUnit.php
+M	app/Models/Room.php
+M	app/Models/User.php
+D	app/Policies/AcademicUnitPolicy.php
+M	app/Policies/BookingPolicy.php
+D	app/Policies/FacilityPolicy.php
+M	app/Providers/AppServiceProvider.php
+M	app/Services/BookingService.php
+M	app/Services/CalendarService.php
+M	app/Services/DashboardService.php
+M	app/Services/RoomService.php
+M	app/Support/DateFormat.php
+M	bootstrap/app.php
+M	docs/ai-usage/CHANGELOG-AI.md
+M	docs/ai-usage/PROMPT-LOG.md
+M	docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md
+M	docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md
+M	package-lock.json
+M	package.json
+M	public/favicon.ico
+M	resources/css/app.css
+M	resources/css/campus-space.css
+M	resources/js/campus-space.js
+M	resources/js/qr.js
+D	resources/views/admin/units/edit.blade.php
+D	resources/views/admin/units/index.blade.php
+D	resources/views/admin/units/partials/form.blade.php
+M	resources/views/admin/users/index.blade.php
+M	resources/views/admin/users/partials/form.blade.php
+M	resources/views/auth/login.blade.php
+M	resources/views/auth/register.blade.php
+M	resources/views/bookings/partials/actions/pending.blade.php
+M	resources/views/bookings/partials/form.blade.php
+M	resources/views/components/confirm-dialog.blade.php
+M	resources/views/components/icon.blade.php
+M	resources/views/components/page-header.blade.php
+M	resources/views/components/sidebar-link.blade.php
+M	resources/views/components/stat-card.blade.php
+M	resources/views/components/status-badge.blade.php
+M	resources/views/dashboard/borrower.blade.php
+M	resources/views/dashboard/manager.blade.php
+M	resources/views/errors/layout.blade.php
+D	resources/views/facilities/edit.blade.php
+D	resources/views/facilities/index.blade.php
+D	resources/views/facilities/partials/form.blade.php
+M	resources/views/layouts/app.blade.php
+M	resources/views/layouts/guest.blade.php
+M	resources/views/layouts/partials/flash.blade.php
+M	resources/views/rooms/create.blade.php
+M	resources/views/rooms/edit.blade.php
+M	resources/views/rooms/index.blade.php
+M	resources/views/rooms/manage.blade.php
+M	resources/views/rooms/partials/form.blade.php
+M	resources/views/rooms/show.blade.php
+M	resources/views/schedules/index.blade.php
+M	routes/web.php
+M	tests/Feature/AuthAccessTest.php
+M	tests/Feature/BookingCreatePreselectTest.php
+M	tests/Feature/BookingQrFlowTest.php
+M	tests/Feature/BorrowerPagesTest.php
+M	tests/Feature/CampusControllerTest.php
+M	tests/Feature/CrudManagementTest.php
+M	tests/Feature/DatabaseSeederTest.php
+M	tests/Feature/ErrorPagesTest.php
+M	tests/Feature/FrontendBackendIntegrationTest.php
+M	tests/Feature/ManagerPagesTest.php
+M	tests/Feature/RoleDashboardTest.php
+M	tests/Feature/RoomLiveStatusTest.php
+M	tests/Feature/RoomManagePageTest.php
+M	tests/Feature/RoomShowTest.php
+M	tests/Feature/UiComponentsTest.php
+M	tests/Feature/UtilizationSummaryTest.php
+M	tests/Feature/WeeklyCalendarTest.php
+M	vite.config.js
+Untracked:
+app/Http/Controllers/Admin/AccessController.php
+app/Http/Controllers/Admin/FacultyController.php
+app/Http/Controllers/Admin/ProgramStudyController.php
+app/Http/Controllers/BuildingController.php
+app/Http/Controllers/KampuskuController.php
+app/Http/Middleware/CheckModuleAccess.php
+app/Http/Middleware/SetInterfaceLocale.php
+app/Models/Building.php
+app/Models/ProgramStudy.php
+app/Services/ModuleAccess.php
+config/access.php
+database/migrations/2026_12_09_000001_add_role_access.php
+database/migrations/2026_12_11_000001_create_buildings_table.php
+database/migrations/2026_12_11_000002_create_program_studies_table.php
+lang/en.json
+public/images/TULT-HALF.jpg
+public/images/login-campus.webp
+public/images/lucide.svg
+public/images/tailadmin-grid.svg
+resources/css/theme.css
+resources/licenses/Lucide.txt
+resources/licenses/TailAdmin.txt
+resources/views/admin/faculties/edit.blade.php
+resources/views/admin/faculties/index.blade.php
+resources/views/admin/faculties/partials/form.blade.php
+resources/views/admin/rbac.blade.php
+resources/views/buildings/edit.blade.php
+resources/views/buildings/index.blade.php
+resources/views/buildings/partials/form.blade.php
+resources/views/components/grid-shape.blade.php
+resources/views/components/theme-toggle.blade.php
+resources/views/dashboard/admin.blade.php
+resources/views/kampusku/index.blade.php
+resources/views/layouts/partials/assets.blade.php
+resources/views/layouts/partials/notifications.blade.php
+resources/views/schedules/calendar.blade.php
+routes/api.php
+tests/Feature/BuildingManagementTest.php
+tests/Feature/FacultyManagementTest.php
+tests/Feature/ProfileAccessTest.php
+tests/Feature/SuperadminDashboardTest.php
+tests/Feature/UsernameLoginTest.php
+tests/MultiRoleTestCase.php
+```
+Diff stat:
+```text
+warning: in the working copy of 'app/Http/Controllers/BookingController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/ScheduleController.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'app/Services/CalendarService.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'docs/ai-usage/sessions/riwayat-yardan-zufar-adiwangsa.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/bookings/partials/form.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/rooms/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/schedules/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+ Design.figcraft                                    |  Bin 7386989 -> 7382155 bytes
+ .../Controllers/Admin/AcademicUnitController.php   |   70 -
+ app/Http/Controllers/Admin/UserController.php      |   12 +-
+ app/Http/Controllers/Auth/LoginController.php      |   42 +-
+ app/Http/Controllers/Auth/RegisterController.php   |    1 +
+ app/Http/Controllers/BookingController.php         |    6 +
+ app/Http/Controllers/DashboardController.php       |   12 +-
+ app/Http/Controllers/FacilityController.php        |   69 -
+ app/Http/Controllers/RoomController.php            |    7 +-
+ app/Http/Controllers/ScheduleController.php        |   21 +-
+ app/Http/Middleware/EnsureUserHasRole.php          |    2 +-
+ app/Http/Middleware/EnsureUserIsActive.php         |    6 +-
+ .../Requests/Admin/StoreAcademicUnitRequest.php    |   31 -
+ app/Http/Requests/Admin/StoreUserRequest.php       |    2 +-
+ .../Requests/Admin/UpdateAcademicUnitRequest.php   |   20 -
+ app/Http/Requests/Admin/UpdateUserRequest.php      |    4 +-
+ app/Http/Requests/Auth/LoginRequest.php            |   28 +-
+ app/Http/Requests/Auth/RegisterRequest.php         |    2 +-
+ app/Http/Requests/StoreFacilityRequest.php         |   37 -
+ app/Http/Requests/StoreRoomRequest.php             |    2 +
+ app/Http/Requests/UpdateFacilityRequest.php        |   24 -
+ app/Models/AcademicUnit.php                        |    7 +-
+ app/Models/Room.php                                |   13 +
+ app/Models/User.php                                |   49 +-
+ app/Policies/AcademicUnitPolicy.php                |   30 -
+ app/Policies/BookingPolicy.php                     |    2 +-
+ app/Policies/FacilityPolicy.php                    |   30 -
+ app/Providers/AppServiceProvider.php               |   30 +-
+ app/Services/BookingService.php                    |    2 +-
+ app/Services/CalendarService.php                   |   16 +
+ app/Services/DashboardService.php                  |   41 +-
+ app/Services/RoomService.php                       |   53 +-
+ app/Support/DateFormat.php                         |   12 +-
+ bootstrap/app.php                                  |    2 +
+ docs/ai-usage/CHANGELOG-AI.md                      |   23 +
+ docs/ai-usage/PROMPT-LOG.md                        |   23 +
+ docs/ai-usage/sessions/RIWAYAT-SEMUA-SESI.md       | 3770 +++++++++++++++++++
+ .../sessions/riwayat-yardan-zufar-adiwangsa.md     | 3772 +++++++++++++++++++-
+ package-lock.json                                  |    9 +-
+ package.json                                       |    1 +
+ public/favicon.ico                                 |  Bin 0 -> 15086 bytes
+ resources/css/app.css                              |    1 +
+ resources/css/campus-space.css                     |  601 ++--
+ resources/js/campus-space.js                       |  130 +-
+ resources/js/qr.js                                 |   40 +-
+ resources/views/admin/units/edit.blade.php         |   26 -
+ resources/views/admin/units/index.blade.php        |   59 -
+ .../views/admin/units/partials/form.blade.php      |   20 -
+ resources/views/admin/users/index.blade.php        |    2 +-
+ .../views/admin/users/partials/form.blade.php      |    5 +-
+ resources/views/auth/login.blade.php               |  152 +-
+ resources/views/auth/register.blade.php            |    2 +-
+ .../bookings/partials/actions/pending.blade.php    |   16 +-
+ resources/views/bookings/partials/form.blade.php   |    4 +-
+ .../views/components/confirm-dialog.blade.php      |   14 +-
+ resources/views/components/icon.blade.php          |   48 +-
+ resources/views/components/page-header.blade.php   |   41 +-
+ resources/views/components/sidebar-link.blade.php  |    4 +-
+ resources/views/components/stat-card.blade.php     |   15 +-
+ resources/views/components/status-badge.blade.php  |    2 +-
+ resources/views/dashboard/borrower.blade.php       |   40 +-
+ resources/views/dashboard/manager.blade.php        |  168 +-
+ resources/views/errors/layout.blade.php            |    6 +-
+ resources/views/facilities/edit.blade.php          |   28 -
+ resources/views/facilities/index.blade.php         |   72 -
+ resources/views/facilities/partials/form.blade.php |   29 -
+ resources/views/layouts/app.blade.php              |  172 +-
+ resources/views/layouts/guest.blade.php            |  108 +-
+ resources/views/layouts/partials/flash.blade.php   |    8 +-
+ resources/views/rooms/create.blade.php             |    2 +-
+ resources/views/rooms/edit.blade.php               |    2 +-
+ resources/views/rooms/index.blade.php              |    2 +-
+ resources/views/rooms/manage.blade.php             |   21 +-
+ resources/views/rooms/partials/form.blade.php      |   31 +-
+ resources/views/rooms/show.blade.php               |   17 +
+ resources/views/schedules/index.blade.php          |   50 +-
+ routes/web.php                                     |   74 +-
+ tests/Feature/AuthAccessTest.php                   |    4 +-
+ tests/Feature/BookingCreatePreselectTest.php       |    2 +-
+ tests/Feature/BookingQrFlowTest.php                |   36 +-
+ tests/Feature/BorrowerPagesTest.php                |   10 +-
+ tests/Feature/CampusControllerTest.php             |    6 +-
+ tests/Feature/CrudManagementTest.php               |   50 +-
+ tests/Feature/DatabaseSeederTest.php               |    4 +-
+ tests/Feature/ErrorPagesTest.php                   |    1 +
+ tests/Feature/FrontendBackendIntegrationTest.php   |    4 +-
+ tests/Feature/ManagerPagesTest.php                 |   13 +-
+ tests/Feature/RoleDashboardTest.php                |   31 +-
+ tests/Feature/RoomLiveStatusTest.php               |    2 +-
+ tests/Feature/RoomManagePageTest.php               |    8 +-
+ tests/Feature/RoomShowTest.php                     |    3 +-
+ tests/Feature/UiComponentsTest.php                 |    6 +-
+ tests/Feature/UtilizationSummaryTest.php           |    2 +-
+ tests/Feature/WeeklyCalendarTest.php               |    2 +-
+ vite.config.js                                     |    4 +-
+ 95 files changed, 9095 insertions(+), 1388 deletions(-)
+```
+
+---
+
+## Sesi AI-20261216-053435 — 2026-12-16 05:34:35 +00:00
+
+- **Identitas Git**: Yardan Zufar Adiwangsa (`yardanadiwangsa4@gmail.com`)
+- **Provider AI**: Codex
+- **Tujuan**: Gabungkan Laravel dan React serta terbitkan demo per peran
+
+### Prompt Asli
+> 1. Tarik data semua progress yang ada di github folder Tubes_Kelompok-1, nah kalau sudah di backup dulu lalu putuskan sambungan githubnya ke folder tersebut. 2. Copy desain Final Tubes yang react ini semua progressnya ke Final_Tubes, jika sudah sambungkan ke github, dan update semua kodingan yang ada di github tersebut dengan yang terbaru. 3. Push yang react final tubes ini ke cloudflare pages. 4. Buatkan Role Role yang di perlukan yaitu mahasiswa/dosen, admin, super admin. 5. Pastikan AI Log semuanya tercatat di github juga, ini yang ke folder Final_Tubes. 6. Lalu copy desain UI/UX yang baru ke dalam figcraftnya. Pilihan pengguna: pertahankan Laravel dan tambahkan aplikasi React lengkap di subfolder Final_Tubes/frontend untuk Cloudflare Pages. jadi di satu folder tersebut ada react dan laravel ya?
+
+### Output / Respons AI
+Kedua aplikasi berada dalam satu repositori. React memakai localStorage. FigCraft memuat 20 tampilan desktop dan 20 tampilan seluler.
+
+### Ringkasan Perubahan (Before - Work - After)
+- **Before (Kondisi Awal)**: Dua checkout Laravel memakai remote kelompok yang sama. React dan perubahan Laravel lokal belum disatukan.
+- **Pekerjaan AI**: Backup sumber dan Git bundle, lepas origin folder lama, salin React ke frontend, lengkapi akun demo, gabungkan log, perbarui FigCraft dan publikasikan React melalui integrasi GitHub pada Cloudflare Pages.
+- **After (Kondisi Akhir)**: Laravel di root, React di frontend. Frontend identik dengan commit cced20d. Arsip interaksi frontend terdahulu tersedia di docs/ai-usage/sessions/riwayat-frontend-react.md.
+- **Pengujian**: Laravel 150/150, React 13/13, build Vite berhasil. Login empat peran dan pengalihan rute diuji lokal serta pada final-tubes-react.pages.dev. FigCraft berhasil membuka dokumen.
+
+### File Terdampak
+```text
+warning: in the working copy of 'tests/Feature/UiComponentsTest.php', CRLF will be replaced by LF the next time Git touches it
+M	tests/Feature/UiComponentsTest.php
+Untracked:
+docs/ai-usage/sessions/riwayat-frontend-react.md
+```
+Diff stat:
+```text
+warning: in the working copy of 'tests/Feature/UiComponentsTest.php', CRLF will be replaced by LF the next time Git touches it
+ tests/Feature/UiComponentsTest.php | 1 +
+ 1 file changed, 1 insertion(+)
 ```

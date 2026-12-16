@@ -1,0 +1,336 @@
+import { useEffect, useRef, useState } from "react";
+import { Camera, SwitchCamera, Flashlight, Pause, LogIn, LogOut, Clock3, Building, DoorOpen, ScanLine } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { PageHeading } from "./Layout";
+
+import { useCatalog } from "./Catalog";
+import { ownsBooking } from "./management";
+import { buildingLabel, campusZone, withinCheckInWindow } from "./campus";
+import { localTime } from "./operations";
+import { notify } from "./alerts";
+import "./design/scan.css";
+
+const sessionClock = new Intl.DateTimeFormat("id-ID", {
+  timeZone: campusZone, hour: "2-digit", minute: "2-digit",
+});
+const sessionDate = new Intl.DateTimeFormat("id-ID", {
+  timeZone: campusZone, dateStyle: "long",
+});
+
+async function decode(source, width, height) {
+  const { default: jsQR } = await import("jsqr");
+  const canvas = document.createElement("canvas");
+  const side = Math.min(width, height) * 0.7;
+  canvas.width = canvas.height = Math.min(800, Math.round(side));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return jsQR(pixels.data, pixels.width, pixels.height)?.data;
+}
+export function Scan({ bookings, account, onChange, kampusku = false }) {
+  const { knownRooms: rooms, buildings } = useCatalog();
+  const { token } = useParams();
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+
+  const [active, setActive] = useState(false);
+  const video = useRef(null);
+  const [device, setDevice] = useState("");
+  const [devices, setDevices] = useState([]);
+  const [track, setTrack] = useState(null);
+  const [flash, setFlash] = useState(false);
+  const scanned = useRef(false);
+  const saving = useRef(false);
+  const raw = (code || token || "").trim();
+  const key = raw.split(/[?#]/)[0].split("/").filter(Boolean).pop() || "";
+  const tokenRoom = rooms.find((r) => r.token === key);
+  const manual = !raw.includes("/") && !token;
+  const targetRoom =
+    tokenRoom ||
+    (manual && rooms.find((r) => r.code.toUpperCase() === key.toUpperCase()));
+  const candidates = bookings.filter(
+    (b) =>
+      ownsBooking(b, account) &&
+      (b.roomId === targetRoom?.id || (manual && b.id === key.toUpperCase())),
+  );
+  const found =
+    candidates.find((b) => b.status === "checked_in") ||
+    candidates.find((b) => b.status === "approved" && withinCheckInWindow(b)) ||
+    candidates.find((b) => b.status === "approved");
+  const activeVisit = bookings.find(
+    (b) => ownsBooking(b, account) && b.status === "checked_in",
+  );
+  const history = bookings.filter(b => ownsBooking(b, account) && (b.checkedInAt || b.checkedOutAt))
+    .sort((a, b) => (b.checkedOutAt || b.checkedInAt) - (a.checkedOutAt || a.checkedInAt));
+  const [demoStart] = useState(() => Date.now() - 20 * 60_000);
+  const [demoEnd, setDemoEnd] = useState(null);
+  const demoVisit = {
+    id: "demo-qr-current", roomId: "TULT-0805", title: "Praktikum basis data",
+    start: "08:30", end: "11:30", checkedInAt: demoStart, checkedOutAt: demoEnd,
+  };
+  const showDemo = !history.length && !activeVisit && !found && !raw;
+  const displayVisit = activeVisit ?? (showDemo && !demoEnd ? demoVisit : null);
+  const visitRoom = rooms.find(room => room.id === displayVisit?.roomId);
+  const visitBuilding = buildings.find(building => building.id === visitRoom?.buildingId);
+  const displayHistory = showDemo ? [
+    ...(demoEnd ? [demoVisit] : []),
+    { id: "demo-qr-project", roomId: "TULT-0807", title: demoVisit.title,
+      checkedInAt: demoStart - 86_400_000, checkedOutAt: demoStart - 82_800_000 },
+    { id: "demo-qr-lab", roomId: "KU2.02.09", title: demoVisit.title,
+      checkedInAt: demoStart - 172_800_000, checkedOutAt: demoStart - 165_600_000 },
+  ] : history;
+  const activities = displayHistory.flatMap(visit => [
+    { visit, time: visit.checkedInAt, label: "Check-in", Icon: LogIn },
+    { visit, time: visit.checkedOutAt, label: "Check-out", Icon: LogOut },
+  ]).filter(event => event.time).sort((a, b) => b.time - a.time);
+
+  const session = displayVisit ?? displayHistory[0];
+
+  function lookup(value) {
+    setCode(value.trim());
+    setMessage("");
+  }
+  async function record(booking) {
+    if (saving.current) return;
+    const out = booking.status === "checked_in";
+    if (
+      !out &&
+      (activeVisit ||
+        !withinCheckInWindow(booking) ||
+        rooms.find((r) => r.id === booking.roomId)?.status !== "available")
+    ) {
+      return notify(
+        "Periksa waktu check-in, status ruangan, dan kunjungan aktif Anda.",
+        "error",
+      );
+    }
+    saving.current = true;
+    try {
+      const saved = await onChange(
+        bookings.map((b) =>
+          b.id === booking.id
+            ? {
+                ...b,
+                status: out ? "completed" : "checked_in",
+                [out ? "checkedOutAt" : "checkedInAt"]: Date.now(),
+              }
+            : b,
+        ),
+        out ? "Check-out berhasil dicatat." : "Check-in berhasil dicatat.",
+      );
+      if (saved) setMessage(out ? "Kunjungan selesai." : "");
+    } finally {
+      saving.current = false;
+    }
+  }
+  useEffect(() => {
+    if (!scanned.current || active) return;
+    scanned.current = false;
+    if (found?.status === "approved") void record(found);
+  });
+
+  async function toggleFlash() {
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !flash }] });
+      setFlash(!flash);
+    } catch {
+      scanError("Flash tidak dapat diaktifkan pada kamera ini.");
+    }
+  }
+  function scanError(text) {
+    setMessage(text);
+    notify(text, "error");
+  }
+  useEffect(() => {
+    if (!active) return;
+    let closed = false,
+      stream,
+      timer;
+    async function start() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: device ? { deviceId: { exact: device } } : { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        if (closed) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        const player = video.current;
+        player.srcObject = stream;
+        await player.play();
+        if (closed) return;
+        setTrack(stream.getVideoTracks()[0]);
+        const cameras = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+        if (closed) return;
+        setDevices(cameras.filter(camera => camera.kind === "videoinput"));
+        async function scanFrame() {
+          if (closed) return;
+          try {
+            const data =
+              player.videoWidth &&
+              (await decode(player, player.videoWidth, player.videoHeight));
+            if (closed) return;
+            if (data) {
+              scanned.current = true;
+              lookup(data);
+              setActive(false);
+              return;
+            }
+            timer = setTimeout(scanFrame, 300);
+          } catch {
+            if (!closed) {
+              scanError("Kamera gagal membaca gambar.");
+              setActive(false);
+            }
+          }
+        }
+        scanFrame();
+      } catch {
+        if (!closed) {
+          scanError("Kamera tidak dapat dibuka. Periksa izin kamera dan gunakan HTTPS atau localhost.");
+          setActive(false);
+        }
+      }
+    }
+    start();
+    return () => {
+      closed = true;
+      setTrack(null);
+      setFlash(false);
+      clearTimeout(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [active, device]);
+  return (
+    <>
+      <PageHeading
+        title={kampusku ? "Kampusku · Akses ruangan" : "Pindai QR"}
+      />
+      <div className="scan-layout">
+        <section className="cs-card cs-card-body">
+          <div className="scan-preview">
+            {active && <video ref={video} muted playsInline autoPlay />}
+            <div className="scan-frame" aria-hidden="true">
+              {active && track && <span />}
+            </div>
+            {active ? (
+              <button type="button" className="cs-btn cs-btn-primary scan-stop" onClick={() => setActive(false)}>
+                <Pause size={16} aria-hidden="true" />Hentikan kamera
+              </button>
+            ) : <button className="cs-btn cs-btn-primary scan-start" onClick={() => {
+              setMessage(""); setCode(""); setDevice(""); setActive(true);
+            }}><Camera size={16} />Buka kamera</button>}
+          </div>
+          <div className="scan-controls">
+            <button className="cs-btn cs-btn-secondary" aria-pressed={flash}
+              disabled={!track?.getCapabilities?.().torch} onClick={toggleFlash}>
+              <Flashlight size={16} />Flash
+            </button>
+            <button className="cs-btn cs-btn-secondary" disabled={!track || devices.length < 2}
+              onClick={() => {
+                const index = devices.findIndex(camera => camera.deviceId === track.getSettings().deviceId);
+                setDevice(devices[(index + 1) % devices.length].deviceId);
+              }}>
+              <SwitchCamera size={16} />Ganti kamera
+            </button>
+          </div>
+        </section>
+        <div className="scan-session-panels">
+          <dl className="scan-kpis">
+            {[
+              { label: "Waktu check-in", value: session?.checkedInAt, Icon: LogIn },
+              { label: "Waktu check-out", value: session?.checkedOutAt, Icon: LogOut },
+            ].map(({ label, value, Icon }) => (
+              <div className="cs-card cs-card-body" key={label}>
+                <dt><Icon size={16} aria-hidden="true" />{label}</dt>
+                <dd>{value ? <time dateTime={new Date(value).toISOString()}>
+                  <strong>{sessionClock.format(value)}</strong>
+                  <small>{sessionDate.format(value)}</small>
+                </time> : <span>{label === "Waktu check-out" && displayVisit ? "Belum check-out" : "Belum tercatat"}</span>}</dd>
+              </div>
+            ))}
+          </dl>
+        <aside className="cs-card scan-session-card" data-active={Boolean(displayVisit)} aria-live="polite">
+          <header className="scan-session-header">
+            <h2 className="cs-section-title">Sesi aktif</h2>
+            {displayVisit && (
+              <button type="button" className="cs-btn cs-btn-primary cs-btn-sm" onClick={() => showDemo ? setDemoEnd(Date.now()) : record(activeVisit)}>
+                <LogOut size={16} aria-hidden="true" />Check-out
+              </button>
+            )}
+          </header>
+          <div className="cs-card-body space-y-3 scan-session-body">
+            {displayVisit ? (
+              <>
+                <h3 className="scan-visit-title">{displayVisit.title}</h3>
+                <div className="scan-visit-meta">
+                  <Clock3 size={16} aria-hidden="true" />
+                  <span>{displayVisit.start && displayVisit.end
+                    ? displayVisit.start + " – " + displayVisit.end + " WIB"
+                    : "Jam pengajuan belum tercatat"}</span>
+                  <span className="scan-visit-status">Sedang berlangsung</span>
+                </div>
+                <dl className="scan-location">
+                  <dt><Building size={16} aria-hidden="true" /><span className="sr-only">Gedung</span></dt>
+                  <dd>{visitBuilding ? buildingLabel(visitBuilding.name) : "—"}</dd>
+                  <dt><DoorOpen size={16} aria-hidden="true" /><span className="sr-only">Ruangan</span></dt>
+                  <dd>{visitRoom?.code ?? displayVisit.roomId}</dd>
+                </dl>
+              </>
+            ) : found ? (
+              <>
+                <p>{found.title} · {found.date} · {found.start}–{found.end}</p>
+                <button className="cs-btn cs-btn-primary" onClick={() => record(found)}>Konfirmasi check-in</button>
+              </>
+            ) : (
+              <div className="scan-session-empty">
+                <span className="scan-empty-icon" aria-hidden="true"><ScanLine size={22} /></span>
+                <div>
+                  <h3>Belum ada sesi aktif</h3>
+                  <p>{message || (raw
+                    ? "Tidak ada peminjaman aktif yang cocok dengan QR ini."
+                    : "Pindai QR ruangan untuk memulai sesi peminjaman.")}</p>
+                </div>
+              </div>
+            )}
+            {message && (displayVisit || found) && <p>{message}</p>}
+            {(activeVisit || found) && <Link className="cs-link block" to={"/peminjaman/" + (activeVisit || found).id}>Detail peminjaman</Link>}
+          </div>
+        </aside>
+        </div>
+        <section className="cs-card scan-history-card">
+          <h2 className="cs-section-title" id="scan-history-title">Riwayat sesi</h2>
+          <div className="scan-history" tabIndex={0} role="region" aria-labelledby="scan-history-title">
+            <table aria-labelledby="scan-history-title">
+              <thead>
+                <tr>{["Aktivitas", "Gedung", "Ruangan", "Kegiatan", "Waktu"].map(title =>
+                  <th key={title} scope="col">{title}</th>
+                )}</tr>
+              </thead>
+              <tbody>
+                {activities.map(({ visit, time, label, Icon }, index) => {
+                  const room = rooms.find(item => item.id === visit.roomId);
+                  const building = buildings.find(item => item.id === room?.buildingId);
+                  return (
+                    <tr key={visit.id + label} data-connected={activities[index + 1]?.visit.id === visit.id || undefined}>
+                      <td><div className="scan-history-action">
+                        <span className="scan-history-icon" data-action={label}><Icon size={17} aria-hidden="true" /></span>
+                        <strong>{label}</strong>
+                      </div></td>
+                      <td>{building ? buildingLabel(building.name) : "—"}</td>
+                      <td>{room?.code ?? visit.roomId}</td>
+                      <td>{visit.title}</td>
+                      <td><time dateTime={new Date(time).toISOString()}>{localTime(time)}</time></td>
+                    </tr>
+                  );
+                })}
+                {!activities.length && <tr><td colSpan={5}>Belum ada riwayat sesi.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

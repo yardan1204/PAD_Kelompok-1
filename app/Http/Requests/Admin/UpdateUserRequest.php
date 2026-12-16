@@ -24,7 +24,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
-            'role' => ['required', Rule::in(array_keys(User::ROLE_LABELS))],
+            'role' => ['required', Rule::in(array_keys(User::selectableRoles()))],
             'is_active' => ['nullable', 'boolean'],
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ];
@@ -38,7 +38,7 @@ class UpdateUserRequest extends FormRequest
                     return;
                 }
 
-                if ($this->input('role') !== User::ROLE_ADMIN) {
+                if (! in_array($this->input('role'), [User::ROLE_ADMIN, User::ROLE_SUPERADMIN], true)) {
                     $validator->errors()->add('role', 'Anda tidak dapat menurunkan role akun Anda sendiri.');
                 }
 

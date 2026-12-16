@@ -1,3 +1,7 @@
+# Campus Space — Kelompok 1
+
+Aplikasi Laravel berada di root repositori. Demo React untuk Cloudflare Pages berada di [frontend](frontend/README.md) dan memakai penyimpanan per browser. Gunakan Node.js 22 dan jalankan `npm ci` serta `npm run dev` dari folder frontend. Untuk membangun dari repositori gabungan, atur root directory Pages ke `frontend`, perintah build ke `npm run build`, dan output ke `dist`.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

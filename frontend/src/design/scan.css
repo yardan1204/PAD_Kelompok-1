@@ -1,0 +1,144 @@
+.scan-layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 48rem) {
+  .scan-history-card { grid-column: 1 / -1; }
+  .scan-layout { grid-template-columns: minmax(16rem, 25rem) minmax(0, 1fr); }
+}
+.scan-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 21rem);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: .65rem;
+  background: #182336;
+}
+.scan-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame {
+  position: relative;
+  width: 70%;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: .5rem;
+  box-shadow: 0 0 0 15rem rgb(0 0 0 / .32);
+}
+.scan-frame span { position: absolute; inset-inline: 2%; height: 2px; background: #7bf5ca; animation: qr-sweep 2s ease-in-out infinite alternate; }
+@keyframes qr-sweep { from { top: 2%; } to { top: 98%; } }
+@media (prefers-reduced-motion: reduce) { .scan-frame span { animation: none; top: 50%; } }
+.scan-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+
+
+.scan-start { position: absolute; place-self: center; }
+.scan-stop { position: absolute; justify-self: center; bottom: calc(1% + 5px); }
+.scan-history-card { min-width: 0; overflow: hidden; }
+.scan-history-card h2 { padding: 1rem 1.25rem; }
+.scan-history { max-height: 20rem; overflow: auto; font-size: .875rem; }
+.scan-history table { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+.scan-history th, .scan-history td { padding: .65rem 1.25rem; text-align: left; }
+.scan-history th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cs-color-background);
+  border-block: 1px solid var(--cs-color-border);
+  color: var(--cs-color-text-secondary);
+  font-size: .78rem;
+  font-weight: 500;
+}
+.scan-history td:first-child { position: relative; }
+.scan-history-action { display: flex; align-items: center; gap: .65rem; white-space: nowrap; }
+.scan-history tr[data-connected] td:first-child::after,
+.scan-history tr[data-connected] + tr td:first-child::before {
+  content: "";
+  position: absolute;
+  left: calc(2.25rem - 1px);
+  width: 2px;
+  background: var(--cs-color-border);
+}
+.scan-history tr[data-connected] td:first-child::after { top: calc(50% + 1rem); bottom: 0; }
+.scan-history tr[data-connected] + tr td:first-child::before { top: 0; bottom: calc(50% + 1rem); }
+.scan-history td:nth-child(3), .scan-history time { white-space: nowrap; }
+.scan-history-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--cs-color-success);
+  background: var(--cs-color-success-soft);
+}
+.scan-history-icon[data-action="Check-out"] {
+  color: var(--cs-color-accent-text);
+  background: var(--cs-color-primary-soft);
+}
+.scan-history time { color: var(--cs-color-text-muted); font-size: .75rem; }
+
+@media (max-width: 47.99rem) {
+  .scan-history-card { grid-row: 2; }
+}
+
+.scan-session-panels { display: grid; gap: 1rem; min-width: 0; }
+.scan-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.scan-kpis dt { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--cs-color-text-secondary); }
+.scan-kpis dd { margin-top: .5rem; }
+.scan-kpis strong { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.scan-kpis small { color: var(--cs-color-text-secondary); }
+
+.scan-visit-title { font-size: 1rem; font-weight: 700; text-transform: uppercase; }
+.scan-visit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; font-size: .875rem; color: var(--cs-color-text-secondary); }
+.scan-visit-status { padding: .15rem .55rem; border: 1px solid currentColor; border-radius: 1rem; color: var(--cs-color-danger); font-size: .75rem; }
+
+.scan-session-card { overflow: hidden; }
+.scan-session-body { position: relative; isolation: isolate; overflow: hidden; background: var(--cs-color-surface); }
+.scan-session-card[data-active="true"] > .scan-session-body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 0 auto;
+  width: 46%;
+  background: url("/images/telkom-university.png") right -1rem center / auto 116% no-repeat;
+  filter: grayscale(.55) contrast(2);
+  mix-blend-mode: multiply;
+  opacity: .065;
+}
+.dark .scan-session-card[data-active="true"] > .scan-session-body::before {
+  filter: grayscale(1) contrast(2) invert(1);
+  mix-blend-mode: screen;
+}
+.scan-session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
+  border-bottom: 1px solid var(--cs-color-border);
+}
+.scan-location { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .45rem; font-size: .875rem; }
+.scan-location dt { display: flex; align-items: center; gap: .45rem; color: var(--cs-color-text-secondary); }
+
+.scan-session-empty {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(.875rem, 2vw, 1.25rem);
+  border-radius: .6rem;
+  background: var(--cs-color-background);
+}
+.scan-empty-icon {
+  display: grid;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--cs-color-border);
+  border-radius: .65rem;
+  background: var(--cs-color-surface);
+  color: var(--cs-color-accent-text);
+}
+.scan-session-empty h3 { font-weight: 600; color: var(--cs-color-text-primary); }
+.scan-session-empty p { margin-top: .2rem; font-size: .875rem; color: var(--cs-color-text-secondary); }

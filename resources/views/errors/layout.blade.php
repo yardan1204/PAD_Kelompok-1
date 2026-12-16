@@ -12,12 +12,12 @@
         $message = ($custom !== '' && $custom !== 'This action is unauthorized.') ? $custom : trim($__env->yieldContent('message'));
     @endphp
 
-    <div class="cs-card cs-card-body space-y-4">
-        <p class="cs-eyebrow">Galat @yield('code')</p>
+    <div class="cs-error-message space-y-4">
+        <p class="cs-error-code"><span class="sr-only">Galat </span>@yield('code')</p>
         <h1 class="cs-page-title">@yield('title')</h1>
         <p class="cs-page-description">{{ $message }}</p>
 
-        <div class="flex flex-wrap gap-3 pt-2">
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
             @auth
                 <a href="{{ route('dashboard') }}" class="cs-btn cs-btn-primary">Kembali ke Dashboard</a>
             @else

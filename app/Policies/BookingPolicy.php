@@ -43,7 +43,7 @@ class BookingPolicy
     // Ubah & batal: pemilik (aturan status pending / belum mulai ditegakkan BookingService).
     public function update(User $user, Booking $booking): bool
     {
-        return (int) $booking->user_id === (int) $user->id;
+        return $user->isSuperadmin() || (int) $booking->user_id === (int) $user->id;
     }
 
     public function cancel(User $user, Booking $booking): bool

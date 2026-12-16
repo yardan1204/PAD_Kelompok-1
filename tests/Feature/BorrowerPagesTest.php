@@ -7,10 +7,10 @@ use App\Models\User;
 use App\Support\DateFormat;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /** PROMPT 2 Tahap 3: halaman Mahasiswa/Dosen dengan data demo seeder. */
-class BorrowerPagesTest extends TestCase
+class BorrowerPagesTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +30,7 @@ class BorrowerPagesTest extends TestCase
         $booking = Booking::where('user_id', $this->mahasiswa->id)->where('status', 'approved')->firstOrFail();
 
         foreach ([
-            route('dashboard') => 'Selamat datang, Andi.',
+            route('dashboard') => 'id="page-title" class="cs-page-title">Dashboard</h1>',
             route('rooms.index') => 'Jelajahi laboratorium.',
             route('rooms.show', $booking->room) => 'Ruangan ' . $booking->room->name,
             route('schedules.index') => 'Jadwal ruangan.',
@@ -39,7 +39,7 @@ class BorrowerPagesTest extends TestCase
             route('bookings.show', $booking) => 'Detail peminjaman.',
             route('scan.index') => 'Check-in / Check-out.',
         ] as $url => $title) {
-            $this->get($url)->assertOk()->assertSee($title)->assertSee('cs-breadcrumb', false);
+            $this->get($url)->assertOk()->assertSee($title, false)->assertSee('cs-breadcrumb', false);
         }
     }
 
@@ -55,7 +55,7 @@ class BorrowerPagesTest extends TestCase
     public function test_kalender_minggu_berjalan_menandai_hari_ini_dan_legenda(): void
     {
         $this->get(route('schedules.index'))
-            ->assertSee('09 Nov – 15 Nov 2026')
+            ->assertSee('November 2026')
             ->assertSee('aria-current="date"', false)
             ->assertSee('Jadwal kuliah')
             ->assertSee('Peminjaman disetujui')

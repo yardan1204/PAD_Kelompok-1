@@ -1,0 +1,2399 @@
+/* =============================================================================
+   campus-space.css — Design tokens & komponen UI Campus Space (FE-04)
+
+   Dimuat melalui Vite atau sebagai stylesheet inline oleh layout saat build belum tersedia.
+
+   Isi:
+   1. Design tokens (CSS variables, prefiks --cs-)
+   2. Pemetaan utility Tailwind tersedia di theme.css.
+   3. Base (fokus keyboard, reduced motion)
+   4. Komponen (prefiks .cs- agar tidak bentrok dengan utility Tailwind,
+      misalnya `table` dan `container` yang sudah dipakai Tailwind)
+   5. Variasi status (data-status) untuk badge & indikator
+
+   Komponen berada di @layer components, jadi utility Tailwind tetap bisa
+   menimpanya bila perlu, contoh: class="cs-btn cs-btn-primary w-full".
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   ----------------------------------------------------------------------------- */
+:root {
+    /* Palet antarmuka Campus Space. */
+    --cs-color-primary: #465fff;
+    --cs-color-primary-hover: #3641f5;
+    --cs-color-primary-soft: #ecf3ff;
+    --cs-color-primary-bright: #c2d6ff;
+    --cs-color-secondary: #252dae;        /* navy judul */
+    --cs-color-secondary-hover: #262e89;
+    --cs-color-secondary-soft: #ecf3ff;
+    --cs-color-background: #f9fafb;
+    --cs-color-surface: #ffffff;
+    --cs-color-surface-muted: #f2f4f7;
+    --cs-color-border: #e4e7ec;
+    --cs-color-border-strong: #d0d5dd;
+    --cs-color-focus: #465fff;
+    --cs-color-accent-text: #3641f5;
+
+    /* Sidebar */
+    --cs-sidebar-width: 18.125rem;            /* ±290px */
+    --cs-sidebar-bg: var(--cs-color-surface);
+    --cs-sidebar-text: var(--cs-color-text-body);
+    --cs-sidebar-text-muted: var(--cs-color-text-muted);
+    --cs-sidebar-active-bg: var(--cs-color-primary-soft);
+    --cs-brand-panel: #161950;
+
+    /* Teks (kontras ≥ 4.5:1 terhadap surface & background) */
+    --cs-color-text-primary: #1d2939;
+    --cs-color-text-body: #344054;
+    --cs-color-text-secondary: #475467;
+    --cs-color-text-muted: #667085;
+
+    /* Warna semantik: <nama> = teks/garis, -soft = latar, -solid = titik/bar */
+    --cs-color-success: #027a48;          /* emerald-700 */
+    --cs-color-success-soft: #ecfdf3;
+    --cs-color-success-solid: #10b981;
+    --cs-color-warning: #93370d;          /* amber-700 */
+    --cs-color-warning-soft: #fffaeb;
+    --cs-color-warning-solid: #f59e0b;
+    --cs-color-danger: #b42318;           /* rose-700 */
+    --cs-color-danger-hover: #9f1239;
+    --cs-color-danger-soft: #fef3f2;
+    --cs-color-danger-solid: #f43f5e;
+    --cs-color-info: #026aa2;             /* sky-700 */
+    --cs-color-info-soft: #f0f9ff;
+    --cs-color-info-solid: #0ea5e9;
+    --cs-color-ghost: #6d28d9;            /* violet-700: ghost booking (no_show) */
+    --cs-color-ghost-soft: #f5f3ff;
+    --cs-color-ghost-solid: #8b5cf6;
+    --cs-color-neutral: #334155;          /* slate-700 */
+    --cs-color-neutral-soft: #f1f5f9;
+    --cs-color-neutral-solid: #94a3b8;
+
+    /* Status live ruang (nilai backend: available | booked | occupied) */
+    --cs-color-available: var(--cs-color-success);
+    --cs-color-available-soft: var(--cs-color-success-soft);
+    --cs-color-available-solid: var(--cs-color-success-solid);
+    --cs-color-booked: var(--cs-color-warning);
+    --cs-color-booked-soft: var(--cs-color-warning-soft);
+    --cs-color-booked-solid: var(--cs-color-warning-solid);
+    --cs-color-occupied: var(--cs-color-info);
+    --cs-color-occupied-soft: var(--cs-color-info-soft);
+    --cs-color-occupied-solid: var(--cs-color-info-solid);
+
+    /* Tipografi */
+    --cs-font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --cs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --cs-text-heading: 1.25rem;              /* h1 halaman (ponsel) */
+    --cs-text-heading-line: 1.75rem;
+    --cs-text-heading-lg: 1.375rem;
+    --cs-text-eyebrow: 0.75rem;
+    --cs-letter-spacing-eyebrow: .06em;
+    --cs-letter-spacing-tight: -0.03em;
+    --cs-font-weight-bold: 700;
+    --cs-font-weight-extrabold: 800;
+    --cs-text-subheading: 1rem;           /* h2 section */
+    --cs-text-body: 0.875rem;
+    --cs-text-label: 0.875rem;
+    --cs-text-caption: 0.75rem;
+    --cs-text-table: 0.875rem;
+    --cs-text-table-head: 0.75rem;
+    --cs-text-stat: 1.875rem;             /* angka KPI */
+    --cs-font-weight-medium: 500;
+    --cs-font-weight-semibold: 600;
+    --cs-letter-spacing-caps: 0.05em;
+
+    /* Spasi */
+    --cs-space-1: 0.25rem;
+    --cs-space-2: 0.5rem;
+    --cs-space-3: 0.75rem;
+    --cs-space-4: 1rem;
+    --cs-space-5: 1.25rem;
+    --cs-space-6: 1.5rem;
+    --cs-space-8: 2rem;
+    --cs-space-10: 2.5rem;
+
+    /* Radius & bayangan */
+    --cs-radius-sm: 0.375rem;
+    --cs-radius-md: 0.5rem;
+    --cs-radius-lg: 0.75rem;
+    --cs-radius-xl: 1rem;                 /* kartu (±16px) */
+    --cs-radius-full: 9999px;
+    --cs-shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    --cs-shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.1), 0 1px 2px -1px rgb(15 23 42 / 0.1);
+    --cs-focus-ring: 0 0 0 3px rgb(70 95 255 / 0.18);
+
+    /* Container */
+    --cs-container-max: 80rem;            /* = max-w-7xl */
+    --cs-container-narrow: 48rem;         /* = max-w-3xl, untuk halaman form */
+    --cs-container-padding: 1rem;
+    --cs-container-padding-wide: 1.5rem;  /* mulai breakpoint sm */
+}
+
+@media screen {
+    :root.dark {
+        color-scheme: dark;
+        --cs-color-background: #101828;
+        --cs-color-surface: #1a2231;
+        --cs-color-surface-muted: #1d2939;
+        --cs-color-border: #344054;
+        --cs-color-border-strong: #475467;
+        --cs-color-text-primary: #f9fafb;
+        --cs-color-text-body: #e4e7ec;
+        --cs-color-text-secondary: #d0d5dd;
+        --cs-color-text-muted: #98a2b3;
+        --cs-color-primary-soft: #222d50;
+        --cs-color-accent-text: #9cb9ff;
+        --cs-color-secondary: #b1c5ff;
+        --cs-color-secondary-soft: #252f50;
+        --cs-color-neutral: #d0d5dd;
+        --cs-color-neutral-soft: #344054;
+        --cs-color-success: #75e0a7;
+        --cs-color-success-soft: #123a31;
+        --cs-color-danger: #fda29b;
+        --cs-color-danger-soft: #41272c;
+        --cs-color-warning: #fec84b;
+        --cs-color-warning-soft: #443421;
+        --cs-color-info: #7cd4fd;
+        --cs-color-info-soft: #133749;
+        --cs-color-ghost: #c4b5fd;
+        --cs-color-ghost-soft: #332b48;
+        --cs-brand-panel: #191e38;
+    }
+}
+
+/* -----------------------------------------------------------------------------
+   3. BASE
+   ----------------------------------------------------------------------------- */
+@layer base {
+    body {
+        min-height: 100vh;
+        background-color: var(--cs-color-background);
+        color: var(--cs-color-text-body);
+        font-family: var(--cs-font-family);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fokus keyboard selalu terlihat */
+    :focus-visible {
+        outline: 2px solid var(--cs-color-focus);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* -----------------------------------------------------------------------------
+   4. KOMPONEN
+   ----------------------------------------------------------------------------- */
+@layer components {
+    /* ---------- Layout ---------- */
+    .cs-container {
+        width: 100%;
+        max-width: var(--cs-container-max);
+        margin-inline: auto;
+        padding-inline: var(--cs-container-padding);
+    }
+
+    .cs-container-narrow {
+        width: 100%;
+        max-width: var(--cs-container-narrow);
+        margin-inline: auto;
+    }
+
+    @media (width >= 40rem) {
+        .cs-container {
+            padding-inline: var(--cs-container-padding-wide);
+        }
+    }
+
+    .cs-skip-link {
+        position: absolute;
+        top: calc(-1 * var(--cs-space-10) - var(--cs-space-4));
+        left: var(--cs-space-4);
+        z-index: 50;
+        border-radius: var(--cs-radius-md);
+        background-color: var(--cs-color-primary);
+        padding: var(--cs-space-2) var(--cs-space-4);
+        color: #ffffff;
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-semibold);
+        text-decoration: none;
+    }
+
+    .cs-skip-link:focus {
+        top: var(--cs-space-4);
+    }
+
+    .cs-site-header {
+        border-bottom: 1px solid var(--cs-color-border);
+        background-color: var(--cs-color-surface);
+    }
+
+    .cs-site-footer {
+        padding-bottom: var(--cs-space-8);
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* ---------- Brand & navigasi ---------- */
+    .cs-brand {
+        display: flex;
+        align-items: center;
+        gap: var(--cs-space-2);
+        border-radius: var(--cs-radius-md);
+        text-decoration: none;
+    }
+
+    .cs-brand-mark {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: var(--cs-radius-md);
+        background-color: var(--cs-color-primary);
+        color: #ffffff;
+        font-size: var(--cs-text-body);
+        font-weight: 700;
+    }
+
+    .cs-brand-name {
+        display: block;
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-semibold);
+        line-height: 1.25;
+    }
+
+    .cs-brand-tagline {
+        display: block;
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+        line-height: 1.25;
+    }
+
+    /* Mobile: menu satu baris, kolom sama lebar (tanpa scroll horizontal).
+       Mulai breakpoint sm: kembali ke deret flex di kanan header. */
+    .cs-nav-list {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: var(--cs-space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.8125rem;
+    }
+
+    .cs-nav-link {
+        display: block;
+        border-radius: var(--cs-radius-md);
+        padding: var(--cs-space-2) var(--cs-space-1);
+        color: var(--cs-color-text-secondary);
+        font-weight: var(--cs-font-weight-medium);
+        line-height: 1.25;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color 150ms, color 150ms;
+    }
+
+    /* Layar sangat sempit (< 400px, mis. 360px): kecilkan teks menu agar setiap label satu baris. */
+    @media (width < 25rem) {
+        .cs-nav-list {
+            font-size: var(--cs-text-caption);
+        }
+    }
+
+    @media (width >= 40rem) {
+        .cs-nav-list {
+            display: flex;
+            flex-wrap: wrap;
+            font-size: var(--cs-text-body);
+        }
+
+        .cs-nav-link {
+            padding: 0.375rem var(--cs-space-3);
+        }
+    }
+
+    .cs-nav-link:hover {
+        background-color: var(--cs-color-surface-muted);
+        color: var(--cs-color-text-primary);
+    }
+
+    .cs-nav-link[aria-current='page'] {
+        background-color: var(--cs-color-primary-soft);
+        color: var(--cs-color-accent-text);
+    }
+
+    /* ---------- Page header ---------- */
+    .cs-page-header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--cs-space-3);
+        margin-bottom: var(--cs-space-6);
+    }
+
+    @media (width >= 40rem) {
+        .cs-page-header {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+    }
+
+    .cs-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .cs-heading-row + .cs-heading-row { margin-top: .5rem; }
+
+    .cs-page-title {
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-heading);
+        font-weight: var(--cs-font-weight-semibold);
+        letter-spacing: var(--cs-letter-spacing-tight);
+        line-height: var(--cs-text-heading-line);
+    }
+
+    @media (width >= 64rem) {
+        .cs-page-title {
+            font-size: var(--cs-text-heading-lg);
+            line-height: 1.15;
+        }
+    }
+
+    .cs-page-description {
+        margin-top: var(--cs-space-2);
+        color: var(--cs-color-text-secondary);
+        font-size: 1rem;
+    }
+
+    /* Header halaman (komponen x-page-header): breadcrumb, eyebrow, judul, subjudul, aksi */
+    .cs-breadcrumb {
+        justify-content: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cs-space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-body);
+    }
+
+    .cs-breadcrumb li .cs-icon { width: .875rem; height: .875rem; vertical-align: -.15em; }
+
+    .cs-breadcrumb [aria-current='page'] {
+        color: var(--cs-color-text-primary);
+    }
+
+    .cs-breadcrumb a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .cs-breadcrumb a:hover {
+        color: var(--cs-color-text-primary);
+        text-decoration: underline;
+    }
+
+    .cs-eyebrow {
+        margin-bottom: var(--cs-space-3);
+        color: var(--cs-color-accent-text);
+        font-size: var(--cs-text-eyebrow);
+        font-weight: var(--cs-font-weight-bold);
+        letter-spacing: var(--cs-letter-spacing-eyebrow);
+        text-transform: uppercase;
+    }
+
+    .cs-page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cs-space-2);
+    }
+
+    /* ---------- Shell aplikasi: sidebar + kolom konten ---------- */
+    .cs-shell {
+        min-height: 100vh;
+    }
+
+    .cs-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        width: min(var(--cs-sidebar-width), 85vw);
+        overflow-y: auto;
+        visibility: hidden;
+        border-inline-end: 1px solid var(--cs-color-border);
+        background-color: var(--cs-sidebar-bg);
+        padding: var(--cs-space-6) var(--cs-space-5);
+        color: var(--cs-sidebar-text);
+        transform: translateX(-100%);
+        transition: transform 200ms ease;
+    }
+
+    .cs-sidebar[data-open='true'] {
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    .cs-drawer-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background-color: rgb(11 37 69 / 0.5);
+    }
+
+    .cs-main-col {
+        background: var(--cs-color-background);
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        min-height: 100vh;
+        flex-direction: column;
+    }
+
+    @media (width >= 64rem) {
+        .cs-sidebar {
+            visibility: visible;
+            transform: none;
+            width: var(--cs-sidebar-width);
+        }
+
+        .cs-drawer-overlay,
+        .cs-drawer-toggle {
+            display: none !important;
+        }
+
+        .cs-main-col {
+            margin-left: var(--cs-sidebar-width);
+        }
+    }
+
+    .cs-sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: var(--cs-space-3);
+        margin-bottom: var(--cs-space-8);
+        border-radius: var(--cs-radius-md);
+        color: var(--cs-color-text-primary);
+        text-decoration: none;
+    }
+
+    .cs-logo {
+        position: relative;
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-primary);
+        color: white;
+        font-size: 1.5rem;
+        font-weight: var(--cs-font-weight-extrabold);
+        line-height: 1;
+    }
+
+    .cs-logo::after {
+        content: '';
+        position: absolute;
+        right: 0.45rem;
+        bottom: 0.45rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-color-primary-bright);
+    }
+
+    .cs-sidebar-brand-name {
+        display: block;
+        font-size: 1.25rem;
+        font-weight: var(--cs-font-weight-extrabold);
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+    }
+
+    .cs-sidebar-brand-tagline {
+        display: block;
+        color: var(--cs-sidebar-text-muted);
+        font-size: 0.6875rem;
+        font-weight: var(--cs-font-weight-bold);
+        letter-spacing: var(--cs-letter-spacing-eyebrow);
+        text-transform: uppercase;
+    }
+
+    .cs-sidebar-group + .cs-sidebar-group {
+        margin-top: var(--cs-space-8);
+    }
+
+    .cs-sidebar-heading {
+        margin-bottom: var(--cs-space-3);
+        padding-inline: var(--cs-space-3);
+        color: var(--cs-sidebar-text-muted);
+        font-size: 0.6875rem;
+        font-weight: var(--cs-font-weight-bold);
+        letter-spacing: var(--cs-letter-spacing-eyebrow);
+        text-transform: uppercase;
+    }
+
+    .cs-sidebar-list {
+        display: grid;
+        gap: var(--cs-space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cs-sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: var(--cs-space-3);
+        border-radius: var(--cs-radius-md);
+        padding: .625rem .75rem;
+        color: var(--cs-sidebar-text);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-medium);
+        text-decoration: none;
+        transition: background-color 150ms, color 150ms;
+    }
+
+    .cs-sidebar-link svg {
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--cs-sidebar-text-muted);
+    }
+
+    .cs-sidebar-link:hover { background: var(--cs-color-surface-muted); }
+
+    .cs-sidebar-link[aria-current='page'] {
+        background-color: var(--cs-sidebar-active-bg);
+        color: var(--cs-color-accent-text);
+    }
+
+    .cs-sidebar-link[aria-current='page'] svg {
+        color: currentColor;
+    }
+
+    .cs-sidebar-link:focus-visible {
+        outline-color: var(--cs-color-primary-bright);
+    }
+
+    .cs-sidebar nav {
+        margin-bottom: var(--cs-space-6);
+    }
+
+    /* ---------- Topbar ---------- */
+    .cs-topbar {
+        min-height: 4.5rem;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: var(--cs-space-3);
+        border-bottom: 1px solid var(--cs-color-border);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-3) var(--cs-container-padding);
+    }
+
+    @media (width >= 40rem) {
+        .cs-topbar {
+            padding-inline: var(--cs-space-8);
+        }
+    }
+
+    .cs-topbar-brand { font-size: 1.125rem; font-weight: 600; color: var(--cs-color-text-primary); }
+    .cs-sidebar .cs-desktop-menu, .cs-nav-search, .cs-topbar-faculty { display: none; }
+    @media screen and (min-width: 64rem) {
+        .cs-sidebar .cs-desktop-menu { display: inline-grid; }
+        .cs-shell.is-collapsed .cs-sidebar { width: 5.625rem; align-items: center; padding-inline: .5rem; }
+        .cs-shell.is-collapsed .cs-sidebar :is(.cs-sidebar-brand, .cs-sidebar-heading) { display: none; }
+        .cs-shell.is-collapsed .cs-sidebar-link { justify-content: center; position: relative; }
+        .cs-shell.is-collapsed .cs-sidebar-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .cs-shell.is-collapsed .cs-main-col { margin-left: 5.625rem; }
+        .cs-topbar-brand { display: none; }
+        .cs-topbar-faculty { display: block; }
+        .cs-nav-search {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: min(27rem, 38vw);
+            height: 2.75rem;
+            padding-inline: 1rem;
+            border: 1px solid var(--cs-color-border);
+            border-radius: .5rem;
+            color: var(--cs-color-text-secondary);
+        }
+        .cs-nav-search:focus-within { box-shadow: var(--cs-focus-ring); }
+        .cs-nav-search input { width: 100%; min-width: 0; outline: none; }
+    }
+    .cs-topbar-faculty {
+        min-width: 0;
+        overflow: hidden;
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+        letter-spacing: 0.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cs-topbar-user {
+        display: flex;
+        align-items: center;
+        gap: var(--cs-space-3);
+        margin-left: auto;
+    }
+
+    /* Ikon dasar (.cs-icon): ukuran pasti 20x20px agar tidak meledak di jaringan lambat */
+    .cs-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        max-width: 1.25rem;
+        max-height: 1.25rem;
+        display: inline-block;
+        vertical-align: middle;
+        flex-shrink: 0;
+    }
+
+    .cs-icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex-shrink: 0;
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-surface);
+        color: var(--cs-color-text-primary);
+        cursor: pointer;
+    }
+
+    .cs-icon-btn:hover {
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-icon-btn svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .cs-avatar {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-color-primary-soft);
+        color: var(--cs-color-accent-text);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-user-name {
+        display: block;
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-bold);
+        line-height: 1.2;
+    }
+
+    .cs-user-role {
+        display: block;
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* ---------- Area konten ---------- */
+    .cs-content {
+        width: 100%;
+        max-width: 96rem;
+        margin-inline: auto;
+        flex: 1;
+        padding: var(--cs-space-6) var(--cs-container-padding) var(--cs-space-10);
+    }
+
+    @media (width >= 40rem) {
+        .cs-content {
+            padding: var(--cs-space-6);
+        }
+    }
+
+
+    /* Layout layar penuh TailAdmin untuk autentikasi dan galat. */
+    .cs-auth { display: grid; min-height: 100dvh; background: var(--cs-color-surface); }
+    .cs-auth-main { display: grid; place-items: center; padding: 3rem 1.5rem; }
+    .cs-auth-form { width: 100%; max-width: 28rem; }
+    .cs-auth-form .cs-page-title { font-size: 2.25rem; line-height: 1.2; }
+    .cs-mobile-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 2rem; font-weight: 600; font-size: 1.25rem; }
+    .cs-auth-brand { display: none; }
+    .cs-grid-shape { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+    .cs-grid-shape img { position: absolute; width: min(58%, 28rem); right: 0; top: 0; }
+    .cs-grid-shape img + img { inset: auto auto 0 0; transform: rotate(180deg); }
+    .cs-error-page, .cs-auth-brand { position: relative; isolation: isolate; }
+    .cs-error-page { display: grid; place-items: center; min-height: 100dvh; padding: 2rem; background: var(--cs-color-surface); }
+    .cs-error-message { max-width: 34rem; text-align: center; }
+    .cs-error-code { color: var(--cs-color-accent-text); font-size: clamp(5rem, 16vw, 10rem); font-weight: 700; letter-spacing: -.06em; line-height: 1; }
+    .cs-theme-toggle.cs-icon-btn { border-radius: 50%; }
+    .cs-theme-toggle .cs-sun, .dark .cs-theme-toggle .cs-moon { display: none; }
+    .dark .cs-theme-toggle .cs-sun { display: block; }
+    .cs-topbar .cs-theme-toggle { margin-inline-start: auto; }
+    .cs-guest-theme { position: fixed; bottom: 1rem; right: 1rem; z-index: 5; }
+    .cs-guest-theme .cs-theme-toggle { background: var(--cs-color-primary); border-color: transparent; color: white; }
+
+    @media (width >= 64rem) {
+        .cs-auth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cs-mobile-brand { display: none; }
+        .cs-auth-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 3rem; text-align: center; background: var(--cs-brand-panel); color: #dde9ff; }
+        .cs-auth-brand .cs-sidebar-brand { color: white; text-align: start; }
+        .cs-auth-brand .cs-sidebar-brand-tagline { color: #c2d6ff; }
+        .cs-auth-headline { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 600; color: white; line-height: 1.15; }
+    }
+
+    .cs-login {
+        position: relative;
+        isolation: isolate;
+        background: #1d2939;
+    }
+
+    .cs-login-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+        z-index: -2;
+    }
+
+    .cs-login::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgb(12 20 38 / .60), transparent 75%);
+        pointer-events: none;
+    }
+
+    .cs-login .cs-auth-main {
+        z-index: 1;
+        padding: 5rem clamp(1.5rem, 4vw, 4rem);
+        background: color-mix(in srgb, var(--cs-color-surface) 90%, transparent);
+    }
+
+    .cs-login .cs-auth-form {
+        max-width: 24rem;
+    }
+
+    .cs-password-field { position: relative; }
+    .cs-password-field input { padding-inline-end: 3rem; }
+    .cs-password-toggle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 2.75rem;
+        color: var(--cs-color-text-muted);
+        cursor: pointer;
+    }
+    .cs-password-toggle:not([hidden]) { display: grid; place-items: center; }
+    .cs-password-toggle[aria-pressed="false"] .eye-off,
+    .cs-password-toggle[aria-pressed="true"] .eye { display: none; }
+
+    .cs-login ~ .cs-guest-theme { position: absolute; inset: 1rem 1rem auto auto; }
+
+    @media (width >= 40rem) {
+        .cs-login {
+            --login-panel-width: clamp(22rem, 36vw, 38rem);
+            grid-template-columns: minmax(0, 1fr) var(--login-panel-width);
+        }
+
+        .cs-login-photo { width: calc(100% - var(--login-panel-width)); }
+        .cs-login .cs-auth-main {
+            grid-area: 1 / 2;
+            background: var(--cs-color-surface);
+        }
+    }
+
+    @media (width >= 64rem) {
+        .cs-login .cs-auth-brand {
+            grid-area: 1 / 1;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: clamp(2rem, 5vw, 5rem);
+            background: transparent;
+            text-align: start;
+            color: white;
+        }
+
+        .cs-login::before {
+            background: linear-gradient(0deg, rgb(12 20 38 / .72), transparent 68%),
+                        linear-gradient(155deg, rgb(12 20 38 / .65), transparent 40%);
+        }
+    }
+
+    .cs-sidebar :is(.cs-desktop-menu, [data-drawer-close]) {
+        width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem;
+        background: transparent; color: var(--cs-color-text-muted);
+    }
+    .cs-sidebar :is(.cs-desktop-menu, [data-drawer-close]):hover { background: var(--cs-color-surface-muted); }
+    .cs-desktop-menu :is(.sidebar-collapse, .sidebar-expand),
+    .cs-desktop-menu:hover .sidebar-rest,
+    .is-collapsed .cs-desktop-menu :is(.sidebar-rest, .sidebar-collapse) { display: none; }
+    .cs-shell:not(.is-collapsed) .cs-desktop-menu:hover .sidebar-collapse, .is-collapsed .cs-desktop-menu .sidebar-expand { display: block; }
+    .cs-profile-menu .profile-chevron { width: 1rem; height: 1rem; transition: transform .15s; }
+    .cs-profile-menu[open] .profile-chevron { transform: rotate(180deg); }
+
+    .cs-section-title {
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-subheading);
+        font-weight: var(--cs-font-weight-semibold);
+    }
+
+    .cs-section-description {
+        margin-top: var(--cs-space-1);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+    }
+
+    .cs-back-link {
+        display: inline-block;
+        border-radius: var(--cs-radius-sm);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+        text-decoration: none;
+    }
+
+    .cs-back-link:hover {
+        color: var(--cs-color-text-primary);
+        text-decoration: underline;
+    }
+
+    .cs-link {
+        border-radius: var(--cs-radius-sm);
+        color: var(--cs-color-accent-text);
+        font-weight: var(--cs-font-weight-medium);
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        text-underline-offset: 2px;
+    }
+
+    .cs-link:hover {
+        text-decoration-color: currentColor;
+    }
+
+    /* ---------- Button ---------- */
+    .cs-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--cs-space-2);
+        border: 1px solid transparent;
+        border-radius: var(--cs-radius-md);
+        padding: 0.625rem var(--cs-space-5);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-medium);
+        line-height: 1.25rem;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms, border-color 150ms, color 150ms;
+    }
+
+    .cs-btn:disabled,
+    .cs-btn[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .cs-btn-primary {
+        background-color: var(--cs-color-primary);
+        color: #ffffff;
+    }
+
+    .cs-btn-primary:hover {
+        background-color: var(--cs-color-primary-hover);
+    }
+
+    .cs-btn-secondary {
+        border-color: var(--cs-color-border-strong);
+        background-color: var(--cs-color-surface);
+        color: var(--cs-color-text-body);
+    }
+
+    .cs-btn-secondary:hover {
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-btn-ghost {
+        background-color: transparent;
+        color: var(--cs-color-text-secondary);
+    }
+
+    .cs-btn-ghost:hover {
+        background-color: var(--cs-color-surface-muted);
+        color: var(--cs-color-text-primary);
+    }
+
+    .cs-btn-danger {
+        background-color: #b42318;
+        color: #ffffff;
+    }
+
+    .cs-btn-danger:hover {
+        background-color: var(--cs-color-danger-hover);
+    }
+
+    .cs-btn-sm {
+        padding: 0.375rem var(--cs-space-3);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* ---------- Card & statistik ---------- */
+    .cs-card {
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+    }
+
+    .cs-card-body {
+        padding: var(--cs-space-6);
+    }
+
+    .cs-card-title {
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-semibold);
+        letter-spacing: var(--cs-letter-spacing-caps);
+        text-transform: uppercase;
+    }
+
+    .cs-stat-value {
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-stat);
+        font-weight: var(--cs-font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        line-height: 2.25rem;
+    }
+
+    .cs-stat-unit {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-body);
+    }
+
+    .cs-caption {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* ---------- Form ---------- */
+    .cs-fieldset {
+        min-width: 0;
+        margin: 0;
+        border: 0;
+        padding: 0;
+    }
+
+    .cs-legend {
+        margin-bottom: var(--cs-space-3);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-semibold);
+        letter-spacing: var(--cs-letter-spacing-caps);
+        text-transform: uppercase;
+    }
+
+    .cs-form-label {
+        display: block;
+        color: var(--cs-color-text-body);
+        font-size: var(--cs-text-label);
+        font-weight: var(--cs-font-weight-medium);
+    }
+
+    .cs-form-required {
+        color: var(--cs-color-danger);
+    }
+
+    .cs-form-control {
+        display: block;
+        width: 100%;
+        margin-top: var(--cs-space-1);
+        border: 1px solid var(--cs-color-border-strong);
+        border-radius: var(--cs-radius-md);
+        background-color: var(--cs-color-surface);
+        padding: .625rem .875rem;
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-body);
+        line-height: 1.25rem;
+    }
+
+    .cs-form-control::placeholder {
+        color: var(--cs-color-text-muted);
+    }
+
+    .cs-form-control:focus,
+    .cs-form-control:focus-visible {
+        border-color: var(--cs-color-focus);
+        outline: none;
+        box-shadow: var(--cs-focus-ring);
+    }
+
+    .cs-form-control[aria-invalid='true'] {
+        border-color: var(--cs-color-danger);
+    }
+
+    .cs-form-control[aria-invalid='true']:focus {
+        box-shadow: 0 0 0 3px rgb(190 18 60 / 0.2);
+    }
+
+    .cs-form-hint {
+        margin-top: var(--cs-space-1);
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-form-error {
+        margin-top: var(--cs-space-1);
+        color: var(--cs-color-danger);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--cs-space-3);
+        border-top: 1px solid var(--cs-color-surface-muted);
+        padding-top: var(--cs-space-5);
+    }
+
+    /* ---------- Alert ---------- */
+    .cs-alert {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--cs-space-3);
+        margin-bottom: var(--cs-space-5);
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-neutral-soft);
+        padding: var(--cs-space-4);
+        color: var(--cs-color-neutral);
+        font-size: var(--cs-text-body);
+    }
+
+    /* Tombol tutup pesan flash (data-dismiss, ditangani campus-space.js) */
+    .cs-alert-dismiss {
+        margin-left: auto;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: var(--cs-radius-sm);
+        background: transparent;
+        padding: 0 var(--cs-space-1);
+        color: inherit;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.7;
+    }
+
+    .cs-alert-dismiss:hover {
+        opacity: 1;
+    }
+
+    .cs-alert-icon {
+        font-weight: 700;
+    }
+
+    .cs-alert-title {
+        font-weight: var(--cs-font-weight-semibold);
+    }
+
+    .cs-alert-success {
+        border-color: #a7f3d0;
+        background-color: var(--cs-color-success-soft);
+        color: var(--cs-color-success);
+    }
+
+    .cs-alert-warning {
+        border-color: #fde68a;
+        background-color: var(--cs-color-warning-soft);
+        color: var(--cs-color-warning);
+    }
+
+    .cs-alert-danger {
+        border-color: #fecdd3;
+        background-color: var(--cs-color-danger-soft);
+        color: var(--cs-color-danger);
+    }
+
+    .cs-alert-info {
+        border-color: #bae6fd;
+        background-color: var(--cs-color-info-soft);
+        color: var(--cs-color-info);
+    }
+
+    /* ---------- Table ---------- */
+    .cs-table-wrap {
+        /* position: relative agar elemen absolut di dalam tabel (mis. teks .sr-only)
+           ikut terpotong oleh area scroll dan tidak melebarkan halaman. */
+        position: relative;
+        overflow-x: auto;
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+        box-shadow: none;
+    }
+
+    .cs-table {
+        min-width: 100%;
+        border-collapse: collapse;
+        font-size: var(--cs-text-table);
+    }
+
+    .cs-table thead {
+        background-color: var(--cs-color-background);
+    }
+
+    .cs-table thead th {
+        padding: var(--cs-space-4) var(--cs-space-5);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-table-head);
+        font-weight: var(--cs-font-weight-medium);
+        letter-spacing: normal;
+        text-align: left;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+    .cs-table tbody td,
+    .cs-table tbody th {
+        border-top: 1px solid var(--cs-color-border);
+        padding: var(--cs-space-4) var(--cs-space-5);
+        color: var(--cs-color-text-body);
+        font-weight: inherit;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .cs-table tbody tr:hover {
+        background-color: var(--cs-color-background);
+    }
+
+    .cs-table .cs-cell-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .cs-table .cs-cell-nowrap {
+        white-space: nowrap;
+    }
+
+    /* Tabel "stacked": di bawah breakpoint md (48rem) setiap baris tampil sebagai kartu
+       dan label kolom diambil dari atribut data-label pada sel. Dipakai pada tabel yang
+       memuat form aksi (booking) agar tidak perlu scroll horizontal di ponsel.
+       Pemakaian: <div class="cs-table-wrap cs-table-wrap-stack"> + <table class="cs-table cs-table-stack">
+       dan <td data-label="Nama kolom">. */
+    @media (max-width: 768px) {
+        .cs-table-wrap-stack {
+            overflow: visible;
+            border: 0;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        .cs-table-stack,
+        .cs-table-stack tbody,
+        .cs-table-stack tr,
+        .cs-table-stack tbody td,
+        .cs-table-stack tbody th {
+            display: block;
+            width: 100%;
+        }
+
+        .cs-table-stack thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .cs-table-stack tbody tr {
+            margin-bottom: var(--cs-space-3);
+            border: 1px solid var(--cs-color-border);
+            border-radius: var(--cs-radius-lg);
+            background-color: var(--cs-color-surface);
+            padding-block: var(--cs-space-2);
+            box-shadow: var(--cs-shadow-xs);
+        }
+
+        .cs-table-stack tbody tr:hover {
+            background-color: var(--cs-color-surface);
+        }
+
+        .cs-table-stack tbody td,
+        .cs-table-stack tbody th {
+            border-top: 0;
+            padding: var(--cs-space-2) var(--cs-space-4);
+        }
+
+        .cs-table-stack tbody tr > :first-child {
+            border-bottom: 1px solid var(--cs-color-border);
+            padding-bottom: var(--cs-space-3);
+        }
+
+        .cs-table-stack tbody [data-label]::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 0.125rem;
+            color: var(--cs-color-text-muted);
+            font-size: var(--cs-text-caption);
+            font-weight: var(--cs-font-weight-semibold);
+            letter-spacing: var(--cs-letter-spacing-caps);
+            text-transform: uppercase;
+        }
+
+        .cs-table-stack .cs-cell-num {
+            text-align: left;
+        }
+    }
+
+    .cs-code {
+        color: var(--cs-color-text-secondary);
+        font-family: var(--cs-font-mono);
+        font-size: var(--cs-text-caption);
+    }
+
+    /* ---------- Empty state ---------- */
+    .cs-empty-state {
+        padding: var(--cs-space-10) var(--cs-space-4);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+        text-align: center;
+    }
+
+    .cs-empty-state-title {
+        color: var(--cs-color-text-primary);
+        font-weight: var(--cs-font-weight-semibold);
+    }
+
+    /* ---------- Progress bar ---------- */
+    .cs-progress {
+        width: 100%;
+        height: 0.375rem;
+        overflow: hidden;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-progress-bar {
+        height: 100%;
+        max-width: 100%;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-color-primary);
+    }
+
+    /* ---------- Badge & status indicator ----------
+       Warna diambil dari variabel --cs-tone* yang di-set oleh [data-status]
+       (bagian 5). Tanpa data-status yang dikenal, tampil netral. */
+    .cs-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-tone-soft, var(--cs-color-neutral-soft));
+        padding: 0.1875rem 0.625rem;
+        color: var(--cs-tone, var(--cs-color-neutral));
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-bold);
+        white-space: nowrap;
+    }
+
+    /* ---------- Stat card ---------- */
+    .cs-stat-card {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+        padding: .875rem; border: 1px solid var(--cs-color-border); border-radius: .75rem;
+        background: var(--cs-color-surface); box-shadow: var(--cs-shadow-xs);
+    }
+    .cs-stat-card-label { font-size: .75rem; color: var(--cs-color-text-muted); }
+    .cs-stat-card-value { grid-column: 1 / -1; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--cs-color-text-primary); }
+    .cs-stat-card-caption { font-size: .75rem; color: var(--cs-color-text-muted); }
+    .cs-dashboard-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; }
+    .cs-occupancy-group { border-top: 1px solid var(--cs-color-border); }
+    .cs-occupancy-group summary { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; font-weight: 600; cursor: pointer; }
+    .cs-occupancy-group summary small, .cs-occupancy th small { font-weight: 400; color: var(--cs-color-text-muted); }
+    .cs-occupancy-group summary svg { margin-inline-start: auto; }
+    .cs-occupancy-group[open] summary svg { transform: rotate(180deg); }
+    .cs-occupancy-scroll { position: relative; overflow: auto; max-height: 32rem; }
+    .cs-occupancy { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .8125rem; }
+    .cs-occupancy :is(th, td) { min-width: 7rem; border-block-end: 1px solid var(--cs-color-border); border-inline-end: 1px solid var(--cs-color-border); padding: .45rem .65rem; text-align: center; }
+    .cs-occupancy th { background: var(--cs-color-surface-muted); }
+    .cs-occupancy thead th { position: sticky; top: 0; z-index: 2; }
+    .cs-occupancy tr th:first-child { position: sticky; left: 0; min-width: 4rem; }
+    .cs-occupancy thead th:first-child { z-index: 3; }
+    .cs-occupancy th small, .cs-occupancy td span { display: block; }
+    .cs-occupancy td.scheduled { background: var(--cs-color-success-soft); color: var(--cs-color-success); }
+
+    /* Chip ikon berwarna lembut; warna mengikuti data-status / data-tone (default teal) */
+    .cs-icon-chip {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-tone-soft, var(--cs-color-primary-soft));
+        color: var(--cs-tone, var(--cs-color-primary));
+    }
+
+    .cs-stat-card .cs-icon-chip { width: 2rem; height: 2rem; border-radius: .5rem; }
+    .cs-stat-card .cs-icon-chip svg.cs-icon { width: 1rem; height: 1rem; }
+
+    .cs-icon-chip svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* ---------- Empty state (komponen x-empty-state) ---------- */
+    .cs-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--cs-space-2);
+        padding: var(--cs-space-10) var(--cs-space-4);
+        text-align: center;
+    }
+
+    .cs-empty-title {
+        color: var(--cs-color-text-primary);
+        font-size: 1.125rem;
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-empty-text {
+        max-width: 32rem;
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+    }
+
+    /* ---------- Kartu ruang (komponen x-room-card) ---------- */
+    .cs-room-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+    }
+
+    .cs-room-card-media {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        background: linear-gradient(135deg, var(--cs-color-surface-muted), var(--cs-color-primary-soft));
+        color: var(--cs-color-text-secondary);
+        text-align: center;
+    }
+
+    .cs-room-card-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .cs-room-card-code {
+        display: block;
+        margin-top: var(--cs-space-2);
+        font-size: 1.75rem;
+        font-weight: var(--cs-font-weight-extrabold);
+        letter-spacing: 0.08em;
+    }
+
+    .cs-room-card-chip {
+        position: absolute;
+        top: var(--cs-space-3);
+        left: var(--cs-space-3);
+        z-index: 1;
+        border-radius: var(--cs-radius-md);
+        background-color: var(--cs-color-surface);
+        padding: 0.25rem 0.625rem;
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-room-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--cs-space-1);
+        padding: var(--cs-space-5) var(--cs-space-6) var(--cs-space-6);
+    }
+
+    .cs-room-card-name {
+        color: var(--cs-color-text-primary);
+        font-size: 1.375rem;
+        font-weight: var(--cs-font-weight-extrabold);
+    }
+
+    .cs-room-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cs-space-2) var(--cs-space-4);
+        margin-top: var(--cs-space-3);
+        border-top: 1px solid var(--cs-color-border);
+        padding-top: var(--cs-space-3);
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-body);
+    }
+
+    .cs-room-card-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--cs-space-1);
+    }
+
+    .cs-room-card-meta svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    /* Titik status live: "Tersedia sekarang", "Sedang digunakan", ... (warna dari data-status) */
+    .cs-live-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--cs-space-2);
+        color: var(--cs-tone, var(--cs-color-neutral));
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-bold);
+        white-space: nowrap;
+    }
+
+    .cs-live-dot::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-tone-solid, var(--cs-color-neutral-solid));
+    }
+
+    /* ---------- Filter bar (komponen x-filter-bar) ---------- */
+    .cs-filter-bar {
+        display: grid;
+        gap: var(--cs-space-4);
+        margin-bottom: var(--cs-space-6);
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-5);
+    }
+
+    @media (width >= 48rem) {
+        .cs-filter-bar {
+            grid-template-columns: repeat(var(--cs-filter-cols, 4), minmax(0, 1fr)) auto;
+            align-items: end;
+        }
+    }
+
+    .cs-filter-bar-actions {
+        display: flex;
+        gap: var(--cs-space-2);
+    }
+
+    /* ---------- Dialog konfirmasi (komponen x-confirm-dialog, <dialog> HTML) ---------- */
+    .cs-dialog {
+        position: fixed;
+        inset: 0;
+        width: min(28rem, calc(100vw - 2rem));
+        height: fit-content;
+        max-height: calc(100vh - 2rem);
+        /* !important: dialog sering berada di dalam wadah ber-utility space-y-* yang menimpa margin anak */
+        margin: auto !important;
+        border: 0;
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+        padding: 0;
+        color: var(--cs-color-text-body);
+        box-shadow: 0 20px 50px -12px rgb(11 37 69 / 0.35);
+    }
+
+    .cs-dialog::backdrop {
+        background-color: rgb(11 37 69 / 0.5);
+    }
+
+    .cs-dialog-body {
+        display: grid;
+        gap: var(--cs-space-4);
+        padding: var(--cs-space-6);
+    }
+
+    .cs-dialog-title {
+        color: var(--cs-color-text-primary);
+        font-size: 1.25rem;
+        font-weight: var(--cs-font-weight-extrabold);
+    }
+
+    .cs-dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--cs-space-2);
+    }
+
+    /* ---------- Kalender mingguan (schedules.index) ----------
+       Desktop (>= 1024px): 7 kolom hari. Lebih kecil: daftar per hari (satu kartu per hari). */
+    .cs-calendar {
+        display: grid;
+        gap: var(--cs-space-3);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (width >= 64rem) {
+        .cs-calendar {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+    }
+
+    .cs-calendar-day {
+        display: flex;
+        min-width: 0;
+        min-height: 6rem;
+        flex-direction: column;
+        gap: var(--cs-space-2);
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-4);
+    }
+
+    @media (width >= 64rem) {
+        .cs-calendar-day {
+            min-height: 18rem;
+        }
+    }
+
+    .cs-calendar-day[data-today='true'] {
+        border-color: var(--cs-color-primary);
+        box-shadow: inset 0 0 0 1px var(--cs-color-primary);
+    }
+
+    .cs-calendar-dayname {
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+    }
+
+    .cs-calendar-date {
+        display: flex;
+        align-items: baseline;
+        gap: var(--cs-space-2);
+        margin-bottom: var(--cs-space-2);
+        border-bottom: 1px solid var(--cs-color-border);
+        padding-bottom: var(--cs-space-2);
+        color: var(--cs-color-text-primary);
+        font-size: 1.75rem;
+        font-weight: var(--cs-font-weight-extrabold);
+    }
+
+    .cs-calendar-day[data-today='true'] .cs-calendar-date time {
+        color: var(--cs-color-accent-text);
+    }
+
+    .cs-calendar-empty {
+        margin: auto 0;
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+        text-align: center;
+    }
+
+    /* Jenis kegiatan: jadwal kuliah (navy) vs peminjaman disetujui (teal) */
+    .cs-calendar-event {
+        border-left: 3px solid var(--cs-event-color);
+        border-radius: var(--cs-radius-md);
+        background-color: var(--cs-event-soft);
+        padding: var(--cs-space-2) var(--cs-space-3);
+        color: var(--cs-color-text-primary);
+        /* Kolom hari sempit di desktop: kata panjang dipotong dengan tanda hubung (lang="id") */
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+
+    [data-type='schedule'] {
+        --cs-event-color: var(--cs-color-secondary);
+        --cs-event-soft: var(--cs-color-secondary-soft);
+    }
+
+    [data-type='booking'] {
+        --cs-event-color: var(--cs-color-accent-text);
+        --cs-event-soft: var(--cs-color-primary-soft);
+    }
+
+    .cs-calendar-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--cs-space-2);
+        color: var(--cs-color-text-secondary);
+    }
+
+    .cs-calendar-legend::before {
+        content: '';
+        width: 0.75rem;
+        height: 0.75rem;
+        border-left: 3px solid var(--cs-event-color);
+        border-radius: 0.2rem;
+        background-color: var(--cs-event-soft);
+    }
+
+    /* ---------- Grafik bar Terjadwal vs Aktual (Laporan Utilisasi) ----------
+       Dua seri, satu sumbu (persen 0–100). Warna divalidasi skrip dataviz (lolos CVD & normal-vision;
+       aqua 2.74:1 terhadap latar -> label persen selalu tampil + tabel rincian sebagai tampilan teks).
+       Bar tipis, ujung membulat 4px, celah 2px antar bar, track abu-abu tetap tampil walau 0%. */
+    .cs-chart {
+        display: grid;
+        gap: var(--cs-space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cs-chart-row {
+        display: grid;
+        grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--cs-space-4);
+    }
+
+    .cs-chart-label {
+        overflow: hidden;
+        color: var(--cs-color-text-primary);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-bold);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cs-chart-bars {
+        display: grid;
+        gap: 2px;
+    }
+
+    .cs-chart-bar {
+        position: relative;
+        display: block;
+        height: 0.5rem;
+        overflow: hidden;
+        border-radius: 4px;
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-chart-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--value, 0%);
+        border-radius: 4px;
+        background-color: var(--cs-series-color);
+    }
+
+    .cs-chart-bar:hover {
+        outline: 2px solid var(--cs-color-border-strong);
+        outline-offset: 1px;
+    }
+
+    [data-series='scheduled'] {
+        --cs-series-color: #2a78d6;
+    }
+
+    [data-series='actual'] {
+        --cs-series-color: #1baf7a;
+    }
+
+    .cs-chart-value {
+        min-width: 6.5rem;
+        color: var(--cs-color-text-secondary);
+        font-size: var(--cs-text-caption);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .cs-chart-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--cs-space-2);
+    }
+
+    .cs-chart-legend::before {
+        content: '';
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 3px;
+        background-color: var(--cs-series-color);
+    }
+
+    @media (width < 40rem) {
+        .cs-chart-row {
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: var(--cs-space-1) var(--cs-space-3);
+        }
+
+        .cs-chart-bars {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+    }
+
+    /* ---------- Kartu QR ruangan (rooms.qr.index) ---------- */
+    .cs-qr-grid {
+        display: grid;
+        gap: var(--cs-space-6);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (width >= 48rem) {
+        .cs-qr-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (width >= 80rem) {
+        .cs-qr-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .cs-qr-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--cs-space-2);
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-xl);
+        background-color: var(--cs-color-surface);
+        padding: var(--cs-space-8) var(--cs-space-6) var(--cs-space-6);
+        text-align: center;
+    }
+
+    .cs-qr-card-name {
+        color: var(--cs-color-text-primary);
+        font-size: 2.25rem;
+        font-weight: var(--cs-font-weight-extrabold);
+        line-height: 1.1;
+    }
+
+    /* <figure> pembungkus gambar QR + keterangan di kartu Cetak QR. */
+    .cs-qr-figure {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--cs-space-2);
+    }
+
+    .cs-qr-canvas {
+        width: 15rem;
+        max-width: 100%;
+        height: auto;
+        margin-block: var(--cs-space-3);
+    }
+
+    /* ---------- Timeline status booking (bookings.show) ---------- */
+    .cs-timeline {
+        display: grid;
+        gap: var(--cs-space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (width >= 40rem) {
+        .cs-timeline {
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+        }
+    }
+
+    .cs-timeline-step {
+        display: flex;
+        gap: var(--cs-space-3);
+    }
+
+    .cs-timeline-marker {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border: 2px solid var(--cs-color-border-strong);
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-color-surface);
+        color: var(--cs-color-text-muted);
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-timeline-marker svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .cs-timeline-step[data-state='done'] .cs-timeline-marker {
+        border-color: var(--cs-color-primary);
+        background-color: var(--cs-color-primary);
+        color: #ffffff;
+    }
+
+    .cs-timeline-step[data-state='current'] .cs-timeline-marker {
+        border-color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
+    }
+
+    .cs-timeline-step[data-state='failed'] .cs-timeline-marker {
+        border-color: var(--cs-color-danger);
+        background-color: var(--cs-color-danger);
+        color: #ffffff;
+    }
+
+    .cs-timeline-label {
+        color: var(--cs-color-text-primary);
+        font-weight: var(--cs-font-weight-bold);
+    }
+
+    .cs-timeline-step[data-state='upcoming'] .cs-timeline-label {
+        color: var(--cs-color-text-muted);
+    }
+
+    /* ---------- Paginasi (resources/views/vendor/pagination/tailwind.blade.php) ---------- */
+    .cs-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--cs-space-3);
+        font-size: var(--cs-text-body);
+    }
+
+    .cs-pagination-info {
+        color: var(--cs-color-text-secondary);
+    }
+
+    .cs-pagination-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cs-space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cs-page-link {
+        display: inline-grid;
+        place-items: center;
+        min-width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--cs-color-border);
+        border-radius: var(--cs-radius-lg);
+        background-color: var(--cs-color-surface);
+        padding-inline: var(--cs-space-3);
+        color: var(--cs-color-text-primary);
+        font-weight: var(--cs-font-weight-semibold);
+        text-decoration: none;
+    }
+
+    a.cs-page-link:hover {
+        background-color: var(--cs-color-surface-muted);
+    }
+
+    .cs-page-link[aria-current='page'] {
+        border-color: var(--cs-color-primary);
+        background-color: var(--cs-color-primary);
+        color: #ffffff;
+    }
+
+    .cs-page-link[aria-disabled='true'] {
+        color: var(--cs-color-text-muted);
+        opacity: 0.6;
+    }
+
+    .cs-status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        border-radius: var(--cs-radius-sm);
+        background-color: var(--cs-tone-soft, var(--cs-color-neutral-soft));
+        padding: 0.125rem var(--cs-space-2);
+        color: var(--cs-tone, var(--cs-color-neutral));
+        font-size: var(--cs-text-caption);
+        font-weight: var(--cs-font-weight-medium);
+    }
+
+    .cs-status-dot {
+        display: inline-block;
+        flex-shrink: 0;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--cs-radius-full);
+        background-color: var(--cs-tone-solid, var(--cs-color-neutral-solid));
+    }
+
+    /* ---------- Grup aksi (edit / hapus / batal) ---------- */
+    .cs-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--cs-space-2);
+    }
+
+    /* ---------- Tabel definisi metrik laporan ---------- */
+    .cs-metric-name {
+        color: var(--cs-color-text-primary);
+        font-weight: var(--cs-font-weight-medium);
+    }
+
+    .cs-metric-value {
+        color: var(--cs-color-text-primary);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--cs-font-weight-semibold);
+        white-space: nowrap;
+    }
+
+    /* ---------- Tampil hanya saat cetak ---------- */
+    .cs-print-only {
+        display: none;
+    }
+}
+
+/* -----------------------------------------------------------------------------
+   6. CETAK (laporan utilisasi, FE-06)
+   Navigasi, filter, dan tombol aksi disembunyikan; judul, ringkasan, rekomendasi,
+   dan tabel tetap tampil. Warna badge/bar dipertahankan (print-color-adjust).
+   ----------------------------------------------------------------------------- */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    /* Halaman bernama untuk Cetak QR Ruangan: A4 potret agar muat 2 kartu per halaman */
+    @page qr-cards {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    .cs-qr-grid {
+        page: qr-cards;
+    }
+
+    body {
+        min-height: 0;
+        background-color: #ffffff;
+        font-size: 10.5pt;
+    }
+
+    .cs-site-header,
+    .cs-site-footer,
+    .cs-sidebar,
+    .cs-topbar,
+    .cs-drawer-overlay,
+    .cs-breadcrumb,
+    .cs-skip-link,
+    .cs-no-print {
+        display: none !important;
+    }
+
+    /* Kolom konten jadi blok biasa saat cetak agar pemotongan halaman (break-*) bekerja */
+    .cs-shell,
+    .cs-main-col {
+        display: block !important;
+        min-height: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    /* Cetak QR Ruangan: 2 kartu per halaman A4 (area cetak ±27,7 cm), QR 6,5 cm (minimal 6 cm).
+       Isi kartu dipadatkan agar tidak melebihi tinggi kartu; isi yang meluber ikut dihitung saat pemotongan halaman. */
+    .cs-qr-grid {
+        display: block;
+    }
+
+    .cs-qr-card {
+        height: 13cm;
+        justify-content: center;
+        gap: 0.2cm;
+        margin-bottom: 0.5cm;
+        border: 1px dashed #94a3b8;
+        padding: 0.6cm;
+        overflow: hidden;
+        break-inside: avoid;
+    }
+
+    .cs-qr-card:nth-child(2n) {
+        break-after: page;
+    }
+
+    .cs-qr-card-name {
+        font-size: 1.75rem;
+    }
+
+    .cs-qr-canvas {
+        width: 6.5cm !important;
+        height: 6.5cm !important;
+        margin-block: 0.1cm;
+    }
+
+    .cs-content {
+        max-width: none;
+        padding: 0;
+    }
+
+    .cs-print-only {
+        display: block !important;
+    }
+
+    .cs-container {
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    main.cs-container {
+        padding-block: 0;
+    }
+
+    .cs-card,
+    .cs-table-wrap,
+    .cs-alert {
+        box-shadow: none;
+    }
+
+    .cs-card,
+    .cs-alert,
+    .cs-table tbody tr {
+        break-inside: avoid;
+    }
+
+    .cs-table-wrap {
+        overflow: visible;
+    }
+
+    .cs-table thead {
+        display: table-header-group; /* header tabel diulang di setiap halaman */
+    }
+
+    h1,
+    h2,
+    h3 {
+        break-after: avoid;
+    }
+
+    .cs-print-break-before {
+        break-before: page;
+    }
+
+    .cs-badge,
+    .cs-status-indicator,
+    .cs-status-dot,
+    .cs-progress,
+    .cs-progress-bar,
+    .cs-chart-bar,
+    .cs-chart-bar::after,
+    .cs-chart-legend::before,
+    .cs-alert {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* -----------------------------------------------------------------------------
+   5. VARIASI STATUS (nilai backend; huruf besar/kecil diabaikan)
+   Ruang     : available | booked | occupied | maintenance
+   Fasilitas : available | damaged | maintenance
+   Jadwal    : scheduled | cancelled
+   Booking   : pending | approved | rejected | cancelled | checked_in | completed | no_show
+   Kategori  : underutilized | normal | overutilized
+   ----------------------------------------------------------------------------- */
+@layer components {
+    :is([data-status='available' i], [data-status='normal' i]) {
+        --cs-tone: var(--cs-color-available);
+        --cs-tone-soft: var(--cs-color-available-soft);
+        --cs-tone-solid: var(--cs-color-available-solid);
+    }
+
+    :is([data-status='booked' i], [data-status='pending' i], [data-status='underutilized' i]) {
+        --cs-tone: var(--cs-color-booked);
+        --cs-tone-soft: var(--cs-color-booked-soft);
+        --cs-tone-solid: var(--cs-color-booked-solid);
+    }
+
+    :is([data-status='occupied' i], [data-status='checked_in' i]) {
+        --cs-tone: var(--cs-color-occupied);
+        --cs-tone-soft: var(--cs-color-occupied-soft);
+        --cs-tone-solid: var(--cs-color-occupied-solid);
+    }
+
+    :is([data-status='approved' i], [data-status='scheduled' i]) {
+        --cs-tone: var(--cs-color-secondary);
+        --cs-tone-soft: var(--cs-color-secondary-soft);
+        --cs-tone-solid: var(--cs-color-secondary);
+    }
+
+    [data-status='completed' i] {
+        --cs-tone: var(--cs-color-accent-text);
+        --cs-tone-soft: var(--cs-color-primary-soft);
+        --cs-tone-solid: var(--cs-color-primary);
+    }
+
+    :is(
+        [data-status='maintenance' i],
+        [data-status='damaged' i],
+        [data-status='rejected' i],
+        [data-status='overutilized' i]
+    ) {
+        --cs-tone: var(--cs-color-danger);
+        --cs-tone-soft: var(--cs-color-danger-soft);
+        --cs-tone-solid: var(--cs-color-danger-solid);
+    }
+
+    /* Ghost booking punya warna sendiri agar tidak tertukar dengan "Ditolak" */
+    [data-status='no_show' i] {
+        --cs-tone: var(--cs-color-ghost);
+        --cs-tone-soft: var(--cs-color-ghost-soft);
+        --cs-tone-solid: var(--cs-color-ghost-solid);
+    }
+
+    [data-status='active' i] {
+        --cs-tone: var(--cs-color-success);
+        --cs-tone-soft: var(--cs-color-success-soft);
+        --cs-tone-solid: var(--cs-color-success-solid);
+    }
+
+    /* cancelled, inactive & status lain memakai warna netral bawaan komponen */
+}
+
+/* -----------------------------------------------------------------------------
+   6. SKELETON LOADING & SLOW NETWORK AFFORDANCE (FE-05 / UX)
+   ----------------------------------------------------------------------------- */
+@keyframes cs-skeleton-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.cs-skeleton {
+    display: block;
+    background: linear-gradient(
+        90deg,
+        var(--cs-color-surface-muted, #eef2f7) 25%,
+        var(--cs-color-surface) 50%,
+        var(--cs-color-surface-muted, #eef2f7) 75%
+    );
+    background-size: 200% 100%;
+    animation: cs-skeleton-shimmer 1.6s ease-in-out infinite;
+    border-radius: var(--cs-radius-md, 0.5rem);
+    pointer-events: none;
+    user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cs-skeleton {
+        animation: none;
+        background: var(--cs-color-surface-muted, #eef2f7);
+        opacity: 0.8;
+    }
+}
+
+/* Skeleton Text & Shape Variants */
+.cs-skeleton-text {
+    height: 0.875rem;
+    margin-bottom: 0.5rem;
+    width: 100%;
+}
+.cs-skeleton-text-sm {
+    height: 0.75rem;
+    margin-bottom: 0.375rem;
+}
+.cs-skeleton-title {
+    height: 1.5rem;
+    margin-bottom: 0.75rem;
+    width: 65%;
+}
+.cs-skeleton-badge {
+    height: 1.5rem;
+    width: 5rem;
+    border-radius: 9999px;
+}
+.cs-skeleton-btn {
+    height: 2.375rem;
+    width: 7.5rem;
+    border-radius: 0.375rem;
+}
+.cs-skeleton-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+}
+
+/* Skeleton Card Container */
+.cs-skeleton-card {
+    background: var(--cs-color-surface, #ffffff);
+    border: 1px solid var(--cs-color-border, #e3e8ef);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+}
+
+/* Skeleton Layout & SPA Transition Helpers */
+.cs-skeleton-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.cs-skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+.cs-skeleton-table-wrapper {
+    background: var(--cs-color-surface, #ffffff);
+    border: 1px solid var(--cs-color-border, #e3e8ef);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+}
+
+.cs-skeleton-table-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--cs-color-surface-muted, #eef2f7);
+}
+
+.cs-skeleton-table-row:last-child {
+    border-bottom: none;
+}
+
+/* View Transitions for SPA Navigation */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.2s;
+    animation-timing-function: ease-in-out;
+}
+
+
+/* Kalender ruang dan kontrol sidebar */
+.room-calendar { border: 1px solid var(--cs-color-border); border-radius: .85rem; background: var(--cs-color-surface); overflow: hidden; }
+.room-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.25rem; }
+.room-calendar-scroll { overflow-x: auto; }
+.room-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); min-width: 36rem; }
+.room-weekday { padding: .7rem .25rem; text-align: center; background: var(--cs-color-background); text-transform: uppercase; font-size: .75rem; color: var(--cs-color-text-secondary); }
+.room-day { min-height: 6.4rem; padding: .4rem; border-top: 1px solid var(--cs-color-border); border-left: 1px solid var(--cs-color-border); }
+.room-day.outside { background: var(--cs-color-background); color: var(--cs-color-text-muted); }
+.room-date { display: grid; place-items: center; margin-left: auto; width: 1.7rem; height: 1.7rem; font-size: .82rem; border-radius: 50%; }
+.room-date[data-selected=true] { color: white; background: var(--cs-color-primary); }
+.room-date[aria-current=date] { outline: 1px solid #465fff; }
+.room-event { display: block; margin-top: .35rem; border-left: 3px solid #465fff; background: var(--cs-color-primary-soft); padding: .35rem; border-radius: .3rem; font-size: .73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-event[data-type=booking] { border-color: #128465; background: var(--cs-color-success-soft); }
+#day-slots { scroll-margin-top: 5rem; }
+.room-slots { display: grid; grid-template-columns: repeat(auto-fill,minmax(6rem,1fr)); gap: .5rem; }
+.room-slot { user-select: none; overflow-wrap: anywhere; display: grid; text-align: left; padding: .55rem; border: 1px solid var(--cs-color-border-strong); border-radius: .5rem; font-size: .8rem; }
+.room-slot:disabled { background: var(--cs-color-surface-muted); color: var(--cs-color-text-muted); }
+.room-slot:enabled:hover,.room-slot.picked { border-color: #465fff; background: var(--cs-color-primary-soft); }
+.room-slot-photo { width: 12rem; max-height: 9rem; object-fit: cover; border-radius: .5rem; }
+.room-slot-dialog { margin: auto; width: min(26rem,92vw); border-radius: 1rem; padding: 1.5rem; background: var(--cs-color-surface); }
+.room-slot-dialog::backdrop { background: rgb(16 24 40 / .48); }
+
+.cs-profile-menu { position: relative; }
+.cs-profile-menu summary { display: flex; align-items: center; gap: .65rem; cursor: pointer; list-style: none; border-radius: .5rem; }
+.cs-profile-menu summary::-webkit-details-marker { display: none; }
+.cs-profile-panel { position: absolute; right: 0; top: calc(100% + .75rem); width: min(16rem,88vw); display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--cs-color-border); border-radius: .75rem; background: var(--cs-color-surface); box-shadow: 0 8px 24px rgb(16 24 40 / .12); }
+
+.access-workspace { display: grid; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
+@media (min-width: 64rem) { .access-workspace { grid-template-columns: minmax(17rem, 1fr) minmax(0, 2fr); } }
+.access-directory, .access-editor { min-width: 0; overflow: hidden; }
+.access-heading, .access-tabs { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--cs-color-border); font-weight: 600; }
+.access-heading svg { color: var(--cs-color-primary); }
+.access-role, .access-body { padding: 1.25rem; }
+.access-directory nav { padding: 0 .75rem .75rem; }
+.access-module { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; padding: .75rem; border-radius: .5rem; font-size: .875rem; }
+.access-module:hover, .access-module[aria-current], .access-tabs a[aria-current] { color: var(--cs-color-accent-text); background: var(--cs-color-primary-soft); }
+.access-status { padding: .15rem .4rem; border-radius: .35rem; font-size: .7rem; color: var(--cs-color-text-secondary); background: var(--cs-color-surface-muted); }
+.access-status[data-on="1"] { color: var(--cs-color-success); background: var(--cs-color-success-soft); }
+.access-tabs { padding-block: .6rem; }
+.access-tabs a { border-radius: .45rem; padding: .5rem .85rem; font-size: .875rem; }
+.access-preview { width: 100%; height: clamp(22rem, 55vh, 40rem); background: var(--cs-color-surface); border: 1px solid var(--cs-color-border); border-radius: .55rem; }
+.access-permission, .access-empty { padding: 1.25rem; background: var(--cs-color-background); border: 1px solid var(--cs-color-border); border-radius: .65rem; }
+.access-permission { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.access-permission small { display: block; margin-top: .3rem; }
+.access-permission input { width: 1.25rem; height: 1.25rem; accent-color: var(--cs-color-primary); }
+
+.cs-login-document { scrollbar-gutter: stable; }
+.cs-login-document .swal2-container { transition: none; }
+
+.cs-dashboard-header .cs-page-title { font-size: 1.25rem; line-height: 1.5; }
+.cs-dashboard-header .cs-breadcrumb,
+.cs-dashboard-header .cs-breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    line-height: 1.25rem;
+}
+.cs-dashboard-header .cs-breadcrumb .cs-icon { width: 1rem; height: 1rem; }
+@media screen and (min-width: 64rem) {
+    .cs-content:has(> .cs-dashboard-header) { padding-inline: 2rem; }
+}
+.cs-topbar { min-height: 74px; background: color-mix(in srgb, var(--cs-color-surface) 95%, transparent); backdrop-filter: blur(12px); }
+.cs-nav-search { border-radius: .75rem; }
+.cs-navbar-tools { display: flex; align-items: center; gap: .25rem; margin-inline-start: auto; }
+.cs-topbar .cs-navbar-tools svg { width: 1.125rem; height: 1.125rem; }
+.cs-topbar .cs-account-menu summary { gap: .5rem; }
+.cs-account-menu .cs-avatar { width: 2rem; height: 2rem; font-size: .75rem; background: #edf2ff; color: #375bdb; }
+.dark .cs-account-menu .cs-avatar { background: #233153; color: #b3c7ff; }
+.cs-account-menu .cs-user-name { font-size: .875rem; font-weight: 600; }
+.cs-account-menu .cs-user-role { margin-top: .125rem; font-size: .6875rem; line-height: 1.25; }
+.cs-topbar .cs-account-menu .profile-chevron { width: .875rem; height: .875rem; }
+.cs-navbar-tools .cs-nav-control, .cs-navbar-tools .cs-theme-toggle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; color: var(--cs-color-text-secondary); font-size: .8rem; font-weight: 600; }
+.cs-navbar-tools summary:hover, .cs-navbar-tools summary[aria-current], .cs-language-option:hover, .cs-notice-item:hover { background: var(--cs-color-surface-muted); }
+.cs-language-menu .cs-profile-panel { width: 11rem; padding: .4rem; gap: .15rem; }
+.cs-language-option { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: .5rem; border-radius: .4rem; cursor: pointer; }
+.cs-notice-item { display: grid; padding: .5rem; border-radius: .4rem; }
+.cs-notice-item span { font-size: .85rem; color: var(--cs-color-text-secondary); }
+@media (max-width: 40rem) {
+    .cs-topbar { gap: .25rem; padding-inline: .5rem; }
+    .cs-notices { position: static; }
+    .cs-notices .cs-profile-panel { top: 100%; right: .5rem; width: min(20rem, calc(100vw - 1rem)); }
+}
+
+.booking-history-status { color: var(--cs-color-text-secondary); font-weight: 600; }
+.booking-history-status[data-status="rejected"] { color: var(--cs-color-danger); }
+.booking-history-status:is([data-status="revision"], [data-status="pending"]) { color: var(--cs-color-warning); }
+.booking-history-status:is([data-status="approved"], [data-status="completed"]) { color: var(--cs-color-success); }
+.booking-history-status[data-status="checked_in"] { color: var(--cs-color-accent-text); }

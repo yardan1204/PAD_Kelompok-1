@@ -48,6 +48,7 @@ class StoreRoomRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
+                'exists:buildings,name',
             ],
             'floor' => [
                 'nullable',
@@ -96,6 +97,7 @@ class StoreRoomRequest extends FormRequest
             'building.required' => 'Gedung wajib diisi.',
             'building.string' => 'Gedung harus berupa teks.',
             'building.max' => 'Gedung maksimal 100 karakter.',
+            'building.exists' => 'Gedung yang dipilih tidak ditemukan.',
             'floor.string' => 'Lantai harus berupa teks.',
             'floor.max' => 'Lantai maksimal 30 karakter.',
             'capacity.required' => 'Kapasitas ruang wajib diisi.',

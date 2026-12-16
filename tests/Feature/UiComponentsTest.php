@@ -27,6 +27,7 @@ class UiComponentsTest extends TestCase
 
     public function test_status_badge_berbahasa_indonesia_per_domain(): void
     {
+        app()->setLocale('id');
         $badge = fn (string $status, string $domain = '') => trim(strip_tags(Blade::render(
             $domain ? '<x-status-badge :status="$s" :domain="$d" />' : '<x-status-badge :status="$s" />',
             ['s' => $status, 'd' => $domain]
@@ -77,7 +78,7 @@ class UiComponentsTest extends TestCase
 
     public function test_layout_memasang_dialog_konfirmasi_dan_tolak_memakai_dialog_beralasan(): void
     {
-        $labHead = User::factory()->create(['role' => User::ROLE_LAB_HEAD]);
+        $admin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
         $room = $this->room();
         $booking = Booking::create([
             'room_id' => $room->id, 'user_id' => User::factory()->create()->id, 'purpose' => 'Kerja kelompok',
@@ -85,7 +86,7 @@ class UiComponentsTest extends TestCase
             'status' => Booking::STATUS_PENDING,
         ]);
 
-        $html = $this->actingAs($labHead)->get(route('bookings.index'))->assertOk()->getContent();
+        $html = $this->actingAs($admin)->get(route('bookings.index'))->assertOk()->getContent();
 
         $this->assertStringContainsString('<dialog id="cs-confirm-dialog"', $html);
         $this->assertStringContainsString('<dialog id="reject-' . $booking->id . '"', $html);
@@ -100,7 +101,7 @@ class UiComponentsTest extends TestCase
             $this->room(['code' => "LAB-{$i}", 'name' => "Lab {$i}"]);
         }
 
-        $html = $this->actingAs(User::factory()->create())
+        $html = $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPERADMIN]))
             ->get(route('rooms.index', ['type' => 'laboratory']))
             ->assertOk()
             ->getContent();

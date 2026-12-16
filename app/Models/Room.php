@@ -81,6 +81,14 @@ class Room extends BaseCampusEntity
     // Setiap ruang baru langsung punya token QR (isi QR = route('scan.room', qr_token)).
     protected static function booted(): void
     {
+        static::saving(function (Room $room) {
+            // Dukung seeder dan pemanggil model yang masih memasok nama gedung langsung.
+            $associated = $room->getRelations()['buildingRecord'] ?? null;
+            if ($room->isDirty('building') && $associated?->name !== $room->building) {
+                $room->building = Building::firstOrCreate(['name' => $room->building])->name;
+            }
+        });
+
         static::creating(function (Room $room) {
             $room->qr_token ??= self::newQrToken();
         });
@@ -144,6 +152,11 @@ class Room extends BaseCampusEntity
     public function academicUnit(): BelongsTo
     {
         return $this->belongsTo(AcademicUnit::class);
+    }
+
+    public function buildingRecord(): BelongsTo
+    {
+        return $this->belongsTo(Building::class, 'building', 'name');
     }
 
     // Relasi ke fasilitas

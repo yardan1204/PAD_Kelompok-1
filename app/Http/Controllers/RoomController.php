@@ -7,6 +7,7 @@ use App\Http\Requests\RoomIndexRequest;
 use App\Http\Requests\StoreRoomRequest;
 use App\Http\Requests\UpdateRoomRequest;
 use App\Models\AcademicUnit;
+use App\Models\Building;
 use App\Models\Facility;
 use App\Models\Room;
 use App\Services\CalendarService;
@@ -66,6 +67,7 @@ class RoomController extends Controller
 
         return view('rooms.create', [
             'academicUnits' => $academicUnits,
+            'buildings' => Building::orderBy('name')->pluck('name'),
             'types' => Room::TYPE_LABELS,
         ]);
     }
@@ -89,14 +91,14 @@ class RoomController extends Controller
     }
 
     /**
-     * "Ruangan & Foto" (data master, pengelola/admin): tabel ruang + aksi ubah/hapus/fasilitas.
+     * Manajemen Ruangan (data master, pengelola/admin).
      * Halaman Jelajahi (rooms.index) tetap untuk semua user.
      */
     public function manage(): View
     {
         Gate::authorize('create', Room::class);
 
-        $rooms = Room::with(['academicUnit', 'facilities'])
+        $rooms = Room::with('academicUnit')
             ->withCount('bookings')
             ->orderBy('code')
             ->paginate(15);
@@ -114,6 +116,7 @@ class RoomController extends Controller
         return view('rooms.edit', [
             'room' => $room,
             'academicUnits' => AcademicUnit::orderBy('name')->get(),
+            'buildings' => Building::orderBy('name')->pluck('name'),
             'types' => Room::TYPE_LABELS,
         ]);
     }

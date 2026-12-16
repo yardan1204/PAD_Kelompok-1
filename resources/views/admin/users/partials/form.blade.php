@@ -15,8 +15,11 @@
     <label for="role" class="cs-form-label">Role <span class="cs-form-required" aria-hidden="true">*</span></label>
     <select id="role" name="role" required class="cs-form-control"
             aria-describedby="role-hint @error('role') role-error @enderror" @error('role') aria-invalid="true" @enderror>
+        @if ($user && !isset($roles[$user->activeRole()]) && !old('role'))
+            <option value="" disabled selected>Pilih untuk memberi akses</option>
+        @endif
         @foreach ($roles as $value => $label)
-            <option value="{{ $value }}" @selected(old('role', $user?->role ?? \App\Models\User::ROLE_BORROWER) === $value)>{{ $label }}</option>
+            <option value="{{ $value }}" @selected(old('role', $user?->activeRole()) === $value)>{{ $label }}</option>
         @endforeach
     </select>
     @if ($isSelf)

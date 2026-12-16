@@ -20,7 +20,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
-            'role' => ['required', Rule::in(array_keys(User::ROLE_LABELS))],
+            'role' => ['required', Rule::in(array_keys(User::selectableRoles()))],
             'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }

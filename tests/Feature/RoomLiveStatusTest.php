@@ -26,7 +26,7 @@ class RoomLiveStatusTest extends TestCase
         parent::setUp();
         $this->freezeTime();
         $this->unit = AcademicUnit::create(['code' => 'FRI', 'name' => 'FRI']);
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
     }
 
     private function room(string $code, string $status = 'available'): Room

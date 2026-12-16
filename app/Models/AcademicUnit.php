@@ -17,6 +17,11 @@ class AcademicUnit extends BaseCampusEntity
         return $this->hasMany(Room::class);
     }
 
+    public function programStudies(): HasMany
+    {
+        return $this->hasMany(ProgramStudy::class);
+    }
+
     public function getEntitySummary(): string
     {
         return "Unit Akademik: {$this->name} ({$this->code})";

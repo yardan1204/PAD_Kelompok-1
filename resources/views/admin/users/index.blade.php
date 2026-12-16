@@ -32,7 +32,7 @@
                     <tr>
                         <th scope="row">{{ $user->name }}</th>
                         <td data-label="Email" class="break-all">{{ $user->email }}</td>
-                        <td data-label="Role">{{ $roles[$user->role] ?? $user->role }}</td>
+                        <td data-label="Role">{{ $roles[$user->activeRole()] ?? 'Tanpa akses' }}</td>
                         <td data-label="Status"><x-status-badge :status="$user->isActive() ? 'active' : 'inactive'" domain="user" /></td>
                         <td data-label="Tindakan"><a href="{{ route('admin.users.edit', $user) }}" class="cs-btn cs-btn-secondary cs-btn-sm">Ubah<span class="sr-only"> {{ $user->email }}</span></a></td>
                     </tr>

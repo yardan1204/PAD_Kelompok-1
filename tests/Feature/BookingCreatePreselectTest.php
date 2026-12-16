@@ -23,7 +23,7 @@ class BookingCreatePreselectTest extends TestCase
         $r1 = $make('R1', 'available');
         $r2 = $make('R2', 'maintenance');
 
-        $this->actingAs(User::factory()->create(['role' => User::ROLE_BORROWER]));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPERADMIN]));
 
         $html = $this->get(route('bookings.create', ['room_id' => $r1->id]))
             ->assertOk()

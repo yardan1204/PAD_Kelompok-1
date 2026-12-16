@@ -8,6 +8,28 @@ import QRCode from 'qrcode';
 
 const SCAN_PATH = /\/scan\/[A-Za-z0-9]+\/?$/;
 
+async function readPrintedPhoto(file) {
+    const { default: jsQR } = await import('jsqr');
+    const url = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(pixels.data, pixels.width, pixels.height);
+        if (!code) throw new Error('QR tidak terbaca');
+        return code.data;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
 function initScanner(element) {
     const title = document.querySelector('[data-qr-scanner-title]');
     const status = document.querySelector('[data-qr-scanner-status]');
@@ -33,7 +55,15 @@ function initScanner(element) {
         if (url && SCAN_PATH.test(url.pathname)) {
             handled = true;
             say('QR terbaca', 'Membuka peminjaman Anda di ruangan ini…');
-            const go = () => { window.location.href = window.location.origin + url.pathname; };
+            const go = () => {
+                const checkIn = document.querySelector('form[data-kampusku-checkin]');
+                if (checkIn) {
+                    checkIn.elements.code.value = url.pathname;
+                    checkIn.requestSubmit();
+                    return;
+                }
+                window.location.href = window.location.origin + url.pathname;
+            };
             // Buka di origin yang sedang dipakai, agar QR tetap jalan walau dicetak dengan alamat lain.
             scanner.isScanning ? scanner.stop().finally(go) : go();
             return;
@@ -54,7 +84,11 @@ function initScanner(element) {
             const file = fileInput.files && fileInput.files[0];
             if (!file) return;
             say('Membaca foto…', 'Mencari QR pada foto yang dipilih.');
-            scanner.scanFile(file, false)
+            readPrintedPhoto(file)
+                .catch(error => {
+                    if (scanner.isScanning) throw error;
+                    return scanner.scanFile(file, false);
+                })
                 .then(onDecoded)
                 .catch(() => say('QR tidak ditemukan', 'Foto tidak berisi QR yang terbaca. Coba foto yang lebih jelas atau masukkan tautan secara manual.'))
                 .finally(() => { fileInput.value = ''; });
@@ -62,7 +96,7 @@ function initScanner(element) {
     }
 
     if (!window.isSecureContext) {
-        say('Siap memindai', 'Kamera browser hanya berjalan di HTTPS atau localhost. Gunakan kamera bawaan ponsel, pindai dari foto, atau masukkan tautan manual.');
+        say('Siap memindai', 'Ambil foto QR dengan kamera ponsel, lalu pilih foto itu di sini. Kamera langsung tersedia melalui HTTPS atau localhost.');
         return;
     }
 

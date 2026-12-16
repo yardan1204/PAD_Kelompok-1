@@ -8,13 +8,13 @@ use App\Models\Room;
 use App\Models\User;
 use Database\Seeders\DemoAccountSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /**
  * Fase 1: login/register/logout, penguncian akses per role, rate limiting,
  * proteksi JSON dashboard, timezone, dan booking atas nama user login.
  */
-class AuthAccessTest extends TestCase
+class AuthAccessTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 

@@ -13,7 +13,7 @@
 @section('inline_error_fields', 'academic_unit_id,code,type,name,building,floor,capacity,status,description,photo')
 
 @section('page_header')
-    <x-page-header eyebrow="Data master" title="Ubah ruang {{ $room->name }}." crumb="Ruangan & Foto"
+    <x-page-header eyebrow="Data master" title="Ubah ruang {{ $room->name }}." :crumb="__('Manajemen Ruangan')"
                    subtitle="{{ $room->code }} · Kolom bertanda * wajib diisi.">
         <x-slot:actions>
             <a href="{{ route('rooms.manage') }}" class="cs-btn cs-btn-secondary">Kembali ke daftar</a>

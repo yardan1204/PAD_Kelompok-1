@@ -30,15 +30,28 @@ class ScheduleController extends Controller
      * Menampilkan daftar jadwal perkuliahan/praktikum terurut berdasarkan waktu mulai,
      * beserta daftar ruang untuk form tambah jadwal (A5 / BE-03).
      */
-    public function index(CalendarService $calendar): View
+    public function index(CalendarService $calendar, \Illuminate\Http\Request $request): View
     {
+        $filters = $request->validate([
+            'date' => 'nullable|date_format:Y-m-d',
+            'room_id' => 'nullable|integer|exists:rooms,id',
+            'mode' => 'nullable|in:month,week',
+        ]);
+        $date = \Illuminate\Support\Carbon::parse($filters['date'] ?? today())->startOfDay();
+        $mode = $filters['mode'] ?? 'month';
+        $roomId = $filters['room_id'] ?? null;
+        $start = ($mode === 'month' ? $date->copy()->startOfMonth() : $date->copy())->startOfWeek(1);
+        $end = ($mode === 'month' ? $date->copy()->endOfMonth() : $date->copy())->endOfWeek(0);
+        $days = $calendar->calendarDays($start, $end, $roomId);
+        $rooms = Room::orderBy('name')->get();
+        $selectedRoom = $rooms->firstWhere('id', $roomId);
         $schedules = Schedule::with('room')
+            ->when($roomId, fn ($q) => $q->where('room_id', $roomId))
             ->orderBy('start_time')
-            ->paginate(10);
+            ->paginate(10)->withQueryString();
 
-        return view('schedules.index', [
+        return view('schedules.index', compact('date', 'mode', 'rooms', 'days', 'selectedRoom') + [
             'schedules' => $schedules,
-            'rooms' => Room::orderBy('name')->get(),
             // Kalender minggu berjalan: jadwal kuliah + peminjaman disetujui per hari.
             'week' => $calendar->week(),
             'eventTypes' => CalendarService::TYPE_LABELS,

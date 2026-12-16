@@ -27,7 +27,7 @@ class WeeklyCalendarTest extends TestCase
             'academic_unit_id' => $unit->id, 'code' => 'TULT-0805', 'type' => 'laboratory',
             'name' => 'R1', 'building' => 'TULT', 'capacity' => 48, 'status' => 'available',
         ]);
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
 
         $schedule = fn (string $at, string $title, string $status = 'scheduled') => Schedule::create([
             'room_id' => $room->id, 'title' => $title, 'status' => $status,

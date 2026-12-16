@@ -88,7 +88,7 @@
                 Waktu Mulai <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
             <input id="start_time" name="start_time" type="datetime-local"
-                   value="{{ old('start_time', \App\Support\DateFormat::inputValue($booking?->start_time)) }}" required
+                   value="{{ old('start_time', \App\Support\DateFormat::inputValue($booking?->start_time) ?? ($times['start_time'] ?? null)) }}" required
                    min="{{ now()->format('Y-m-d\TH:i') }}"
                    data-min-now
                    class="cs-form-control"
@@ -103,7 +103,7 @@
                 Waktu Selesai <span class="cs-form-required" aria-hidden="true">*</span>
             </label>
             <input id="end_time" name="end_time" type="datetime-local"
-                   value="{{ old('end_time', \App\Support\DateFormat::inputValue($booking?->end_time)) }}" required
+                   value="{{ old('end_time', \App\Support\DateFormat::inputValue($booking?->end_time) ?? ($times['end_time'] ?? null)) }}" required
                    data-after="start_time" class="cs-form-control"
                    aria-describedby="end_time-hint @error('end_time') end_time-error @enderror"
                    @error('end_time') aria-invalid="true" @enderror>

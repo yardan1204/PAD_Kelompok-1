@@ -22,7 +22,7 @@ class UserController extends Controller
 
         return view('admin.users.index', [
             'users' => User::orderBy('name')->paginate(15),
-            'roles' => User::ROLE_LABELS,
+            'roles' => User::selectableRoles(),
         ]);
     }
 
@@ -30,7 +30,7 @@ class UserController extends Controller
     {
         Gate::authorize('create', User::class);
 
-        return view('admin.users.create', ['roles' => User::ROLE_LABELS]);
+        return view('admin.users.create', ['roles' => User::selectableRoles()]);
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -48,14 +48,18 @@ class UserController extends Controller
 
         return view('admin.users.edit', [
             'user' => $user,
-            'roles' => User::ROLE_LABELS,
+            'roles' => User::selectableRoles(),
             'isSelf' => $user->is(auth()->user()),
         ]);
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $user->update($request->userData());
+        $user->fill($request->userData());
+        if ($user->isDirty('role')) {
+            $user->extra_roles = array_values(array_diff($user->extra_roles ?? [], [$user->role]));
+        }
+        $user->save();
 
         return redirect()
             ->route('admin.users.index')

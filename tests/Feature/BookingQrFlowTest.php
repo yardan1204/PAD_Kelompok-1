@@ -8,13 +8,13 @@ use App\Models\Room;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /**
  * Fase 2: approve/reject per role, QR per ruangan (scan -> check-in/out milik sendiri),
  * kode cadangan, detail booking, "Peminjaman Saya", Cetak QR, status ruang live.
  */
-class BookingQrFlowTest extends TestCase
+class BookingQrFlowTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -66,6 +66,38 @@ class BookingQrFlowTest extends TestCase
     }
 
     // ---------------- Approve / Reject ----------------
+
+    public function test_kampusku_memakai_qr_cetakan_dan_hanya_membuka_pintu_selama_lima_detik(): void
+    {
+        $this->at('14:00');
+        $booking = $this->booking(Booking::STATUS_APPROVED);
+        $printed = ['code' => 'http://alamat-cetak.test/scan/'.$this->room->qr_token];
+        $door = '/api/seyven/rooms/'.$this->room->id;
+        $this->get('/kampusku')->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_BORROWER]))
+            ->post('/kampusku/check-in', $printed)->assertSessionHas('error');
+        $this->getJson($door)->assertExactJson(['remainingMs' => 0]);
+
+        $this->actingAs($this->owner)->get('/kampusku')->assertOk()->assertSee('Kampusku');
+        $this->post('/kampusku/check-in', ['code' => '/scan/tokentidakberlaku'])->assertSessionHas('error');
+        $this->at('13:30');
+        $this->post('/kampusku/check-in', $printed)->assertSessionHas('error');
+        $this->at('14:00');
+        $this->post('/kampusku/check-in', $printed)->assertSessionHas('success');
+        $this->getJson($door)->assertExactJson(['remainingMs' => 5000]);
+        $this->post('/kampusku/check-in', $printed)->assertSessionHas('success');
+        $this->travel(5)->seconds();
+        $this->getJson($door)->assertExactJson(['remainingMs' => 0]);
+        $this->get('/kampusku')->assertSee('Kunjungan aktif')->assertSee('TULT-0805');
+        $this->post('/kampusku/check-in', $printed)->assertSessionHas('success');
+        $this->getJson($door)->assertExactJson(['remainingMs' => 5000]);
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_BORROWER]))
+            ->post('/kampusku/checkout/'.$booking->id)->assertForbidden();
+        $this->actingAs($this->owner)->post('/kampusku/checkout/'.$booking->id)->assertSessionHas('success');
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+        $this->getJson($door)->assertExactJson(['remainingMs' => 0]);
+        $this->get('/kampusku')->assertDontSee('Kunjungan aktif');
+    }
 
     public function test_pengelola_dan_admin_bisa_approve_reject_role_lain_403(): void
     {

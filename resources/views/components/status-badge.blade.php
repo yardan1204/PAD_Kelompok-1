@@ -24,5 +24,5 @@
 @endphp
 
 <span data-status="{{ $key }}" {{ $attributes->class(['cs-badge']) }}>
-    {{ $label ?? str_replace('_', ' ', $key) }}
+    {{ __($label ?? str_replace('_', ' ', $key)) }}
 </span>

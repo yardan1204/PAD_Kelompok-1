@@ -7,10 +7,10 @@ use App\Models\Room;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /** Dashboard per role (route dashboard) memakai data demo seeder. */
-class RoleDashboardTest extends TestCase
+class RoleDashboardTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -27,6 +27,18 @@ class RoleDashboardTest extends TestCase
         $this->actingAs($user);
 
         return $user;
+    }
+
+    public function test_dashboard_language_switch_persists_across_pages(): void
+    {
+        $this->login('admin@campus.test');
+        $this->from(route('dashboard'))->post(route('language.update', 'en'))->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk()->assertSee('Approved requests')->assertSee('Notifications')
+            ->assertSee('lang="en"', false)->assertDontSee('Lihat Laporan');
+        $this->get(route('rooms.index'))->assertOk()->assertSee('Search rooms');
+        $this->post(route('language.update', 'id'))->assertSessionHas('interface_locale', 'id');
+        $this->get(route('dashboard'))->assertSee('Pengajuan Disetujui')->assertSee('Notifikasi');
+        $this->post('/language/fr')->assertNotFound();
     }
 
     public function test_dashboard_peminjam_berisi_ringkasan_miliknya_dan_peminjaman_berikutnya(): void
@@ -51,9 +63,11 @@ class RoleDashboardTest extends TestCase
         $response->assertSee(route('scan.index'), false);
     }
 
-    public function test_dashboard_pengelola_berisi_status_ruang_dan_antrean_pending(): void
+    public function test_dashboard_pengelola_berisi_kpi_dan_riwayat_pengajuan(): void
     {
         $this->login('pengelola@campus.test');
+        $pending = Booking::where('status', Booking::STATUS_PENDING)->firstOrFail();
+        $pending->forceFill(['created_at' => now()->addMinute()])->save();
 
         $response = $this->get(route('dashboard'))->assertOk()->assertViewIs('dashboard.manager');
         $stats = $response->viewData('stats');
@@ -62,11 +76,14 @@ class RoleDashboardTest extends TestCase
         $this->assertSame(1, $stats['occupied_now']); // R7 checked_in
         $this->assertSame(Booking::where('status', 'pending')->count(), $stats['pending']);
         $this->assertCount(Room::count(), $response->viewData('liveStatuses'));
-        $this->assertTrue($response->viewData('pendingBookings')->every(fn ($b) => $b->status === 'pending'));
+        $this->assertSame(Booking::whereIn('status', Booking::APPROVED_STATUSES)->count(), $stats['approved']);
+        $this->assertSame(Booking::where('status', Booking::STATUS_REJECTED)->count(), $stats['rejected']);
+        $history = $response->viewData('bookingHistory');
+        $this->assertSame(Booking::count(), $history->total());
+        $this->assertSame($pending->id, $history->first()->id);
         // Pengelola boleh menyetujui / menolak langsung dari dashboard (form approve + dialog tolak).
-        $first = $response->viewData('pendingBookings')->first();
-        $response->assertSee(route('bookings.approve', $first), false)
-            ->assertSee('data-dialog-open="reject-' . $first->id . '"', false);
+        $response->assertSee(route('bookings.approve', $pending), false)
+            ->assertSee('data-dialog-open="reject-' . $pending->id . '"', false);
     }
 
     public function test_pimpinan_melihat_dashboard_pengelola_tanpa_tombol_ubah(): void

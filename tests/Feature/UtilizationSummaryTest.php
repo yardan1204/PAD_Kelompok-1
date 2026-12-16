@@ -17,7 +17,7 @@ class UtilizationSummaryTest extends TestCase
         // Rabu siang: data demo "kemarin" dan "30 menit lalu" pasti jatuh di minggu yang sama.
         $this->travelTo(CarbonImmutable::parse('2026-11-11 12:00', 'Asia/Jakarta'));
         $this->seed();
-        $this->actingAs(User::where('email', 'pengelola@campus.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'admin@campus.test')->firstOrFail());
 
         // Minggu lalu (data QA) dan minggu ini (data demo, ada sesi checked_in).
         foreach ([

@@ -1,19 +1,11 @@
 /* =============================================================================
    campus-space.css — Design tokens & komponen UI Campus Space (FE-04)
 
-   Cara dimuat:
-   - Mode Vite  : di-import oleh resources/css/app.css (setelah Tailwind).
-   - Mode CDN   : bila belum ada build, layouts/app.blade.php menyisipkan file ini
-                  ke <style type="text/tailwindcss"> agar tampilan tetap sama.
-   Karena itu komponen ditulis sebagai CSS biasa berbasis variabel (bukan @apply),
-   sehingga berjalan identik di kedua mode.
-   PENTING: jangan menulis kata "at-import" (simbol @ + import) di mana pun dalam file ini,
-   termasuk di komentar. Script Tailwind CDN hanya menambahkan Tailwind otomatis bila
-   kata tersebut TIDAK ditemukan; jika ada, seluruh utility Tailwind tidak dimuat.
+   Dimuat melalui Vite atau sebagai stylesheet inline oleh layout saat build belum tersedia.
 
    Isi:
    1. Design tokens (CSS variables, prefiks --cs-)
-   2. Pemetaan token ke tema Tailwind (utility: bg-primary, text-ink, dst.)
+   2. Pemetaan utility Tailwind tersedia di theme.css.
    3. Base (fokus keyboard, reduced motion)
    4. Komponen (prefiks .cs- agar tidak bentrok dengan utility Tailwind,
       misalnya `table` dan `container` yang sudah dipakai Tailwind)
@@ -27,49 +19,48 @@
    1. DESIGN TOKENS
    ----------------------------------------------------------------------------- */
 :root {
-    /* Warna merek & permukaan (PROMPT 2 · referensi prototipe sidebar navy + teal).
-       Teal referensi ±#0E9F97 hanya 3.27:1 terhadap teks putih, jadi dipakai #0A7E78
-       (4.92:1 dengan putih, 4.54:1 di atas latar #F3F6FA) agar tetap ≥ 4.5:1. */
-    --cs-color-primary: #0a7e78;
-    --cs-color-primary-hover: #086661;
-    --cs-color-primary-soft: #e6f6f5;
-    --cs-color-primary-bright: #2dd4bf;   /* aksen di atas navy (8.27:1) */
-    --cs-color-secondary: #13315c;        /* navy judul */
-    --cs-color-secondary-hover: #0b2545;
-    --cs-color-secondary-soft: #e8eef6;
-    --cs-color-background: #f3f6fa;       /* latar konten abu kebiruan */
+    /* Palet antarmuka Campus Space. */
+    --cs-color-primary: #465fff;
+    --cs-color-primary-hover: #3641f5;
+    --cs-color-primary-soft: #ecf3ff;
+    --cs-color-primary-bright: #c2d6ff;
+    --cs-color-secondary: #252dae;        /* navy judul */
+    --cs-color-secondary-hover: #262e89;
+    --cs-color-secondary-soft: #ecf3ff;
+    --cs-color-background: #f9fafb;
     --cs-color-surface: #ffffff;
-    --cs-color-surface-muted: #eef2f7;
-    --cs-color-border: #e3e8ef;
-    --cs-color-border-strong: #cbd5e1;
-    --cs-color-focus: #0a7e78;
+    --cs-color-surface-muted: #f2f4f7;
+    --cs-color-border: #e4e7ec;
+    --cs-color-border-strong: #d0d5dd;
+    --cs-color-focus: #465fff;
+    --cs-color-accent-text: #3641f5;
 
     /* Sidebar */
-    --cs-sidebar-width: 18rem;            /* ±290px */
-    --cs-sidebar-bg: #0b2545;
-    --cs-sidebar-text: rgb(255 255 255 / 0.85);
-    --cs-sidebar-text-muted: #9fb3c8;     /* label grup (7.15:1) */
-    --cs-sidebar-active-bg: rgb(255 255 255 / 0.08);
-    --cs-sidebar-card-bg: rgb(255 255 255 / 0.06);
+    --cs-sidebar-width: 18.125rem;            /* ±290px */
+    --cs-sidebar-bg: var(--cs-color-surface);
+    --cs-sidebar-text: var(--cs-color-text-body);
+    --cs-sidebar-text-muted: var(--cs-color-text-muted);
+    --cs-sidebar-active-bg: var(--cs-color-primary-soft);
+    --cs-brand-panel: #161950;
 
     /* Teks (kontras ≥ 4.5:1 terhadap surface & background) */
-    --cs-color-text-primary: #13315c;     /* navy: judul & teks utama (11.95:1) */
-    --cs-color-text-body: #1e293b;
-    --cs-color-text-secondary: #475569;
-    --cs-color-text-muted: #556377;       /* ≥ 5:1 di atas #F3F6FA */
+    --cs-color-text-primary: #1d2939;
+    --cs-color-text-body: #344054;
+    --cs-color-text-secondary: #475467;
+    --cs-color-text-muted: #667085;
 
     /* Warna semantik: <nama> = teks/garis, -soft = latar, -solid = titik/bar */
-    --cs-color-success: #047857;          /* emerald-700 */
-    --cs-color-success-soft: #ecfdf5;
+    --cs-color-success: #027a48;          /* emerald-700 */
+    --cs-color-success-soft: #ecfdf3;
     --cs-color-success-solid: #10b981;
-    --cs-color-warning: #b45309;          /* amber-700 */
-    --cs-color-warning-soft: #fffbeb;
+    --cs-color-warning: #93370d;          /* amber-700 */
+    --cs-color-warning-soft: #fffaeb;
     --cs-color-warning-solid: #f59e0b;
-    --cs-color-danger: #be123c;           /* rose-700 */
+    --cs-color-danger: #b42318;           /* rose-700 */
     --cs-color-danger-hover: #9f1239;
-    --cs-color-danger-soft: #fff1f2;
+    --cs-color-danger-soft: #fef3f2;
     --cs-color-danger-solid: #f43f5e;
-    --cs-color-info: #0369a1;             /* sky-700 */
+    --cs-color-info: #026aa2;             /* sky-700 */
     --cs-color-info-soft: #f0f9ff;
     --cs-color-info-solid: #0ea5e9;
     --cs-color-ghost: #6d28d9;            /* violet-700: ghost booking (no_show) */
@@ -91,14 +82,14 @@
     --cs-color-occupied-solid: var(--cs-color-info-solid);
 
     /* Tipografi */
-    --cs-font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --cs-font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --cs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-    --cs-text-heading: 2rem;              /* h1 halaman (ponsel) */
-    --cs-text-heading-line: 2.375rem;
-    --cs-text-heading-lg: 3rem;           /* h1 halaman (desktop) */
+    --cs-text-heading: 1.25rem;              /* h1 halaman (ponsel) */
+    --cs-text-heading-line: 1.75rem;
+    --cs-text-heading-lg: 1.375rem;
     --cs-text-eyebrow: 0.75rem;
-    --cs-letter-spacing-eyebrow: 0.2em;
+    --cs-letter-spacing-eyebrow: .06em;
     --cs-letter-spacing-tight: -0.03em;
     --cs-font-weight-bold: 700;
     --cs-font-weight-extrabold: 800;
@@ -131,7 +122,7 @@
     --cs-radius-full: 9999px;
     --cs-shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
     --cs-shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.1), 0 1px 2px -1px rgb(15 23 42 / 0.1);
-    --cs-focus-ring: 0 0 0 3px rgb(13 148 136 / 0.25);
+    --cs-focus-ring: 0 0 0 3px rgb(70 95 255 / 0.18);
 
     /* Container */
     --cs-container-max: 80rem;            /* = max-w-7xl */
@@ -140,40 +131,36 @@
     --cs-container-padding-wide: 1.5rem;  /* mulai breakpoint sm */
 }
 
-/* -----------------------------------------------------------------------------
-   2. PEMETAAN KE TEMA TAILWIND
-   Token di atas bisa dipakai sebagai utility, mis. bg-primary, text-ink-muted,
-   border-border, bg-available-soft. Breakpoint ditulis eksplisit (nilai sama
-   dengan default Tailwind) sebagai token responsif proyek.
-   ----------------------------------------------------------------------------- */
-@theme {
-    --font-sans: var(--cs-font-family);
-    --font-mono: var(--cs-font-mono);
-
-    --color-primary: var(--cs-color-primary);
-    --color-primary-soft: var(--cs-color-primary-soft);
-    --color-secondary: var(--cs-color-secondary);
-    --color-secondary-soft: var(--cs-color-secondary-soft);
-    --color-background: var(--cs-color-background);
-    --color-surface: var(--cs-color-surface);
-    --color-border: var(--cs-color-border);
-    --color-ink: var(--cs-color-text-primary);
-    --color-ink-body: var(--cs-color-text-body);
-    --color-ink-soft: var(--cs-color-text-secondary);
-    --color-ink-muted: var(--cs-color-text-muted);
-    --color-success: var(--cs-color-success);
-    --color-warning: var(--cs-color-warning);
-    --color-danger: var(--cs-color-danger);
-    --color-info: var(--cs-color-info);
-    --color-available: var(--cs-color-available-solid);
-    --color-booked: var(--cs-color-booked-solid);
-    --color-occupied: var(--cs-color-occupied-solid);
-
-    --breakpoint-sm: 40rem;   /* 640px  */
-    --breakpoint-md: 48rem;   /* 768px  */
-    --breakpoint-lg: 64rem;   /* 1024px */
-    --breakpoint-xl: 80rem;   /* 1280px */
-    --breakpoint-2xl: 96rem;  /* 1536px */
+@media screen {
+    :root.dark {
+        color-scheme: dark;
+        --cs-color-background: #101828;
+        --cs-color-surface: #1a2231;
+        --cs-color-surface-muted: #1d2939;
+        --cs-color-border: #344054;
+        --cs-color-border-strong: #475467;
+        --cs-color-text-primary: #f9fafb;
+        --cs-color-text-body: #e4e7ec;
+        --cs-color-text-secondary: #d0d5dd;
+        --cs-color-text-muted: #98a2b3;
+        --cs-color-primary-soft: #222d50;
+        --cs-color-accent-text: #9cb9ff;
+        --cs-color-secondary: #b1c5ff;
+        --cs-color-secondary-soft: #252f50;
+        --cs-color-neutral: #d0d5dd;
+        --cs-color-neutral-soft: #344054;
+        --cs-color-success: #75e0a7;
+        --cs-color-success-soft: #123a31;
+        --cs-color-danger: #fda29b;
+        --cs-color-danger-soft: #41272c;
+        --cs-color-warning: #fec84b;
+        --cs-color-warning-soft: #443421;
+        --cs-color-info: #7cd4fd;
+        --cs-color-info-soft: #133749;
+        --cs-color-ghost: #c4b5fd;
+        --cs-color-ghost-soft: #332b48;
+        --cs-brand-panel: #191e38;
+    }
 }
 
 /* -----------------------------------------------------------------------------
@@ -347,7 +334,7 @@
 
     .cs-nav-link[aria-current='page'] {
         background-color: var(--cs-color-primary-soft);
-        color: var(--cs-color-primary-hover);
+        color: var(--cs-color-accent-text);
     }
 
     /* ---------- Page header ---------- */
@@ -366,10 +353,13 @@
         }
     }
 
+    .cs-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .cs-heading-row + .cs-heading-row { margin-top: .5rem; }
+
     .cs-page-title {
         color: var(--cs-color-text-primary);
         font-size: var(--cs-text-heading);
-        font-weight: var(--cs-font-weight-extrabold);
+        font-weight: var(--cs-font-weight-semibold);
         letter-spacing: var(--cs-letter-spacing-tight);
         line-height: var(--cs-text-heading-line);
     }
@@ -389,20 +379,21 @@
 
     /* Header halaman (komponen x-page-header): breadcrumb, eyebrow, judul, subjudul, aksi */
     .cs-breadcrumb {
+        justify-content: flex-end;
         display: flex;
         flex-wrap: wrap;
         gap: var(--cs-space-2);
-        margin: 0 0 var(--cs-space-6);
+        margin: 0;
         padding: 0;
         list-style: none;
         color: var(--cs-color-text-muted);
         font-size: var(--cs-text-body);
     }
 
-    .cs-breadcrumb li + li::before {
-        content: '/';
-        margin-right: var(--cs-space-2);
-        color: var(--cs-color-border-strong);
+    .cs-breadcrumb li .cs-icon { width: .875rem; height: .875rem; vertical-align: -.15em; }
+
+    .cs-breadcrumb [aria-current='page'] {
+        color: var(--cs-color-text-primary);
     }
 
     .cs-breadcrumb a {
@@ -417,7 +408,7 @@
 
     .cs-eyebrow {
         margin-bottom: var(--cs-space-3);
-        color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
         font-size: var(--cs-text-eyebrow);
         font-weight: var(--cs-font-weight-bold);
         letter-spacing: var(--cs-letter-spacing-eyebrow);
@@ -443,6 +434,8 @@
         flex-direction: column;
         width: min(var(--cs-sidebar-width), 85vw);
         overflow-y: auto;
+        visibility: hidden;
+        border-inline-end: 1px solid var(--cs-color-border);
         background-color: var(--cs-sidebar-bg);
         padding: var(--cs-space-6) var(--cs-space-5);
         color: var(--cs-sidebar-text);
@@ -451,6 +444,7 @@
     }
 
     .cs-sidebar[data-open='true'] {
+        visibility: visible;
         transform: translateX(0);
     }
 
@@ -462,6 +456,8 @@
     }
 
     .cs-main-col {
+        background: var(--cs-color-background);
+        flex: 1;
         display: flex;
         min-width: 0;
         min-height: 100vh;
@@ -470,6 +466,7 @@
 
     @media (width >= 64rem) {
         .cs-sidebar {
+            visibility: visible;
             transform: none;
             width: var(--cs-sidebar-width);
         }
@@ -490,7 +487,7 @@
         gap: var(--cs-space-3);
         margin-bottom: var(--cs-space-8);
         border-radius: var(--cs-radius-md);
-        color: #ffffff;
+        color: var(--cs-color-text-primary);
         text-decoration: none;
     }
 
@@ -502,8 +499,8 @@
         width: 2.75rem;
         height: 2.75rem;
         border-radius: var(--cs-radius-lg);
-        background-color: #ffffff;
-        color: var(--cs-sidebar-bg);
+        background-color: var(--cs-color-primary);
+        color: white;
         font-size: 1.5rem;
         font-weight: var(--cs-font-weight-extrabold);
         line-height: 1;
@@ -563,11 +560,11 @@
         display: flex;
         align-items: center;
         gap: var(--cs-space-3);
-        border-radius: var(--cs-radius-lg);
-        padding: var(--cs-space-3);
+        border-radius: var(--cs-radius-md);
+        padding: .625rem .75rem;
         color: var(--cs-sidebar-text);
-        font-size: 0.9375rem;
-        font-weight: var(--cs-font-weight-semibold);
+        font-size: var(--cs-text-body);
+        font-weight: var(--cs-font-weight-medium);
         text-decoration: none;
         transition: background-color 150ms, color 150ms;
     }
@@ -579,48 +576,28 @@
         color: var(--cs-sidebar-text-muted);
     }
 
-    .cs-sidebar-link:hover,
+    .cs-sidebar-link:hover { background: var(--cs-color-surface-muted); }
+
     .cs-sidebar-link[aria-current='page'] {
         background-color: var(--cs-sidebar-active-bg);
-        color: #ffffff;
+        color: var(--cs-color-accent-text);
     }
 
     .cs-sidebar-link[aria-current='page'] svg {
-        color: var(--cs-color-primary-bright);
+        color: currentColor;
     }
 
     .cs-sidebar-link:focus-visible {
         outline-color: var(--cs-color-primary-bright);
     }
 
-    .cs-sidebar-card {
-        margin-top: auto;
-        border-radius: var(--cs-radius-lg);
-        background-color: var(--cs-sidebar-card-bg);
-        padding: var(--cs-space-4);
-        font-size: var(--cs-text-body);
-    }
-
-    .cs-sidebar-card-title {
-        color: #ffffff;
-        font-weight: var(--cs-font-weight-bold);
-    }
-
-    .cs-sidebar-footer {
-        margin-top: var(--cs-space-4);
-        padding-inline: var(--cs-space-2);
-        color: var(--cs-sidebar-text-muted);
-        font-size: var(--cs-text-caption);
-        line-height: 1.6;
-    }
-
-    /* Ruang di bawah sidebar agar kartu bantuan tidak menempel saat menu panjang */
     .cs-sidebar nav {
         margin-bottom: var(--cs-space-6);
     }
 
     /* ---------- Topbar ---------- */
     .cs-topbar {
+        min-height: 4.5rem;
         position: sticky;
         top: 0;
         z-index: 20;
@@ -638,6 +615,31 @@
         }
     }
 
+    .cs-topbar-brand { font-size: 1.125rem; font-weight: 600; color: var(--cs-color-text-primary); }
+    .cs-sidebar .cs-desktop-menu, .cs-nav-search, .cs-topbar-faculty { display: none; }
+    @media screen and (min-width: 64rem) {
+        .cs-sidebar .cs-desktop-menu { display: inline-grid; }
+        .cs-shell.is-collapsed .cs-sidebar { width: 5.625rem; align-items: center; padding-inline: .5rem; }
+        .cs-shell.is-collapsed .cs-sidebar :is(.cs-sidebar-brand, .cs-sidebar-heading) { display: none; }
+        .cs-shell.is-collapsed .cs-sidebar-link { justify-content: center; position: relative; }
+        .cs-shell.is-collapsed .cs-sidebar-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .cs-shell.is-collapsed .cs-main-col { margin-left: 5.625rem; }
+        .cs-topbar-brand { display: none; }
+        .cs-topbar-faculty { display: block; }
+        .cs-nav-search {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: min(27rem, 38vw);
+            height: 2.75rem;
+            padding-inline: 1rem;
+            border: 1px solid var(--cs-color-border);
+            border-radius: .5rem;
+            color: var(--cs-color-text-secondary);
+        }
+        .cs-nav-search:focus-within { box-shadow: var(--cs-focus-ring); }
+        .cs-nav-search input { width: 100%; min-width: 0; outline: none; }
+    }
     .cs-topbar-faculty {
         min-width: 0;
         overflow: hidden;
@@ -696,7 +698,7 @@
         height: 2.5rem;
         border-radius: var(--cs-radius-full);
         background-color: var(--cs-color-primary-soft);
-        color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
         font-size: var(--cs-text-body);
         font-weight: var(--cs-font-weight-bold);
     }
@@ -718,98 +720,141 @@
     /* ---------- Area konten ---------- */
     .cs-content {
         width: 100%;
-        max-width: 90rem;
+        max-width: 96rem;
+        margin-inline: auto;
         flex: 1;
         padding: var(--cs-space-6) var(--cs-container-padding) var(--cs-space-10);
     }
 
     @media (width >= 40rem) {
         .cs-content {
-            padding: var(--cs-space-10) var(--cs-space-8);
+            padding: var(--cs-space-6);
         }
     }
 
-    @media (width >= 80rem) {
-        .cs-content {
-            padding-inline: 4rem;
-        }
+
+    /* Layout layar penuh TailAdmin untuk autentikasi dan galat. */
+    .cs-auth { display: grid; min-height: 100dvh; background: var(--cs-color-surface); }
+    .cs-auth-main { display: grid; place-items: center; padding: 3rem 1.5rem; }
+    .cs-auth-form { width: 100%; max-width: 28rem; }
+    .cs-auth-form .cs-page-title { font-size: 2.25rem; line-height: 1.2; }
+    .cs-mobile-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 2rem; font-weight: 600; font-size: 1.25rem; }
+    .cs-auth-brand { display: none; }
+    .cs-grid-shape { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+    .cs-grid-shape img { position: absolute; width: min(58%, 28rem); right: 0; top: 0; }
+    .cs-grid-shape img + img { inset: auto auto 0 0; transform: rotate(180deg); }
+    .cs-error-page, .cs-auth-brand { position: relative; isolation: isolate; }
+    .cs-error-page { display: grid; place-items: center; min-height: 100dvh; padding: 2rem; background: var(--cs-color-surface); }
+    .cs-error-message { max-width: 34rem; text-align: center; }
+    .cs-error-code { color: var(--cs-color-accent-text); font-size: clamp(5rem, 16vw, 10rem); font-weight: 700; letter-spacing: -.06em; line-height: 1; }
+    .cs-theme-toggle.cs-icon-btn { border-radius: 50%; }
+    .cs-theme-toggle .cs-sun, .dark .cs-theme-toggle .cs-moon { display: none; }
+    .dark .cs-theme-toggle .cs-sun { display: block; }
+    .cs-topbar .cs-theme-toggle { margin-inline-start: auto; }
+    .cs-guest-theme { position: fixed; bottom: 1rem; right: 1rem; z-index: 5; }
+    .cs-guest-theme .cs-theme-toggle { background: var(--cs-color-primary); border-color: transparent; color: white; }
+
+    @media (width >= 64rem) {
+        .cs-auth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cs-mobile-brand { display: none; }
+        .cs-auth-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 3rem; text-align: center; background: var(--cs-brand-panel); color: #dde9ff; }
+        .cs-auth-brand .cs-sidebar-brand { color: white; text-align: start; }
+        .cs-auth-brand .cs-sidebar-brand-tagline { color: #c2d6ff; }
+        .cs-auth-headline { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 600; color: white; line-height: 1.15; }
     }
 
-    .cs-app-footer {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: var(--cs-space-2);
-        padding: 0 var(--cs-container-padding) var(--cs-space-8);
+    .cs-login {
+        position: relative;
+        isolation: isolate;
+        background: #1d2939;
+    }
+
+    .cs-login-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+        z-index: -2;
+    }
+
+    .cs-login::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgb(12 20 38 / .60), transparent 75%);
+        pointer-events: none;
+    }
+
+    .cs-login .cs-auth-main {
+        z-index: 1;
+        padding: 5rem clamp(1.5rem, 4vw, 4rem);
+        background: color-mix(in srgb, var(--cs-color-surface) 90%, transparent);
+    }
+
+    .cs-login .cs-auth-form {
+        max-width: 24rem;
+    }
+
+    .cs-password-field { position: relative; }
+    .cs-password-field input { padding-inline-end: 3rem; }
+    .cs-password-toggle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 2.75rem;
         color: var(--cs-color-text-muted);
-        font-size: var(--cs-text-caption);
+        cursor: pointer;
     }
+    .cs-password-toggle:not([hidden]) { display: grid; place-items: center; }
+    .cs-password-toggle[aria-pressed="false"] .eye-off,
+    .cs-password-toggle[aria-pressed="true"] .eye { display: none; }
+
+    .cs-login ~ .cs-guest-theme { position: absolute; inset: 1rem 1rem auto auto; }
 
     @media (width >= 40rem) {
-        .cs-app-footer {
-            padding-inline: var(--cs-space-8);
+        .cs-login {
+            --login-panel-width: clamp(22rem, 36vw, 38rem);
+            grid-template-columns: minmax(0, 1fr) var(--login-panel-width);
         }
-    }
 
-    @media (width >= 80rem) {
-        .cs-app-footer {
-            padding-inline: 4rem;
+        .cs-login-photo { width: calc(100% - var(--login-panel-width)); }
+        .cs-login .cs-auth-main {
+            grid-area: 1 / 2;
+            background: var(--cs-color-surface);
         }
-    }
-
-    /* ---------- Layout tamu (login/register): panel brand navy + form ---------- */
-    .cs-auth {
-        display: grid;
-        min-height: 100vh;
     }
 
     @media (width >= 64rem) {
-        .cs-auth {
-            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        .cs-login .cs-auth-brand {
+            grid-area: 1 / 1;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: clamp(2rem, 5vw, 5rem);
+            background: transparent;
+            text-align: start;
+            color: white;
+        }
+
+        .cs-login::before {
+            background: linear-gradient(0deg, rgb(12 20 38 / .72), transparent 68%),
+                        linear-gradient(155deg, rgb(12 20 38 / .65), transparent 40%);
         }
     }
 
-    .cs-auth-brand {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: var(--cs-space-8);
-        background-color: var(--cs-sidebar-bg);
-        padding: var(--cs-space-8) var(--cs-space-6);
-        color: var(--cs-sidebar-text);
+    .cs-sidebar :is(.cs-desktop-menu, [data-drawer-close]) {
+        width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem;
+        background: transparent; color: var(--cs-color-text-muted);
     }
-
-    @media (width >= 64rem) {
-        .cs-auth-brand {
-            padding: 4rem;
-        }
-    }
-
-    .cs-auth-headline {
-        color: #ffffff;
-        font-size: 2rem;
-        font-weight: var(--cs-font-weight-extrabold);
-        letter-spacing: var(--cs-letter-spacing-tight);
-        line-height: 1.15;
-    }
-
-    @media (width >= 64rem) {
-        .cs-auth-headline {
-            font-size: 2.75rem;
-        }
-    }
-
-    .cs-auth-main {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--cs-space-8) var(--cs-container-padding);
-    }
-
-    .cs-auth-form {
-        width: 100%;
-        max-width: 28rem;
-    }
+    .cs-sidebar :is(.cs-desktop-menu, [data-drawer-close]):hover { background: var(--cs-color-surface-muted); }
+    .cs-desktop-menu :is(.sidebar-collapse, .sidebar-expand),
+    .cs-desktop-menu:hover .sidebar-rest,
+    .is-collapsed .cs-desktop-menu :is(.sidebar-rest, .sidebar-collapse) { display: none; }
+    .cs-shell:not(.is-collapsed) .cs-desktop-menu:hover .sidebar-collapse, .is-collapsed .cs-desktop-menu .sidebar-expand { display: block; }
+    .cs-profile-menu .profile-chevron { width: 1rem; height: 1rem; transition: transform .15s; }
+    .cs-profile-menu[open] .profile-chevron { transform: rotate(180deg); }
 
     .cs-section-title {
         color: var(--cs-color-text-primary);
@@ -838,7 +883,7 @@
 
     .cs-link {
         border-radius: var(--cs-radius-sm);
-        color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
         font-weight: var(--cs-font-weight-medium);
         text-decoration: underline;
         text-decoration-color: transparent;
@@ -856,10 +901,10 @@
         justify-content: center;
         gap: var(--cs-space-2);
         border: 1px solid transparent;
-        border-radius: var(--cs-radius-lg);
+        border-radius: var(--cs-radius-md);
         padding: 0.625rem var(--cs-space-5);
         font-size: var(--cs-text-body);
-        font-weight: var(--cs-font-weight-bold);
+        font-weight: var(--cs-font-weight-medium);
         line-height: 1.25rem;
         text-decoration: none;
         white-space: nowrap;
@@ -903,7 +948,7 @@
     }
 
     .cs-btn-danger {
-        background-color: var(--cs-color-danger);
+        background-color: #b42318;
         color: #ffffff;
     }
 
@@ -988,7 +1033,7 @@
         border: 1px solid var(--cs-color-border-strong);
         border-radius: var(--cs-radius-md);
         background-color: var(--cs-color-surface);
-        padding: var(--cs-space-2) var(--cs-space-3);
+        padding: .625rem .875rem;
         color: var(--cs-color-text-primary);
         font-size: var(--cs-text-body);
         line-height: 1.25rem;
@@ -1078,25 +1123,25 @@
     .cs-alert-success {
         border-color: #a7f3d0;
         background-color: var(--cs-color-success-soft);
-        color: #065f46;
+        color: var(--cs-color-success);
     }
 
     .cs-alert-warning {
         border-color: #fde68a;
         background-color: var(--cs-color-warning-soft);
-        color: #92400e;
+        color: var(--cs-color-warning);
     }
 
     .cs-alert-danger {
         border-color: #fecdd3;
         background-color: var(--cs-color-danger-soft);
-        color: #9f1239;
+        color: var(--cs-color-danger);
     }
 
     .cs-alert-info {
         border-color: #bae6fd;
         background-color: var(--cs-color-info-soft);
-        color: #075985;
+        color: var(--cs-color-info);
     }
 
     /* ---------- Table ---------- */
@@ -1106,9 +1151,9 @@
         position: relative;
         overflow-x: auto;
         border: 1px solid var(--cs-color-border);
-        border-radius: var(--cs-radius-lg);
+        border-radius: var(--cs-radius-xl);
         background-color: var(--cs-color-surface);
-        box-shadow: var(--cs-shadow-xs);
+        box-shadow: none;
     }
 
     .cs-table {
@@ -1122,24 +1167,24 @@
     }
 
     .cs-table thead th {
-        padding: var(--cs-space-3) var(--cs-space-4);
+        padding: var(--cs-space-4) var(--cs-space-5);
         color: var(--cs-color-text-secondary);
         font-size: var(--cs-text-table-head);
-        font-weight: var(--cs-font-weight-semibold);
-        letter-spacing: var(--cs-letter-spacing-caps);
+        font-weight: var(--cs-font-weight-medium);
+        letter-spacing: normal;
         text-align: left;
-        text-transform: uppercase;
+        text-transform: none;
         white-space: nowrap;
     }
 
     .cs-table tbody td,
     .cs-table tbody th {
         border-top: 1px solid var(--cs-color-border);
-        padding: var(--cs-space-3) var(--cs-space-4);
+        padding: var(--cs-space-4) var(--cs-space-5);
         color: var(--cs-color-text-body);
         font-weight: inherit;
         text-align: left;
-        vertical-align: top;
+        vertical-align: middle;
     }
 
     .cs-table tbody tr:hover {
@@ -1279,36 +1324,28 @@
 
     /* ---------- Stat card ---------- */
     .cs-stat-card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: var(--cs-space-2);
-        border: 1px solid var(--cs-color-border);
-        border-radius: var(--cs-radius-xl);
-        background-color: var(--cs-color-surface);
-        padding: var(--cs-space-6);
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+        padding: .875rem; border: 1px solid var(--cs-color-border); border-radius: .75rem;
+        background: var(--cs-color-surface); box-shadow: var(--cs-shadow-xs);
     }
-
-    .cs-stat-card-label {
-        padding-right: 3rem;
-        color: var(--cs-color-text-secondary);
-        font-size: var(--cs-text-body);
-        font-weight: var(--cs-font-weight-semibold);
-    }
-
-    .cs-stat-card-value {
-        color: var(--cs-color-text-primary);
-        font-size: 2.5rem;
-        font-weight: var(--cs-font-weight-extrabold);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: var(--cs-letter-spacing-tight);
-        line-height: 1.1;
-    }
-
-    .cs-stat-card-caption {
-        color: var(--cs-color-text-muted);
-        font-size: var(--cs-text-body);
-    }
+    .cs-stat-card-label { font-size: .75rem; color: var(--cs-color-text-muted); }
+    .cs-stat-card-value { grid-column: 1 / -1; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--cs-color-text-primary); }
+    .cs-stat-card-caption { font-size: .75rem; color: var(--cs-color-text-muted); }
+    .cs-dashboard-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; }
+    .cs-occupancy-group { border-top: 1px solid var(--cs-color-border); }
+    .cs-occupancy-group summary { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; font-weight: 600; cursor: pointer; }
+    .cs-occupancy-group summary small, .cs-occupancy th small { font-weight: 400; color: var(--cs-color-text-muted); }
+    .cs-occupancy-group summary svg { margin-inline-start: auto; }
+    .cs-occupancy-group[open] summary svg { transform: rotate(180deg); }
+    .cs-occupancy-scroll { position: relative; overflow: auto; max-height: 32rem; }
+    .cs-occupancy { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .8125rem; }
+    .cs-occupancy :is(th, td) { min-width: 7rem; border-block-end: 1px solid var(--cs-color-border); border-inline-end: 1px solid var(--cs-color-border); padding: .45rem .65rem; text-align: center; }
+    .cs-occupancy th { background: var(--cs-color-surface-muted); }
+    .cs-occupancy thead th { position: sticky; top: 0; z-index: 2; }
+    .cs-occupancy tr th:first-child { position: sticky; left: 0; min-width: 4rem; }
+    .cs-occupancy thead th:first-child { z-index: 3; }
+    .cs-occupancy th small, .cs-occupancy td span { display: block; }
+    .cs-occupancy td.scheduled { background: var(--cs-color-success-soft); color: var(--cs-color-success); }
 
     /* Chip ikon berwarna lembut; warna mengikuti data-status / data-tone (default teal) */
     .cs-icon-chip {
@@ -1321,11 +1358,8 @@
         color: var(--cs-tone, var(--cs-color-primary));
     }
 
-    .cs-stat-card .cs-icon-chip {
-        position: absolute;
-        top: var(--cs-space-5);
-        right: var(--cs-space-5);
-    }
+    .cs-stat-card .cs-icon-chip { width: 2rem; height: 2rem; border-radius: .5rem; }
+    .cs-stat-card .cs-icon-chip svg.cs-icon { width: 1rem; height: 1rem; }
 
     .cs-icon-chip svg {
         width: 1.25rem;
@@ -1369,8 +1403,8 @@
         display: grid;
         place-items: center;
         aspect-ratio: 16 / 9;
-        background: linear-gradient(135deg, #e6edf5, #d9e3ee);
-        color: #4d6a87;
+        background: linear-gradient(135deg, var(--cs-color-surface-muted), var(--cs-color-primary-soft));
+        color: var(--cs-color-text-secondary);
         text-align: center;
     }
 
@@ -1578,7 +1612,7 @@
     }
 
     .cs-calendar-day[data-today='true'] .cs-calendar-date time {
-        color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
     }
 
     .cs-calendar-empty {
@@ -1606,7 +1640,7 @@
     }
 
     [data-type='booking'] {
-        --cs-event-color: var(--cs-color-primary);
+        --cs-event-color: var(--cs-color-accent-text);
         --cs-event-soft: var(--cs-color-primary-soft);
     }
 
@@ -1827,7 +1861,7 @@
 
     .cs-timeline-step[data-state='current'] .cs-timeline-marker {
         border-color: var(--cs-color-primary);
-        color: var(--cs-color-primary);
+        color: var(--cs-color-accent-text);
     }
 
     .cs-timeline-step[data-state='failed'] .cs-timeline-marker {
@@ -1977,7 +2011,6 @@
     .cs-sidebar,
     .cs-topbar,
     .cs-drawer-overlay,
-    .cs-app-footer,
     .cs-breadcrumb,
     .cs-skip-link,
     .cs-no-print {
@@ -2119,7 +2152,7 @@
     }
 
     [data-status='completed' i] {
-        --cs-tone: var(--cs-color-primary);
+        --cs-tone: var(--cs-color-accent-text);
         --cs-tone-soft: var(--cs-color-primary-soft);
         --cs-tone-solid: var(--cs-color-primary);
     }
@@ -2168,7 +2201,7 @@
     background: linear-gradient(
         90deg,
         var(--cs-color-surface-muted, #eef2f7) 25%,
-        #f8fafc 50%,
+        var(--cs-color-surface) 50%,
         var(--cs-color-surface-muted, #eef2f7) 75%
     );
     background-size: 200% 100%;
@@ -2274,3 +2307,87 @@
     animation-timing-function: ease-in-out;
 }
 
+
+/* Kalender ruang dan kontrol sidebar */
+.room-calendar { border: 1px solid var(--cs-color-border); border-radius: .85rem; background: var(--cs-color-surface); overflow: hidden; }
+.room-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.25rem; }
+.room-calendar-scroll { overflow-x: auto; }
+.room-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); min-width: 36rem; }
+.room-weekday { padding: .7rem .25rem; text-align: center; background: var(--cs-color-background); text-transform: uppercase; font-size: .75rem; color: var(--cs-color-text-secondary); }
+.room-day { min-height: 6.4rem; padding: .4rem; border-top: 1px solid var(--cs-color-border); border-left: 1px solid var(--cs-color-border); }
+.room-day.outside { background: var(--cs-color-background); color: var(--cs-color-text-muted); }
+.room-date { display: grid; place-items: center; margin-left: auto; width: 1.7rem; height: 1.7rem; font-size: .82rem; border-radius: 50%; }
+.room-date[data-selected=true] { color: white; background: var(--cs-color-primary); }
+.room-date[aria-current=date] { outline: 1px solid #465fff; }
+.room-event { display: block; margin-top: .35rem; border-left: 3px solid #465fff; background: var(--cs-color-primary-soft); padding: .35rem; border-radius: .3rem; font-size: .73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-event[data-type=booking] { border-color: #128465; background: var(--cs-color-success-soft); }
+#day-slots { scroll-margin-top: 5rem; }
+.room-slots { display: grid; grid-template-columns: repeat(auto-fill,minmax(6rem,1fr)); gap: .5rem; }
+.room-slot { user-select: none; overflow-wrap: anywhere; display: grid; text-align: left; padding: .55rem; border: 1px solid var(--cs-color-border-strong); border-radius: .5rem; font-size: .8rem; }
+.room-slot:disabled { background: var(--cs-color-surface-muted); color: var(--cs-color-text-muted); }
+.room-slot:enabled:hover,.room-slot.picked { border-color: #465fff; background: var(--cs-color-primary-soft); }
+.room-slot-photo { width: 12rem; max-height: 9rem; object-fit: cover; border-radius: .5rem; }
+.room-slot-dialog { margin: auto; width: min(26rem,92vw); border-radius: 1rem; padding: 1.5rem; background: var(--cs-color-surface); }
+.room-slot-dialog::backdrop { background: rgb(16 24 40 / .48); }
+
+.cs-profile-menu { position: relative; }
+.cs-profile-menu summary { display: flex; align-items: center; gap: .65rem; cursor: pointer; list-style: none; border-radius: .5rem; }
+.cs-profile-menu summary::-webkit-details-marker { display: none; }
+.cs-profile-panel { position: absolute; right: 0; top: calc(100% + .75rem); width: min(16rem,88vw); display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--cs-color-border); border-radius: .75rem; background: var(--cs-color-surface); box-shadow: 0 8px 24px rgb(16 24 40 / .12); }
+
+.access-workspace { display: grid; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem; }
+@media (min-width: 64rem) { .access-workspace { grid-template-columns: minmax(17rem, 1fr) minmax(0, 2fr); } }
+.access-directory, .access-editor { min-width: 0; overflow: hidden; }
+.access-heading, .access-tabs { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--cs-color-border); font-weight: 600; }
+.access-heading svg { color: var(--cs-color-primary); }
+.access-role, .access-body { padding: 1.25rem; }
+.access-directory nav { padding: 0 .75rem .75rem; }
+.access-module { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; padding: .75rem; border-radius: .5rem; font-size: .875rem; }
+.access-module:hover, .access-module[aria-current], .access-tabs a[aria-current] { color: var(--cs-color-accent-text); background: var(--cs-color-primary-soft); }
+.access-status { padding: .15rem .4rem; border-radius: .35rem; font-size: .7rem; color: var(--cs-color-text-secondary); background: var(--cs-color-surface-muted); }
+.access-status[data-on="1"] { color: var(--cs-color-success); background: var(--cs-color-success-soft); }
+.access-tabs { padding-block: .6rem; }
+.access-tabs a { border-radius: .45rem; padding: .5rem .85rem; font-size: .875rem; }
+.access-preview { width: 100%; height: clamp(22rem, 55vh, 40rem); background: var(--cs-color-surface); border: 1px solid var(--cs-color-border); border-radius: .55rem; }
+.access-permission, .access-empty { padding: 1.25rem; background: var(--cs-color-background); border: 1px solid var(--cs-color-border); border-radius: .65rem; }
+.access-permission { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.access-permission small { display: block; margin-top: .3rem; }
+.access-permission input { width: 1.25rem; height: 1.25rem; accent-color: var(--cs-color-primary); }
+
+.cs-login-document { scrollbar-gutter: stable; }
+.cs-login-document .swal2-container { transition: none; }
+
+.cs-dashboard-header .cs-page-title { font-size: 1.25rem; line-height: 1.5; }
+.cs-dashboard-header .cs-breadcrumb,
+.cs-dashboard-header .cs-breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    line-height: 1.25rem;
+}
+.cs-dashboard-header .cs-breadcrumb .cs-icon { width: 1rem; height: 1rem; }
+@media screen and (min-width: 64rem) {
+    .cs-content:has(> .cs-dashboard-header) { padding-inline: 2rem; }
+}
+.cs-topbar { min-height: 74px; background: color-mix(in srgb, var(--cs-color-surface) 95%, transparent); backdrop-filter: blur(12px); }
+.cs-nav-search { border-radius: .75rem; }
+.cs-navbar-tools { display: flex; align-items: center; gap: .25rem; margin-inline-start: auto; }
+.cs-topbar .cs-navbar-tools svg { width: 1.125rem; height: 1.125rem; }
+.cs-topbar .cs-account-menu summary { gap: .5rem; }
+.cs-account-menu .cs-avatar { width: 2rem; height: 2rem; font-size: .75rem; background: #edf2ff; color: #375bdb; }
+.dark .cs-account-menu .cs-avatar { background: #233153; color: #b3c7ff; }
+.cs-account-menu .cs-user-name { font-size: .875rem; font-weight: 600; }
+.cs-account-menu .cs-user-role { margin-top: .125rem; font-size: .6875rem; line-height: 1.25; }
+.cs-topbar .cs-account-menu .profile-chevron { width: .875rem; height: .875rem; }
+.cs-navbar-tools .cs-nav-control, .cs-navbar-tools .cs-theme-toggle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; color: var(--cs-color-text-secondary); font-size: .8rem; font-weight: 600; }
+.cs-navbar-tools summary:hover, .cs-navbar-tools summary[aria-current], .cs-language-option:hover, .cs-notice-item:hover { background: var(--cs-color-surface-muted); }
+.cs-language-menu .cs-profile-panel { width: 11rem; padding: .4rem; gap: .15rem; }
+.cs-language-option { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: .5rem; border-radius: .4rem; cursor: pointer; }
+.cs-notice-item { display: grid; padding: .5rem; border-radius: .4rem; }
+.cs-notice-item span { font-size: .85rem; color: var(--cs-color-text-secondary); }
+@media (max-width: 40rem) {
+    .cs-topbar { gap: .25rem; padding-inline: .5rem; }
+    .cs-notices { position: static; }
+    .cs-notices .cs-profile-panel { top: 100%; right: .5rem; width: min(20rem, calc(100vw - 1rem)); }
+}

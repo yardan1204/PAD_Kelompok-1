@@ -381,10 +381,11 @@
         var drawer = document.querySelector('[data-drawer]');
         var openButton = document.querySelector('[data-drawer-open]');
         var overlay = document.querySelector('[data-drawer-overlay]');
-        if (!drawer || !openButton || !overlay) {
+        if (!drawer || !openButton || !overlay || drawer.dataset.ready) {
             return;
         }
 
+        drawer.dataset.ready = 'true';
         var desktop = window.matchMedia('(min-width: 64rem)');
         var focusable = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -557,7 +558,7 @@
 
     // SPA-Like Navigation with Contextual Skeleton Transitions
     function initSpaNavigation() {
-        if (window.__csSpaInit) {
+        if (window.__csSpaInit || !document.querySelector('.cs-shell')) {
             return;
         }
         window.__csSpaInit = true;
@@ -704,6 +705,7 @@
         }
 
         function reinitializeUi() {
+            initRoomCalendar();
             initSubmitLoading();
             initPhotoPreview();
             initConfirm();
@@ -750,12 +752,8 @@
 
             // Tutup drawer ponsel bila sedang terbuka
             var sidebar = document.getElementById('cs-sidebar');
-            var overlay = document.querySelector('[data-drawer-overlay]');
-            if (sidebar && sidebar.classList.contains('is-open')) {
-                sidebar.classList.remove('is-open');
-                if (overlay) {
-                    overlay.hidden = true;
-                }
+            if (sidebar?.dataset.open === 'true') {
+                sidebar.querySelector('[data-drawer-close]').click();
             }
 
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -788,26 +786,28 @@
                 }
 
                 var newMain = doc.getElementById('main-content');
-                if (!newMain) {
+                if (!newMain || !doc.querySelector('.cs-shell') || newMain.querySelector('[data-qr-scanner], canvas[data-qr-path]')) {
                     window.location.href = url;
                     return;
                 }
 
                 var applyContent = function () {
                     mainContent.innerHTML = newMain.innerHTML;
+                    const nav = doc.querySelector('#cs-sidebar nav');
+                    if (nav) document.querySelector('#cs-sidebar nav').replaceChildren(...nav.childNodes);
+                    reinitializeUi();
                 };
 
                 if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     var transition = document.startViewTransition(applyContent);
                     transition.finished.finally(function () {
-                        mainContent.focus();
+                        mainContent.focus({ preventScroll: true });
                     });
                 } else {
                     applyContent();
-                    mainContent.focus();
+                    mainContent.focus({ preventScroll: true });
                 }
 
-                reinitializeUi();
             })
             .catch(function (err) {
                 if (err.name === 'AbortError') {
@@ -845,6 +845,7 @@
                 return;
             }
 
+            if (targetUrl.hash === '#day-slots') return;
             if (targetUrl.origin !== currentUrl.origin) {
                 return;
             }
@@ -866,7 +867,112 @@
         });
     }
 
+    function initRoomCalendar() {
+        const picker = document.querySelector('[data-calendar-mode]');
+        if (!picker || picker.dataset.ready) return;
+        picker.dataset.ready = 'true';
+        picker.addEventListener('change', () => picker.form.requestSubmit());
+
+        const grid = document.querySelector('[data-room-slots]');
+        const dialog = document.querySelector('#slot-confirm');
+        if (!grid || !dialog) return;
+        const slots = Array.from(grid.querySelectorAll('[data-start]'));
+        const form = dialog.querySelector('form');
+        let anchor = null;
+
+        function selectRange(first, last) {
+            const start = Math.min(first, last);
+            const end = Math.max(first, last);
+            const range = slots.slice(start, end + 1);
+            if (range.some(slot => slot.disabled)) return false;
+            slots.forEach((slot, index) => slot.classList.toggle('picked', index >= start && index <= end));
+            return true;
+        }
+
+        function confirmRange(first, last) {
+            if (!selectRange(first, last)) return;
+            const start = Math.min(first, last);
+            const end = Math.max(first, last);
+            const from = slots[start].dataset.start;
+            form.elements.start_time.value = from;
+            dialog.querySelector('[data-start-label]').textContent = from.slice(11);
+            const times = form.elements.end_time;
+            times.replaceChildren();
+            for (let i = start; i < slots.length && !slots[i].disabled; i++) {
+                const until = slots[i].dataset.end;
+                times.add(new Option(until.slice(11) + (until.slice(0,10) !== from.slice(0,10) ? ' (+1 hari)' : ''), until, false, i === end));
+            }
+            dialog.showModal();
+        }
+
+        grid.addEventListener('pointerdown', e => {
+            const slot = e.target.closest('button:enabled');
+            if (slot && e.button === 0) anchor = slots.indexOf(slot);
+        });
+        grid.addEventListener('pointerover', e => {
+            const slot = e.target.closest('button');
+            if (anchor !== null && e.buttons === 1 && slot) selectRange(anchor, slots.indexOf(slot));
+        });
+        grid.addEventListener('pointerup', e => {
+            const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest('button:enabled');
+            const last = slots.indexOf(slot);
+            if (anchor !== null && last >= 0) confirmRange(anchor, last);
+            anchor = null;
+        });
+        grid.addEventListener('pointercancel', () => { anchor = null; });
+        grid.addEventListener('click', e => {
+            const slot = e.target.closest('button:enabled');
+            if (slot && e.detail === 0) confirmRange(slots.indexOf(slot), slots.indexOf(slot));
+        });
+        dialog.querySelector('[data-cancel-slot]').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => slots.forEach(slot => slot.classList.remove('picked')));
+    }
+
+    function initTheme() {
+        const toggle = document.querySelector('[data-theme-toggle]');
+        if (!toggle) return;
+        const root = document.documentElement;
+        toggle.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+        toggle.addEventListener('click', () => {
+            const dark = root.classList.toggle('dark');
+            toggle.setAttribute('aria-pressed', String(dark));
+            try { localStorage.setItem('campus-space-theme', dark ? 'dark' : 'light'); } catch {}
+        });
+    }
+
     function init() {
+        const passwordToggle = document.querySelector('[data-password-toggle]');
+        if (passwordToggle) {
+            const password = document.getElementById(passwordToggle.getAttribute('aria-controls'));
+            passwordToggle.hidden = false;
+            passwordToggle.addEventListener('click', () => {
+                const show = password.type === 'password';
+                password.type = show ? 'text' : 'password';
+                passwordToggle.setAttribute('aria-pressed', String(show));
+            });
+        }
+        document.querySelectorAll('.cs-profile-menu').forEach(profile => {
+            document.addEventListener('click', event => {
+                if (!profile.contains(event.target)) profile.open = false;
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && profile.open) {
+                    profile.open = false;
+                    profile.querySelector('summary').focus();
+                }
+            });
+        });
+        initTheme();
+        initRoomCalendar();
+        var sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function () {
+                var collapsed = sidebarToggle.closest('.cs-shell').classList.toggle('is-collapsed');
+                sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+                sidebarToggle.title = collapsed ? 'Perluas sidebar' : 'Perkecil sidebar';
+                sidebarToggle.setAttribute('aria-label', sidebarToggle.title);
+            });
+        }
         initNetworkAwareSkeleton();
         initSpaNavigation();
         initSubmitLoading();

@@ -8,7 +8,7 @@
     <div role="status" class="cs-alert cs-alert-success" data-dismissible>
         <x-icon name="check-circle" class="cs-alert-icon h-5 w-5" />
         <p>{{ session('success') }}</p>
-        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan">&times;</button>
+        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan"><x-icon name="close" /></button>
     </div>
 @endif
 
@@ -16,11 +16,11 @@
     <div role="alert" class="cs-alert cs-alert-danger" data-dismissible>
         <x-icon name="alert" class="cs-alert-icon h-5 w-5" />
         <p>{{ session('error') }}</p>
-        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan">&times;</button>
+        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan"><x-icon name="close" /></button>
     </div>
 @endif
 
-@if ($errors->any())
+@if ($errors->any() && ! ($hideValidationSummary ?? false))
     @php
         // Halaman yang menampilkan @error di bawah field mendeklarasikan nama field-nya lewat
         // @section('inline_error_fields', 'field_a,field_b'). Pesan field tersebut tidak diulang
@@ -44,6 +44,6 @@
                 </ul>
             @endif
         </div>
-        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan">&times;</button>
+        <button type="button" class="cs-alert-dismiss" data-dismiss hidden aria-label="Tutup pesan"><x-icon name="close" /></button>
     </div>
 @endif

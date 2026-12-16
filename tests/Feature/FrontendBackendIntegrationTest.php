@@ -20,9 +20,9 @@ use Illuminate\Testing\TestResponse;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
-class FrontendBackendIntegrationTest extends TestCase
+class FrontendBackendIntegrationTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 

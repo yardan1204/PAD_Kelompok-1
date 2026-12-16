@@ -77,6 +77,22 @@ class CalendarService
         ];
     }
 
+    public function calendarDays(CarbonInterface $start, CarbonInterface $end, ?int $roomId): Collection
+    {
+        $events = $this->events($start, $end, $roomId);
+        $days = collect();
+        for ($day = $start->copy(); $day->lte($end); $day->addDay()) {
+            $next = $day->copy()->addDay();
+            $days->put($day->toDateString(), [
+                'date' => $day->copy(),
+                'is_today' => $day->isToday(),
+                'events' => $events->filter(fn ($e) => $e['start']->lt($next) && $e['end']->gt($day))->values(),
+            ]);
+        }
+
+        return $days;
+    }
+
     /**
      * @return Collection<int, array<string, mixed>> diurutkan dari waktu mulai
      */

@@ -85,7 +85,13 @@ class BookingController extends Controller
         // ?room_id=.. dari detail ruang: ruang langsung terpilih bila ada & tidak maintenance.
         $selected = $rooms->firstWhere('id', $request->integer('room_id'));
 
+        $times = $request->validate([
+            'start_time' => 'nullable|date_format:Y-m-d\\TH:i',
+            'end_time' => 'nullable|date_format:Y-m-d\\TH:i|after:start_time',
+        ]);
+
         return view('bookings.create', [
+            'times' => $times,
             'rooms' => $rooms,
             'selectedRoomId' => $selected && $selected->getStatus() !== 'maintenance' ? $selected->id : null,
         ]);

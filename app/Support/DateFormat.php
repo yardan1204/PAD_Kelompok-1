@@ -13,13 +13,13 @@ final class DateFormat
     /** 8 Nov 2026 */
     public static function date(?CarbonInterface $at): string
     {
-        return $at ? $at->locale('id')->isoFormat('D MMM YYYY') : '—';
+        return $at ? $at->locale(session('interface_locale', 'id'))->isoFormat('D MMM YYYY') : '—';
     }
 
     /** Minggu, 8 Nov 2026 */
     public static function longDate(?CarbonInterface $at): string
     {
-        return $at ? $at->locale('id')->isoFormat('dddd, D MMM YYYY') : '—';
+        return $at ? $at->locale(session('interface_locale', 'id'))->isoFormat('dddd, D MMM YYYY') : '—';
     }
 
     /** 10.36 */
@@ -38,7 +38,7 @@ final class DateFormat
     public static function range(CarbonInterface $start, CarbonInterface $end): string
     {
         if ($start->isSameDay($end)) {
-            return $start->locale('id')->isoFormat('ddd, D MMM YYYY') . ' · '
+            return $start->locale(session('interface_locale', 'id'))->isoFormat('ddd, D MMM YYYY') . ' · '
                 . $start->format('H.i') . '–' . $end->format('H.i T');
         }
 
@@ -48,13 +48,13 @@ final class DateFormat
     /** Minggu */
     public static function dayName(CarbonInterface $at): string
     {
-        return $at->locale('id')->isoFormat('dddd');
+        return $at->locale(session('interface_locale', 'id'))->isoFormat('dddd');
     }
 
     /** Nov 2026 */
     public static function monthYear(CarbonInterface $at): string
     {
-        return $at->locale('id')->isoFormat('MMM YYYY');
+        return $at->locale(session('interface_locale', 'id'))->isoFormat('MMM YYYY');
     }
 
     /** Nilai untuk <input type="datetime-local">: 2026-11-08T10:36 */
@@ -75,6 +75,6 @@ final class DateFormat
     /** 02 Nov – 08 Nov 2026 */
     public static function weekRange(CarbonInterface $start, CarbonInterface $end): string
     {
-        return $start->locale('id')->isoFormat('DD MMM') . ' – ' . $end->locale('id')->isoFormat('DD MMM YYYY');
+        return $start->locale(session('interface_locale', 'id'))->isoFormat('DD MMM') . ' – ' . $end->locale(session('interface_locale', 'id'))->isoFormat('DD MMM YYYY');
     }
 }

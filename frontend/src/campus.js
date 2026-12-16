@@ -1,0 +1,137 @@
+import { publishedRoomSchedule } from './publishedRoomSchedule.js'
+
+export const roomTypeLabels = {
+  Laboratorium: "Computer Lab",
+  "Ruang kelas": "Class Lab",
+  Studio: "Studio",
+  Workshop: "Workshop",
+};
+
+export const buildingLabel = (name) => name.replace(/\s*\([^()]*\)\s*$/, "");
+
+export function roomTypeLabel(type) {
+  return Object.hasOwn(roomTypeLabels, type) ? roomTypeLabels[type] : type;
+}
+
+// [id, name, public code, building, floor, type, capacity, computers]
+const roomRows = [
+  ["TULT-0805", "R1", "TULT-0805", "tult", 8, "Laboratorium", 48, 48],
+  ["TULT-0807", "R2", "TULT-0807", "tult", 8, "Laboratorium", 48, 48],
+  ["TULT-0819", "R3", "TULT-0819", "tult", 8, "Ruang kelas", 50, 0],
+  ["TULT-0906", "R5", "TULT-0906", "tult", 9, "Laboratorium", 48, 48],
+  ["TULT-0912", "R6", "TULT-0912", "tult", 9, "Ruang kelas", 48, 0],
+  ["TULT-0913", "R7", "TULT-0913", "tult", 9, "Laboratorium", 48, 48],
+  ["KU2.02.04", "C1", "KU2.02.04", "ku2", 2, "Ruang kelas", 80, 0],
+  ["KU2.02.10", "L3", "KU2.02.10", "ku2", 2, "Ruang kelas", 48, 0],
+  ["KU2.02.09", "L4", "KU2.02.09", "ku2", 2, "Laboratorium", 48, 45],
+  ["KU2.02.06", "L5", "KU2.02.06", "ku2", 2, "Laboratorium", 56, 50],
+  ["KU2.02.12", "L6", "KU2.02.12", "ku2", 2, "Laboratorium", 48, 48],
+  ["KU2.02.01", "L8", "KU2.02.01", "ku2", 2, "Ruang kelas", 56, 0],
+  ["TULT-ELOG", "E-Log", "E-Log", "tult", "", "Laboratorium", 27, 9],
+  ["MANUF-M1", "M1", "M1", "manuf", "", "Laboratorium", 51, 51],
+  ["MANUF-WAREHOUSE", "Warehouse", "Warehouse", "manuf", "", "Laboratorium", 48, 48],
+  ["TULT-0820", "Studio", "TULT-0820", "tult", 8, "Studio", null, 0],
+  ["KU2-APKE", "APK&E", "APK&E", "ku2", "", "Workshop", 30, 0],
+];
+
+export const rooms = roomRows.map(
+  ([id, name, code, buildingId, floor, type, capacity, computers]) => ({
+    id, name, code, buildingId, floor, type, capacity,
+    status: "available",
+    facilities: computers ? ["Komputer"] : [],
+    facilityCounts: computers ? { Komputer: computers } : {},
+  }),
+);
+
+export const campusZone = 'Asia/Jakarta'
+
+const dateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: campusZone, year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
+export function dateKey(now = new Date()) {
+  return dateKeyFormatter.format(now)
+}
+
+export function addDays(date, offset) {
+  const value = new Date(`${date}T00:00:00Z`)
+  value.setUTCDate(value.getUTCDate() + offset)
+  return value.toISOString().slice(0, 10)
+}
+
+export function displayDate(date, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
+  return new Intl.DateTimeFormat('id-ID', { ...options, timeZone: campusZone })
+    .format(new Date(`${date}T00:00:00+07:00`))
+}
+
+export function isSunday(date) {
+  return new Date(date + "T00:00:00Z").getUTCDay() === 0;
+}
+
+export function startOfWeek(date) {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay()
+  return addDays(date, -((day + 6) % 7))
+}
+
+function publishedEvents(date, holidays) {
+  return (publishedRoomSchedule[date] ?? [])
+    .filter(([, , , title]) => (title.toUpperCase() === 'LIBUR') === holidays)
+    .map(([roomId, start, end, title]) => ({
+      id: 'class-' + date + '-' + roomId + '-' + start, roomId, date, start, end, title,
+    }))
+}
+
+export function roomClosures(date) {
+  return publishedEvents(date, true)
+}
+
+export function hasRecurringSchedule(roomId) {
+  return Object.values(publishedRoomSchedule).some(rows => rows.some(([id]) => id === roomId))
+}
+
+export function schedulesForDay(date, changes = [], includeCancelled = false) {
+  const published = publishedEvents(date, false)
+  const overridden = new Set(changes.map(item => item.id))
+  return [...published.filter(item => !overridden.has(item.id)), ...changes.filter(item => item.date === date)]
+    .filter(item => includeCancelled || !['cancelled', 'deleted'].includes(item.state))
+    .filter(item => item.state !== 'deleted')
+    .sort((a, b) => a.start.localeCompare(b.start))
+}
+
+export function withinCheckInWindow(booking, now = Date.now()) {
+  const start = Date.parse(booking.date + "T" + booking.start + ":00+07:00");
+  return Math.abs(now - start) <= 15 * 60000;
+}
+
+export const statusLabels = {
+  pending: 'Menunggu',
+  revision: 'Perlu revisi',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+  cancelled: 'Dibatalkan',
+  checked_in: 'Sedang digunakan',
+  completed: 'Selesai',
+}
+
+export function checkBooking(booking, room, bookings, now = new Date(), changes = []) {
+  if (!room || room.status !== 'available') return 'Ruangan sedang tidak dapat dipinjam.'
+  if (!booking.title.trim()) return 'Isi nama kegiatan.'
+  if (!booking.date || !booking.start || !booking.end) return 'Isi tanggal dan kedua jam.'
+  if (booking.start >= booking.end) return 'Jam selesai harus setelah jam mulai.'
+  if (new Date(`${booking.date}T${booking.start}:00+07:00`) <= now) {
+    return 'Pilih waktu mulai setelah waktu saat ini (WIB).'
+  }
+  if (!Number.isInteger(booking.participants) || booking.participants < 1 || (room.capacity != null && booking.participants > room.capacity)) {
+    if (room.capacity == null) return "Jumlah peserta minimal 1 orang."
+    return `Jumlah peserta harus antara 1 dan ${room.capacity}.`
+  }
+
+  const overlaps = (event) => event.roomId === room.id && event.date === booking.date
+    && event.start < booking.end && booking.start < event.end
+  if (roomClosures(booking.date).some(overlaps)) return 'Ruangan tutup pada waktu tersebut.'
+  if (schedulesForDay(booking.date, changes).some(overlaps)) return 'Jam tersebut berbenturan dengan jadwal kuliah.'
+  if (bookings.some((item) => item.id !== booking.id && ['approved', 'pending', 'checked_in'].includes(item.status) && overlaps(item))) {
+    return 'Jam tersebut berbenturan dengan peminjaman lain.'
+  }
+  return ''
+}

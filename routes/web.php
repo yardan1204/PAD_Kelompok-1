@@ -1,14 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\AcademicUnitController;
+use App\Http\Controllers\Admin\FacultyController;
+use App\Http\Controllers\Admin\ProgramStudyController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BuildingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KampuskuController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScheduleController;
@@ -42,11 +44,18 @@ Route::middleware('guest')->group(function () {
 
 // Semua halaman aplikasi wajib login (akun aktif). Aksi tulis dibatasi role
 // (middleware `role`) dan dicek ulang oleh Policy di FormRequest.
-Route::middleware(['auth', 'active'])->group(function () {
-    Route::post('/logout', [
+Route::post('/language/{locale}', function (string $locale) {
+    session(['interface_locale' => $locale]);
+
+    return back();
+})->whereIn('locale', ['id', 'en'])->middleware('auth')->name('language.update');
+
+Route::post('/logout', [
         LoginController::class,
         'destroy',
-    ])->name('logout');
+    ])->middleware('auth')->name('logout');
+
+Route::middleware(['auth', 'active', \App\Http\Middleware\CheckModuleAccess::class])->group(function () {
 
     // ==========================================
     // 1. HALAMAN UTAMA (LANDING / HOME)
@@ -64,7 +73,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     ])->name('rooms.index');
 
     Route::middleware('role:lab_head,admin')->group(function () {
-        // "Ruangan & Foto": tabel data master untuk pengelola (rooms.index = Jelajahi Ruangan)
+        Route::resource('buildings', BuildingController::class)->except(['create', 'show']);
+
+        // Manajemen Ruangan untuk pengelola (rooms.index = Jelajahi Ruangan).
         Route::get('/rooms/manage', [
             RoomController::class,
             'manage',
@@ -107,31 +118,6 @@ Route::middleware(['auth', 'active'])->group(function () {
             'destroy',
         ])->name('rooms.destroy');
 
-        // Fasilitas per ruang (C4)
-        Route::get('/rooms/{room}/facilities', [
-            FacilityController::class,
-            'index',
-        ])->name('rooms.facilities.index');
-
-        Route::post('/rooms/{room}/facilities', [
-            FacilityController::class,
-            'store',
-        ])->name('rooms.facilities.store');
-
-        Route::get('/facilities/{facility}/edit', [
-            FacilityController::class,
-            'edit',
-        ])->name('facilities.edit');
-
-        Route::put('/facilities/{facility}', [
-            FacilityController::class,
-            'update',
-        ])->name('facilities.update');
-
-        Route::delete('/facilities/{facility}', [
-            FacilityController::class,
-            'destroy',
-        ])->name('facilities.destroy');
     });
 
     // Detail ruang (semua user login). Didaftarkan setelah /rooms/create, /rooms/manage, /rooms/qr-codes.
@@ -269,6 +255,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         'index',
     ])->name('scan.index');
 
+    Route::get('/kampusku', [KampuskuController::class, 'index'])->name('scan.kampusku.index');
+    Route::middleware('throttle:qr-scan')->group(function () {
+        Route::post('/kampusku/check-in', [KampuskuController::class, 'checkIn'])->name('scan.kampusku.in');
+        Route::post('/kampusku/checkout/{booking}', [KampuskuController::class, 'checkout'])->name('scan.kampusku.out');
+    });
+
     Route::middleware('throttle:qr-scan')->group(function () {
         Route::post('/scan', [
             ScanController::class,
@@ -291,6 +283,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // ==========================================
     // Dashboard per role (peminjam vs pengelola/admin/pimpinan).
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard/admin', DashboardController::class)->middleware('role:admin,lab_head,leader')->name('dashboard.admin');
+    Route::get('/dashboard/peminjam', DashboardController::class)->middleware('role:borrower')->name('dashboard.borrower');
+    Route::post('/profile/role', [\App\Http\Controllers\Admin\AccessController::class, 'switchRole'])->name('profile.role');
 
     // Laporan Utilisasi (HTML & JSON) khusus pengelola, admin, pimpinan.
     Route::get('/dashboard/utilization', [
@@ -299,15 +294,20 @@ Route::middleware(['auth', 'active'])->group(function () {
     ])->middleware('role:lab_head,admin,leader')->name('dashboard.utilization');
 
     // ==========================================
-    // 6. ADMIN: UNIT AKADEMIK & PENGGUNA (C5)
+    // 6. ADMIN: HAK AKSES & PENGGUNA (C5)
     // ==========================================
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/units', [AcademicUnitController::class, 'index'])->name('units.index');
-        Route::post('/units', [AcademicUnitController::class, 'store'])->name('units.store');
-        Route::get('/units/{unit}/edit', [AcademicUnitController::class, 'edit'])->name('units.edit');
-        Route::put('/units/{unit}', [AcademicUnitController::class, 'update'])->name('units.update');
-        Route::delete('/units/{unit}', [AcademicUnitController::class, 'destroy'])->name('units.destroy');
+        Route::controller(\App\Http\Controllers\Admin\AccessController::class)->group(function () {
+            Route::get('/rbac', 'index')->name('rbac.index');
+            Route::put('/rbac/users/{user}', 'assign')->name('rbac.assign');
+            Route::put('/rbac/modules/{role}', 'modules')->name('rbac.modules');
+        });
+        Route::resource('faculties', FacultyController::class)->except(['create', 'show']);
+        Route::scopeBindings()->controller(ProgramStudyController::class)->group(function () {
+            Route::post('/faculties/{faculty}/program-studies', 'store')->name('faculties.program-studies.store');
+            Route::delete('/faculties/{faculty}/program-studies/{programStudy}', 'destroy')->name('faculties.program-studies.destroy');
+        });
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');

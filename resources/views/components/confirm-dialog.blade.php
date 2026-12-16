@@ -32,14 +32,14 @@
             @if (strtoupper($method) !== 'POST')
                 @method($method)
             @endif
-            <h2 id="{{ $id }}-title" class="cs-dialog-title">{{ $title }}</h2>
+            <h2 id="{{ $id }}-title" class="cs-dialog-title">{{ __($title) }}</h2>
             @if ($slot->isNotEmpty())
                 <p class="text-ink-soft">{{ $slot }}</p>
             @endif
             @if ($reason)
                 <div>
                     <label for="{{ $id }}-reason" class="cs-form-label">
-                        {{ $reasonLabel }} <span class="cs-form-required" aria-hidden="true">*</span>
+                        {{ __($reasonLabel) }} <span class="cs-form-required" aria-hidden="true">*</span>
                     </label>
                     <textarea id="{{ $id }}-reason" name="{{ $reason }}" rows="3" required maxlength="{{ $reasonMax }}"
                               data-not-blank class="cs-form-control"></textarea>
@@ -47,17 +47,17 @@
                 </div>
             @endif
             <div class="cs-dialog-actions">
-                <button type="button" class="cs-btn cs-btn-ghost" data-dialog-close>Batal</button>
-                <button type="submit" class="cs-btn cs-btn-{{ $tone === 'danger' ? 'danger' : 'primary' }}">{{ $confirm }}</button>
+                <button type="button" class="cs-btn cs-btn-ghost" data-dialog-close>{{ __('Batal') }}</button>
+                <button type="submit" class="cs-btn cs-btn-{{ $tone === 'danger' ? 'danger' : 'primary' }}">{{ __($confirm) }}</button>
             </div>
         </form>
     @else
         <form method="dialog" class="cs-dialog-body">
-            <h2 id="{{ $id }}-title" class="cs-dialog-title">{{ $title }}</h2>
+            <h2 id="{{ $id }}-title" class="cs-dialog-title">{{ __($title) }}</h2>
             <p class="text-ink-soft" data-confirm-message></p>
             <div class="cs-dialog-actions">
-                <button type="submit" value="cancel" class="cs-btn cs-btn-ghost">Batal</button>
-                <button type="submit" value="confirm" class="cs-btn cs-btn-primary" data-confirm-accept>{{ $confirm }}</button>
+                <button type="submit" value="cancel" class="cs-btn cs-btn-ghost">{{ __('Batal') }}</button>
+                <button type="submit" value="confirm" class="cs-btn cs-btn-primary" data-confirm-accept>{{ __($confirm) }}</button>
             </div>
         </form>
     @endif

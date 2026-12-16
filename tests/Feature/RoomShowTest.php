@@ -26,7 +26,7 @@ class RoomShowTest extends TestCase
         ]);
         $room->facilities()->create(['name' => 'PC Komputer', 'quantity' => 48, 'status' => 'available']);
         $room->facilities()->create(['name' => 'Proyektor', 'quantity' => 1, 'status' => 'available']);
-        $user = User::factory()->create(['role' => User::ROLE_BORROWER]);
+        $user = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
 
         $make = fn (string $status, int $dayOffset, string $purpose) => Booking::create([
             'room_id' => $room->id, 'user_id' => $user->id, 'purpose' => $purpose, 'participant_count' => 5,
@@ -66,6 +66,7 @@ class RoomShowTest extends TestCase
             'academic_unit_id' => $unit->id, 'code' => 'TULT-0819', 'type' => 'classroom',
             'name' => 'R3', 'building' => 'TULT', 'capacity' => 50, 'status' => 'available',
         ]);
+        config(['access.superadmin_only' => false]);
         $this->actingAs(User::factory()->create(['role' => User::ROLE_LEADER]));
 
         $this->get(route('rooms.show', $room))->assertOk()->assertViewHas('computerCount', 0)->assertSee('Nonkomputer')

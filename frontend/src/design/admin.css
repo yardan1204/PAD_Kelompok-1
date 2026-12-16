@@ -1,0 +1,592 @@
+/* Compact application shell shared across operational and management views. */
+.cs-shell,
+.mg-preview-body {
+  --line: color-mix(
+    in srgb,
+    var(--cs-color-border) 58%,
+    var(--cs-color-surface)
+  );
+  --muted: var(--cs-color-text-muted);
+  --ink: var(--cs-color-text-primary);
+  --panel: var(--cs-color-surface);
+  --wash: var(--cs-color-background);
+  --accent: var(--cs-color-accent-text);
+  --cs-sidebar-width: 17rem;
+  --cs-radius-xl: 0.75rem;
+  --cs-text-table: 0.8125rem;
+}
+.cs-sidebar {
+  padding: 1.125rem 1rem;
+  scrollbar-width: thin;
+}
+.cs-sidebar-brand {
+  margin: 0;
+  gap: 0.65rem;
+}
+.cs-sidebar-brand-name {
+  font-weight: 650;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+.cs-sidebar .cs-logo {
+  height: 2.35rem;
+  width: 2.35rem;
+  border-radius: 0.7rem;
+  font-size: 1.25rem;
+}
+.cs-sidebar .cs-logo::after {
+  height: 6px;
+  width: 6px;
+}
+.cs-sidebar nav {
+  margin-top: 1.7rem;
+}
+.cs-sidebar-group + .cs-sidebar-group {
+  margin-top: 1.4rem;
+}
+.cs-sidebar-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.cs-sidebar-heading[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.cs-sidebar-list[hidden] {
+  display: none;
+}
+.cs-sidebar-list {
+  gap: 0.125rem;
+}
+.cs-sidebar-link {
+  height: 2.5rem;
+  font-weight: 450;
+}
+.cs-sidebar-link svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.8;
+}
+.cs-sidebar-link[aria-current] {
+  font-weight: 500;
+}
+.cs-nav-search {
+  box-shadow: var(--cs-shadow-xs);
+}
+.search-key {
+  flex: none;
+  color: var(--muted);
+  border: 1px solid var(--cs-color-border);
+  border-radius: 0.4rem;
+  font-size: 0.75rem;
+  background: var(--wash);
+  padding: 0.1rem 0.45rem;
+}
+.cs-nav-control {
+  position: relative;
+}
+.notification-count {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  font-size: 0.625rem;
+  border-radius: 1rem;
+  background: #ef4444;
+  color: white;
+}
+.cs-notices .cs-profile-panel {
+  width: min(20rem, calc(100vw - 1rem));
+  padding: 1rem;
+  gap: 0.7rem;
+}
+.cs-notice-item {
+  overflow-wrap: anywhere;
+}
+.page-heading {
+  margin-bottom: 1.4rem;
+}
+.page-heading .cs-page-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.page-heading .cs-breadcrumb,
+.page-heading .cs-breadcrumb li {
+  font-size: 0.875rem;
+  gap: 0.375rem;
+}
+.page-heading .cs-breadcrumb svg {
+  width: 1rem;
+  height: 1rem;
+}
+.page-heading .cs-heading-row + .cs-heading-row {
+  margin-top: 0.8rem;
+}
+.page-heading .cs-page-description {
+  font-size: 0.8125rem;
+}
+.page-heading .cs-page-actions {
+  margin-left: auto;
+}
+.cs-content :is(.cs-card, .cs-room-card, .cs-stat-card) {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+  border-radius: 0.75rem;
+  min-width: 0;
+}
+.cs-content .cs-btn,
+.cs-profile-panel .cs-btn {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  gap: 0.4rem;
+  box-shadow: var(--cs-shadow-xs);
+}
+.cs-content .cs-btn-secondary {
+  border-color: var(--cs-color-border-strong);
+  color: var(--cs-color-text-body);
+}
+.cs-content .cs-btn-sm {
+  min-height: 1.875rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+}
+.cs-content .cs-form-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cs-color-text-body);
+}
+.cs-content .cs-form-control {
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  box-shadow: var(--cs-shadow-xs);
+  font-weight: 400;
+  font-size: 0.855rem;
+  border-radius: 0.5rem;
+}
+.cs-content .cs-form-control:focus,
+.list-tools select:focus,
+.mg-search:focus-within {
+  outline: none;
+  border-color: #9cb9ff;
+  box-shadow: 0 0 0 3px rgb(70 95 255 / 11%);
+}
+.cs-content input[type="checkbox"] {
+  accent-color: var(--cs-color-primary);
+  width: 1rem;
+  height: 1rem;
+}
+.cs-content .cs-card-body {
+  padding: 1.25rem;
+}
+.cs-content
+  :is(
+    .cs-section-title,
+    .cs-legend,
+    h2.text-xl,
+    h3.text-lg,
+    .mg-panel-head h2
+  ) {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45rem;
+  letter-spacing: 0;
+}
+.mg-panel .mg-panel-head {
+  min-height: 3.5rem;
+  padding: 0.8rem 1.15rem;
+  border-color: var(--line);
+}
+.mg-editor {
+  max-width: none;
+}
+.mg-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.mg-fields > * {
+  min-width: 0;
+}
+.mg-fields > :only-child {
+  grid-column: 1/-1;
+}
+.mg-form-footer {
+  border-color: var(--line);
+}
+.mg-form,
+.mg-inline-form {
+  padding: 1.2rem;
+}
+.mg-form .cs-form-control {
+  margin-top: 0.4rem;
+}
+.mg-inline-form > * {
+  min-width: 0;
+}
+.mg-inline-form .cs-btn,
+.ops-row .cs-btn {
+  min-height: 2.48rem;
+}
+.mg-form .cs-form-control[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cs-content .cs-fieldset {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.booking-editor .cs-fieldset + .cs-fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.booking-editor .cs-legend {
+  text-transform: none;
+  color: var(--ink);
+  float: left;
+  width: 100%;
+  margin: 0 0 0.8rem;
+  padding: 0;
+}
+.booking-editor .cs-legend + * {
+  clear: both;
+}
+.cs-content .cs-badge,
+.mg-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 1rem;
+  padding: 0.18rem 0.55rem;
+  white-space: nowrap;
+  line-height: 1.1rem;
+}
+.mg-badge {
+  gap: 0.35rem;
+}
+.mg-badge i {
+  width: 0.33rem;
+  height: 0.33rem;
+}
+.cs-content .cs-badge[data-status="checked_in"] {
+  background: var(--cs-color-info-soft);
+  color: var(--cs-color-info);
+}
+.cs-content .cs-link {
+  font-weight: 500;
+  color: var(--accent);
+}
+.mg-back,
+.mg-role {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.room-kind,
+.room-location,
+.room-kind span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.room-kind {
+  padding: 1.1rem 1.15rem 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.room-kind span {
+  padding: 0.55rem;
+  border-radius: 0.55rem;
+  background: var(--cs-color-primary-soft);
+  color: var(--accent);
+}
+.room-kind[data-lab="false"] span {
+  color: var(--cs-color-success);
+  background: var(--cs-color-success-soft);
+}
+.room-location {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0.3rem 0;
+}
+.room-location svg {
+  flex: none;
+}
+.cs-room-card .cs-room-card-body {
+  padding: 1rem 1.15rem 1.15rem;
+}
+.cs-room-card-name {
+  font-weight: 600;
+}
+.cs-card-body > .room-kind {
+  padding: 0;
+}
+.cs-content .cs-filter-bar {
+  border-radius: 0.75rem;
+  align-items: end;
+}
+.cs-content .cs-filter-bar > * {
+  min-width: 0;
+}
+.cs-content .cs-room-card-meta {
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+}
+.qr-card .qr-label h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.qr-card .qr-label small {
+  font-size: 0.75rem;
+}
+.mg-occupancy .mg-scroll {
+  max-height: 28rem;
+}
+.mg-occupancy .mg-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--wash);
+}
+.mg-occupancy .mg-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--wash);
+}
+.mg-occupancy .mg-table td {
+  min-width: 7rem;
+}
+.mg-occupancy .mg-table td[data-used="false"] {
+  color: var(--muted);
+}
+.cs-content .cs-form-hint {
+  font-size: 0.78rem;
+  line-height: 1.25rem;
+}
+@media (max-width: 700px) {
+  .page-heading {
+    margin-bottom: 1rem;
+  }
+  .page-heading .cs-breadcrumb {
+    display: none;
+  }
+  .page-heading .cs-page-actions {
+    margin-left: 0;
+  }
+  .cs-content .cs-card-body,
+  .mg-form,
+  .mg-inline-form {
+    padding: 1rem;
+  }
+  .mg-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .cs-content .cs-form-control {
+    font-size: 1rem;
+  }
+  .mg-inline-form > * {
+    flex: 1 1 100%;
+  }
+  .cs-content .mg-inline-form > div {
+    flex-basis: 100%;
+  }
+  .cs-content .mg-panel-head {
+    padding: 0.9rem 1rem;
+  }
+  .cs-content .cs-btn {
+    min-height: 2.5rem;
+  }
+  .cs-content .cs-btn-sm {
+    min-height: 2rem;
+  }
+  .cs-account-menu .cs-profile-panel {
+    max-width: calc(100vw - 1rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sidebar,
+  .cs-main-col {
+    transition:
+      width 0.18s ease,
+      margin 0.18s ease,
+      transform 0.18s ease;
+  }
+}
+
+.cs-content .room-calendar-toolbar select {
+  width: auto;
+  margin-top: 0;
+}
+.cs-content .cs-live-dot {
+  font-size: 0.765rem;
+  font-weight: 500;
+}
+.mg-inline-form > label {
+  flex: 1 1 10rem;
+}
+.mg-inline-form > .schedule-action {
+  margin-left: auto;
+}
+.cs-content .room-calendar-toolbar {
+  gap: 0.75rem;
+}
+.cs-content .room-calendar-toolbar strong {
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+.cs-content .cs-room-card-name {
+  font-size: 1.15rem;
+}
+.cs-content .cs-room-card .cs-btn {
+  margin-top: auto;
+}
+.cs-content .cs-room-card-meta {
+  margin-bottom: 0.8rem;
+}
+.cs-content .mg-checks {
+  font-size: 0.84rem;
+}
+.cs-content .cs-page-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .cs-content .room-calendar-toolbar > strong {
+    display: none;
+  }
+  .cs-content .room-calendar-toolbar {
+    padding: 0.85rem;
+  }
+  .cs-content .room-calendar-toolbar > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mg-inline-form > .schedule-action {
+    margin-left: 0;
+  }
+}
+
+.cs-master-group {
+  margin-top: 0.25rem;
+}
+.cs-master-toggle {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-master-toggle .group-chevron {
+  margin-left: auto;
+  width: 1rem;
+  transition: transform 0.25s;
+}
+.cs-master-toggle[aria-expanded="true"] .group-chevron {
+  transform: rotate(180deg);
+}
+.cs-master-toggle[data-active="true"] {
+  background: var(--cs-sidebar-active-bg);
+  color: var(--cs-color-accent-text);
+}
+.cs-master-toggle[data-active="true"] svg {
+  color: inherit;
+}
+.master-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.25s,
+    opacity 0.25s;
+}
+.master-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.master-submenu {
+  overflow: hidden;
+  min-height: 0;
+}
+.master-submenu li {
+  position: relative;
+  padding: 0.375rem 0 0 2.125rem;
+}
+.master-submenu li::before,
+.master-submenu li::after {
+  content: "";
+  position: absolute;
+  left: 1.3rem;
+  border-color: var(--cs-color-border);
+}
+.master-submenu li::before {
+  top: 0;
+  bottom: 0;
+  border-left-width: 1.5px;
+}
+.master-submenu li:last-child::before {
+  display: none;
+}
+.master-submenu li::after {
+  top: 0;
+  height: 1.625rem;
+  width: 0.8rem;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-bottom-left-radius: 0.65rem;
+}
+.master-submenu .cs-sidebar-link {
+  padding-inline: 0.625rem;
+}
+@media (min-width: 64rem) {
+  .is-collapsed .cs-master-toggle .group-chevron,
+  .is-collapsed .master-submenu li::before,
+  .is-collapsed .master-submenu li::after {
+    display: none;
+  }
+  .master-flyout {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: 14rem;
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+    padding: 0.375rem;
+    background: var(--cs-color-surface);
+    border: 1px solid var(--cs-color-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 32px rgb(16 24 40 / 0.16);
+  }
+  .master-flyout li {
+    padding: 0;
+  }
+  .master-flyout li + li {
+    margin-top: 0.375rem;
+  }
+  .cs-shell.is-collapsed .master-flyout .cs-sidebar-link {
+    justify-content: flex-start;
+    padding-inline: 0.875rem;
+  }
+  .cs-shell.is-collapsed .master-flyout .cs-sidebar-link span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .master-reveal,
+  .cs-master-toggle .group-chevron {
+    transition: none;
+  }
+}

@@ -3,12 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicUnit;
+use App\Models\Building;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
-class CampusControllerTest extends TestCase
+class CampusControllerTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -46,6 +47,7 @@ class CampusControllerTest extends TestCase
     public function test_room_can_be_stored(): void
     {
         $unit = $this->createAcademicUnit();
+        Building::create(['name' => 'Gedung C']);
 
         $response = $this->post(route('rooms.store'), [
             'academic_unit_id' => $unit->id,

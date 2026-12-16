@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Services\DashboardService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
@@ -18,8 +19,15 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        if ($user->can('viewAll', Booking::class)) {
-            return view('dashboard.manager', $dashboard->manager());
+        if (! $request->routeIs('dashboard.borrower') && $user->can('viewAll', Booking::class)) {
+            $input = $request->validate(['date' => 'nullable|date_format:Y-m-d']);
+            $day = Carbon::parse($input['date'] ?? 'today')->startOfDay();
+
+            $view = $request->routeIs('dashboard.admin') && $user->hasRole($user::ROLE_ADMIN)
+                ? 'dashboard.admin'
+                : 'dashboard.manager';
+
+            return view($view, $dashboard->manager($day));
         }
 
         return view('dashboard.borrower', $dashboard->borrower($user));

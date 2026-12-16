@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Exceptions\BookingException;
 use App\Models\AcademicUnit;
 use App\Models\Booking;
+use App\Models\Building;
 use App\Models\Facility;
 use App\Models\Room;
 use App\Models\Schedule;
@@ -16,12 +17,12 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /**
  * Fase 3: A5, A6, C1–C5, D2, D3, D8, E4.
  */
-class CrudManagementTest extends TestCase
+class CrudManagementTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 
@@ -38,6 +39,7 @@ class CrudManagementTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-09 08:00', 'Asia/Jakarta'));
 
         $this->unit = AcademicUnit::create(['code' => 'FRI', 'name' => 'Fakultas Rekayasa Industri']);
+        Building::create(['name' => 'TULT']);
         $this->labHead = User::factory()->create(['role' => User::ROLE_LAB_HEAD]);
         $this->borrower = User::factory()->create(['role' => User::ROLE_BORROWER]);
         $this->admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -328,29 +330,18 @@ class CrudManagementTest extends TestCase
 
     // ---------- C4 ----------
 
-    public function test_kelola_fasilitas_per_ruang(): void
+    public function test_halaman_fasilitas_dihapus_dan_data_tetap_dapat_dibaca_di_detail_ruang(): void
     {
         $room = $this->room();
         $this->actingAs($this->labHead);
 
-        $this->get(route('rooms.facilities.index', $room))->assertOk()->assertSee('Tambah fasilitas');
+        $facility = Facility::create([
+            'room_id' => $room->id, 'name' => 'PC Core i5', 'quantity' => 40, 'status' => 'available',
+        ]);
 
-        $this->post(route('rooms.facilities.store', $room), ['name' => 'PC Core i5', 'quantity' => 40, 'status' => 'available'])
-            ->assertRedirect(route('rooms.facilities.index', $room));
-        $facility = Facility::firstOrFail();
-
-        $this->post(route('rooms.facilities.store', $room), ['name' => 'PC Core i5', 'quantity' => 1, 'status' => 'available'])
-            ->assertSessionHasErrors('name');
-
-        $this->put(route('facilities.update', $facility), ['name' => 'PC Core i5', 'quantity' => 38, 'status' => 'damaged'])
-            ->assertSessionHasNoErrors();
-        $this->assertSame(38, $facility->fresh()->getQuantity());
-        $this->assertSame('damaged', $facility->fresh()->getStatus());
-
-        $this->delete(route('facilities.destroy', $facility))->assertRedirect(route('rooms.facilities.index', $room));
-        $this->assertModelMissing($facility);
-
-        $this->actingAs($this->borrower)->get(route('rooms.facilities.index', $room))->assertForbidden();
+        $this->get("/rooms/{$room->id}/facilities")->assertNotFound();
+        $this->get("/facilities/{$facility->id}/edit")->assertNotFound();
+        $this->get(route('rooms.show', $room))->assertOk()->assertSee('PC Core i5');
     }
 
     // ---------- C5 ----------
@@ -400,27 +391,16 @@ class CrudManagementTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_kelola_unit_akademik_dan_role_lain_ditolak(): void
+    public function test_halaman_unit_akademik_dihapus_dan_unit_masih_dipakai_di_form_ruang(): void
     {
         $this->actingAs($this->admin);
 
-        $this->post(route('admin.units.store'), ['code' => 'FIF', 'name' => 'Fakultas Informatika'])
-            ->assertRedirect(route('admin.units.index'));
-        $fif = AcademicUnit::where('code', 'FIF')->firstOrFail();
-
-        $this->put(route('admin.units.update', $fif), ['code' => 'FIF', 'name' => 'Fakultas Informatika (baru)'])
-            ->assertSessionHasNoErrors();
-
-        $this->delete(route('admin.units.destroy', $fif))->assertRedirect(route('admin.units.index'));
-        $this->assertModelMissing($fif);
-
-        $this->room();
-        $this->delete(route('admin.units.destroy', $this->unit))->assertSessionHas('error');
-        $this->assertModelExists($this->unit);
+        $this->get('/admin/units')->assertNotFound();
+        $this->get("/admin/units/{$this->unit->id}/edit")->assertNotFound();
+        $this->get(route('rooms.create'))->assertOk()->assertSee($this->unit->name);
 
         foreach ([$this->labHead, $this->borrower] as $user) {
             $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
-            $this->actingAs($user)->get(route('admin.units.index'))->assertForbidden();
         }
     }
 

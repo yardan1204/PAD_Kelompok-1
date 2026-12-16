@@ -11,7 +11,7 @@ use App\Support\Scan\ScanResult;
 use Database\Seeders\DemoCampusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\TestCase;
+use Tests\MultiRoleTestCase;
 
 /**
  * Memastikan DatabaseSeeder berjalan tanpa error, berisi data kasus nyata,
@@ -23,7 +23,7 @@ use Tests\TestCase;
  * - data QA (5 ruang, 13 booking) + data demo TULT (14 ruang, 8 booking minggu berjalan);
  * - halaman wajib login, JSON dashboard khusus pengelola/admin/pimpinan.
  */
-class DatabaseSeederTest extends TestCase
+class DatabaseSeederTest extends MultiRoleTestCase
 {
     use RefreshDatabase;
 

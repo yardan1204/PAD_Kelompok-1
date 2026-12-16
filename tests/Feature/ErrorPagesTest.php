@@ -13,6 +13,7 @@ class ErrorPagesTest extends TestCase
 
     public function test_403_dari_middleware_role_menampilkan_pesan_indonesia(): void
     {
+        config(['access.superadmin_only' => false]);
         $borrower = User::factory()->create(['role' => User::ROLE_BORROWER]);
 
         $this->actingAs($borrower)->get(route('rooms.manage'))

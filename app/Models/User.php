@@ -21,7 +21,10 @@ class User extends Authenticatable
     public const ROLE_BORROWER = 'borrower';
     public const ROLE_LAB_HEAD = 'lab_head';
     public const ROLE_ADMIN = 'admin';
+    public const ROLE_SUPERADMIN = 'superadmin';
     public const ROLE_LEADER = 'leader';
+
+    protected $attributes = ['role' => self::ROLE_BORROWER];
 
     // Satu-satunya tempat label role berbahasa Indonesia (dipakai view & requester_role booking).
     public const ROLE_LABELS = [
@@ -42,6 +45,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'extra_roles' => 'array',
         ];
     }
 
@@ -56,9 +60,48 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public static function selectableRoles(): array
+    {
+        return config('access.superadmin_only')
+            ? [self::ROLE_SUPERADMIN => 'Superadmin']
+            : self::ROLE_LABELS + [self::ROLE_SUPERADMIN => 'Superadmin'];
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN
+            || (config('access.superadmin_only') && $this->role === self::ROLE_ADMIN);
+    }
+
+    public function assignedRoles(): array
+    {
+        if ($this->isSuperadmin()) {
+            return [self::ROLE_SUPERADMIN];
+        }
+        if (config('access.superadmin_only')) {
+            return [];
+        }
+
+        return array_values(array_unique([$this->role, ...($this->extra_roles ?? [])]));
+    }
+
+    public function activeRole(): string
+    {
+        if ($this->isSuperadmin()) {
+            return self::ROLE_SUPERADMIN;
+        }
+
+        $selected = session('active_role.' . $this->getKey());
+
+        return is_string($selected) && in_array($selected, $this->assignedRoles(), true)
+            ? $selected
+            : (string) $this->role;
+    }
+
     public function hasRole(string ...$roles): bool
     {
-        return in_array($this->getAttribute('role'), $roles, true);
+        return in_array($this->activeRole(), $roles, true)
+            || ($this->isSuperadmin() && in_array(self::ROLE_ADMIN, $roles, true));
     }
 
     // Inisial avatar: huruf pertama dua kata pertama nama (mis. "Andi Pratama" -> "AP").
@@ -73,9 +116,9 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        $role = (string) $this->getAttribute('role');
+        $role = $this->activeRole();
 
-        return self::ROLE_LABELS[$role] ?? $role;
+        return self::selectableRoles()[$role] ?? self::ROLE_LABELS[$role] ?? $role;
     }
 
     public function canApproveBookings(): bool

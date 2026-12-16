@@ -420,7 +420,7 @@ class BookingService
 
     private function assertOwner(Booking $booking, User $user): void
     {
-        if ((int) $booking->user_id !== (int) $user->id) {
+        if (! $user->isSuperadmin() && (int) $booking->user_id !== (int) $user->id) {
             throw BookingException::notOwner();
         }
     }

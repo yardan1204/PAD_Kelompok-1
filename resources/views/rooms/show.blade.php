@@ -65,6 +65,23 @@
                     <dd class="mt-1"><span class="cs-live-dot text-sm" data-status="{{ $liveStatus }}">{{ Room::LIVE_STATUS_LABELS[$liveStatus] }}</span></dd>
                 </div>
             </dl>
+            @php
+                $building = strtolower((string) $room->building);
+                [$point, $mapLink] = match (true) {
+                    str_contains($building, 'cacuk') => ['-6.9749778,107.6311952', 'https://maps.app.goo.gl/NG39gFP4FhaAwz4D9'],
+                    str_contains($building, 'tult'), str_contains($building, 'landmark tower'),
+                    str_starts_with(strtoupper((string) $room->code), 'TULT-') => ['-6.969282,107.628157', 'https://share.google/Tj6woZ4yBDRkDnynD'],
+                    default => [trim($room->building . ' Telkom University Bandung'), null],
+                };
+                $mapQuery = rawurlencode($point);
+            @endphp
+            <section aria-label="Lokasi gedung di Google Maps">
+                <h3 class="cs-section-title">Lokasi gedung</h3>
+                <iframe class="mt-3 w-full rounded-xl border" height="240" loading="lazy" title="Peta {{ $room->building }}"
+                        referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q={{ $mapQuery }}&amp;output=embed"></iframe>
+                <a class="cs-link" href="{{ $mapLink ?? ('https://www.google.com/maps/search/?api=1&query=' . $mapQuery) }}" target="_blank" rel="noopener">Buka Google Maps</a>
+            </section>
+
 
             <div>
                 <h3 class="text-lg font-extrabold text-ink">Fasilitas tercatat</h3>

@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "./design/fonts.css";
+@import "./design/campus-space.css";
+@import "./design/theme.css";
+@import "./management.css";
+@import "./design/admin.css";
+@import "./design/lists.css";
+.cs-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+.cs-content .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.cs-content .detail dl {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 1rem 0;
+}
+.cs-content .detail dt {
+  color: var(--cs-color-text-muted);
+  font-size: 0.875rem;
+}
+.cs-content .detail dd {
+  font-weight: 600;
+}
+
+.ops-tabs,
+.ops-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+.ops-tabs {
+  margin-bottom: 1.25rem;
+}
+.ops-select {
+  max-width: 22rem;
+}

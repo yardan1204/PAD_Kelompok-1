@@ -1,0 +1,29 @@
+@theme {
+    --font-sans: var(--cs-font-family);
+    --font-mono: var(--cs-font-mono);
+
+    --color-primary: var(--cs-color-primary);
+    --color-primary-soft: var(--cs-color-primary-soft);
+    --color-secondary: var(--cs-color-secondary);
+    --color-secondary-soft: var(--cs-color-secondary-soft);
+    --color-background: var(--cs-color-background);
+    --color-surface: var(--cs-color-surface);
+    --color-border: var(--cs-color-border);
+    --color-ink: var(--cs-color-text-primary);
+    --color-ink-body: var(--cs-color-text-body);
+    --color-ink-soft: var(--cs-color-text-secondary);
+    --color-ink-muted: var(--cs-color-text-muted);
+    --color-success: var(--cs-color-success);
+    --color-warning: var(--cs-color-warning);
+    --color-danger: var(--cs-color-danger);
+    --color-info: var(--cs-color-info);
+    --color-available: var(--cs-color-available-solid);
+    --color-booked: var(--cs-color-booked-solid);
+    --color-occupied: var(--cs-color-occupied-solid);
+
+    --breakpoint-sm: 40rem;   /* 640px  */
+    --breakpoint-md: 48rem;   /* 768px  */
+    --breakpoint-lg: 64rem;   /* 1024px */
+    --breakpoint-xl: 80rem;   /* 1280px */
+    --breakpoint-2xl: 96rem;  /* 1536px */
+}

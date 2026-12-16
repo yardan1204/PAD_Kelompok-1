@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\RoomException;
 use App\Models\Booking;
+use App\Models\Building;
 use App\Models\Room;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -19,16 +20,16 @@ class RoomService
     public function create(array $data, ?UploadedFile $photo = null): Room
     {
         unset($data['photo']);
+        $room = new Room($data);
+        $room->buildingRecord()->associate($this->findBuilding($data['building']));
 
         if ($photo) {
-            $data['photo_path'] = $photo->store(self::PHOTO_DIRECTORY, 'public');
-
-            if ($data['photo_path'] === false) {
-                throw new RoomException('Foto ruang gagal disimpan. Pilih kembali foto dan coba lagi.');
-            }
+            $room->photo_path = $this->storePhoto($photo);
         }
 
-        return Room::create($data);
+        $this->saveWithPhotoCleanup($room, $photo !== null);
+
+        return $room;
     }
 
     /** @param array<string, mixed> $data hasil validasi UpdateRoomRequest */
@@ -36,24 +37,50 @@ class RoomService
     {
         unset($data['photo'], $data['remove_photo']);
         $oldPhoto = $room->photo_path;
+        $room->fill($data);
+        $room->buildingRecord()->associate($this->findBuilding($data['building']));
 
         if ($photo) {
-            $data['photo_path'] = $photo->store(self::PHOTO_DIRECTORY, 'public');
-
-            if ($data['photo_path'] === false) {
-                throw new RoomException('Foto ruang gagal disimpan. Pilih kembali foto dan coba lagi.');
-            }
+            $room->photo_path = $this->storePhoto($photo);
         } elseif ($removePhoto) {
-            $data['photo_path'] = null;
+            $room->photo_path = null;
         }
 
-        $room->update($data);
+        $this->saveWithPhotoCleanup($room, $photo !== null);
 
         if ($oldPhoto && $oldPhoto !== $room->photo_path) {
             Storage::disk('public')->delete($oldPhoto);
         }
 
         return $room;
+    }
+
+    private function findBuilding(string $name): Building
+    {
+        return Building::where('name', $name)->first()
+            ?? throw new RoomException('Gedung yang dipilih tidak ditemukan. Pilih gedung lain.');
+    }
+
+    private function storePhoto(UploadedFile $photo): string
+    {
+        $path = $photo->store(self::PHOTO_DIRECTORY, 'public');
+
+        return $path !== false
+            ? $path
+            : throw new RoomException('Foto ruang gagal disimpan. Pilih kembali foto dan coba lagi.');
+    }
+
+    private function saveWithPhotoCleanup(Room $room, bool $newPhoto): void
+    {
+        try {
+            $room->save();
+        } catch (\Throwable $exception) {
+            if ($newPhoto) {
+                Storage::disk('public')->delete($room->photo_path);
+            }
+
+            throw $exception;
+        }
     }
 
     /**

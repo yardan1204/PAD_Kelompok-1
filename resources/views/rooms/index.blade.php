@@ -5,7 +5,7 @@
        $filters        ['q', 'type', 'min_capacity', 'facility'] nilai filter aktif (E4)
        $types          Room::TYPE_LABELS (kunci => label)
        $facilityNames  daftar nama fasilitas unik untuk filter
-     Kelola ruang (ubah/hapus/fasilitas) ada di Ruangan & Foto (rooms.manage). --}}
+     Kelola ruang ada di Manajemen Ruangan (rooms.manage). --}}
 @extends('layouts.app')
 
 @section('title', 'Jelajahi Ruangan')

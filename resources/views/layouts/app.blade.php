@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,31 +8,8 @@
     {{-- Slot tambahan untuk <head>, misalnya auto-refresh di dashboard --}}
     @stack('head')
 
-    {{-- Critical base containment: mencegah FOUC & icon SVG membesar tak terkontrol di jaringan lambat --}}
-    <style>
-        svg.cs-icon, .cs-icon, .cs-sidebar-link svg, .cs-icon-btn svg { width: 1.25rem !important; height: 1.25rem !important; max-width: 1.25rem !important; max-height: 1.25rem !important; flex-shrink: 0; display: inline-block; vertical-align: middle; }
-        .cs-shell { display: flex; min-height: 100vh; }
-        .cs-sidebar { width: 18rem; flex-shrink: 0; background: #0b2545; color: #fff; }
-        .cs-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #f3f6fa; }
-        .cs-sidebar-list { list-style: none; padding: 0; margin: 0; }
-        .cs-sidebar-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; color: inherit; text-decoration: none; }
-    </style>
-
-    {{-- Pakai Vite (Tailwind + campus-space.css lewat app.css) bila sudah `npm run dev` / `npm run build`;
-         jika belum, fallback ke Tailwind CDN dan campus-space.css disisipkan langsung
-         agar token & komponen .cs-* tetap berlaku. --}}
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @fonts
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <style>{!! file_get_contents(resource_path('css/campus-space.css')) !!}</style>
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
-    @endif
+    @include('layouts.partials.assets')
 </head>
-{{-- Layout aplikasi (PROMPT 2 Tahap 1): sidebar navy kiri + topbar + konten.
-     < 1024px sidebar menjadi drawer (tombol menu di topbar, overlay, Esc, fokus terkunci; campus-space.js).
-     Menu dirender per role DAN Route::has() (x-sidebar-link), jadi tidak pernah menunjuk route yang belum ada.
-     Halaman yang memakai x-page-header menaruhnya di @section('page_header'); pesan flash tampil tepat di bawahnya. --}}
 @php
     $user = auth()->user();
     $isBorrower = $user?->hasRole(\App\Models\User::ROLE_BORROWER);
@@ -41,76 +18,78 @@
     $isAdmin = $user?->hasRole(\App\Models\User::ROLE_ADMIN);
 @endphp
 <body>
-    <a href="#main-content" class="cs-skip-link">Lewati ke konten utama</a>
+    <a href="#main-content" class="cs-skip-link">{{ __('Lewati ke konten utama') }}</a>
 
     <div class="cs-shell">
         {{-- ===================== SIDEBAR ===================== --}}
-        <aside id="cs-sidebar" class="cs-sidebar" data-drawer aria-label="Menu aplikasi">
+        <aside id="cs-sidebar" class="cs-sidebar" data-drawer aria-label="{{ __('Menu aplikasi') }}">
             <div class="flex items-start justify-between gap-2">
-                <a href="{{ route('dashboard') }}" class="cs-sidebar-brand">
+                <a href="{{ route('dashboard') }}" class="cs-sidebar-brand" aria-label="Campus Space">
                     <span class="cs-logo" aria-hidden="true">C</span>
                     <span>
                         <span class="cs-sidebar-brand-name">Campus Space</span>
-                        <span class="cs-sidebar-brand-tagline">Laboratorium FRI</span>
+                        <span class="cs-sidebar-brand-tagline">{{ __('Laboratorium FRI') }}</span>
                     </span>
                 </a>
-                <button type="button" class="cs-icon-btn cs-drawer-toggle border-0 bg-transparent text-white hover:bg-white/10"
-                        data-drawer-close aria-label="Tutup menu">
+                <button type="button" class="cs-icon-btn cs-desktop-menu" aria-controls="cs-sidebar"
+                        aria-expanded="true" aria-label="{{ __('Perkecil sidebar') }}" title="{{ __('Perkecil sidebar') }}" data-sidebar-toggle>
+                    <x-icon name="panel-left" class="sidebar-rest" />
+                    <x-icon name="panel-left-close" class="sidebar-collapse" />
+                    <x-icon name="panel-left-open" class="sidebar-expand" />
+                </button>
+                <button type="button" class="cs-icon-btn cs-drawer-toggle"
+                        data-drawer-close aria-label="{{ __('Tutup menu') }}">
                     <x-icon name="close" />
                 </button>
             </div>
 
-            <nav aria-label="Navigasi utama">
+            <nav aria-label="{{ __('Navigasi utama') }}">
                 <div class="cs-sidebar-group">
-                    <p class="cs-sidebar-heading">Menu utama</p>
+                    <p class="cs-sidebar-heading">{{ __('Menu utama') }}</p>
                     <ul class="cs-sidebar-list">
-                        <x-sidebar-link route="dashboard" icon="home" :active="['dashboard', 'home']">Dashboard</x-sidebar-link>
+                        <x-sidebar-link route="dashboard" icon="home" :active="$isAdmin ? ['dashboard', 'home'] : ['dashboard', 'dashboard.borrower', 'dashboard.admin', 'home']">Dashboard</x-sidebar-link>
+                        @if ($isAdmin)
+                            <x-sidebar-link route="dashboard.admin" icon="chart">{{ __('Dashboard Admin') }}</x-sidebar-link>
+                        @endif
 
-                        @unless ($isLeader)
-                            <x-sidebar-link route="rooms.index" icon="search" :active="['rooms.index', 'rooms.show']">Jelajahi Ruangan</x-sidebar-link>
-                            <x-sidebar-link route="schedules.index" icon="calendar" active="schedules.*">Jadwal Ruangan</x-sidebar-link>
-                        @endunless
+                        <x-sidebar-link route="rooms.index" icon="search" :active="['rooms.index', 'rooms.show']">{{ __('Jelajahi Ruangan') }}</x-sidebar-link>
+                        <x-sidebar-link route="schedules.index" icon="calendar" active="schedules.*">{{ __('Jadwal Ruangan') }}</x-sidebar-link>
+
 
                         @if ($isBorrower)
-                            <x-sidebar-link route="bookings.mine" icon="clipboard" :active="['bookings.mine', 'bookings.create', 'bookings.show', 'bookings.edit']">Peminjaman Saya</x-sidebar-link>
-                            <x-sidebar-link route="scan.index" icon="qr" active="scan.*">Pindai QR</x-sidebar-link>
+                            <x-sidebar-link route="bookings.mine" icon="clipboard" :active="['bookings.mine', 'bookings.create', 'bookings.show', 'bookings.edit']">{{ __('Peminjaman Saya') }}</x-sidebar-link>
+                            <x-sidebar-link route="scan.index" icon="qr" active="scan.*">{{ __('Pindai QR') }}</x-sidebar-link>
                         @elseif ($isManager)
-                            <x-sidebar-link route="bookings.index" icon="clipboard" :active="['bookings.*']">Peminjaman</x-sidebar-link>
+                            @if ($user->isSuperadmin())
+                                <x-sidebar-link route="scan.index" icon="qr" active="scan.*">{{ __('Pindai QR') }}</x-sidebar-link>
+                                <x-sidebar-link route="bookings.mine" icon="clipboard" active="bookings.mine">{{ __('Peminjaman Saya') }}</x-sidebar-link>
+                            @endif
+                            <x-sidebar-link route="bookings.index" icon="clipboard" :active="['bookings.index', 'bookings.create', 'bookings.show', 'bookings.edit']">{{ __('Peminjaman') }}</x-sidebar-link>
                         @endif
 
                         @if ($isManager || $isLeader)
-                            <x-sidebar-link route="dashboard.utilization" icon="chart" active="dashboard.utilization">Laporan Utilisasi</x-sidebar-link>
+                            <x-sidebar-link route="dashboard.utilization" icon="chart" active="dashboard.utilization">{{ __('Laporan Utilisasi') }}</x-sidebar-link>
                         @endif
                     </ul>
                 </div>
 
                 @if ($isManager)
                     <div class="cs-sidebar-group">
-                        <p class="cs-sidebar-heading">Pengelolaan</p>
+                        <p class="cs-sidebar-heading">{{ __('Pengelolaan') }}</p>
                         <ul class="cs-sidebar-list">
-                            <x-sidebar-link route="rooms.manage" icon="building" :active="['rooms.manage', 'rooms.create', 'rooms.edit']">Ruangan &amp; Foto</x-sidebar-link>
-                            {{-- Belum ada halaman fasilitas global: menu menuju Ruangan & Foto (tombol Fasilitas per ruang). --}}
-                            <x-sidebar-link route="rooms.manage" icon="monitor" :active="['rooms.facilities.*', 'facilities.*']">Fasilitas</x-sidebar-link>
-                            <x-sidebar-link route="rooms.qr.index" icon="printer" active="rooms.qr.*">Cetak QR Ruangan</x-sidebar-link>
+                            <x-sidebar-link route="buildings.index" icon="building" active="buildings.*">{{ __('Manajemen Gedung') }}</x-sidebar-link>
+                            <x-sidebar-link route="rooms.manage" icon="monitor" :active="['rooms.manage', 'rooms.create', 'rooms.edit']">{{ __('Manajemen Ruangan') }}</x-sidebar-link>
+                            <x-sidebar-link route="rooms.qr.index" icon="printer" active="rooms.qr.*">{{ __('Cetak QR Ruangan') }}</x-sidebar-link>
                             @if ($isAdmin)
-                                <x-sidebar-link route="admin.users.index" icon="users" active="admin.users.*">Pengguna</x-sidebar-link>
-                                <x-sidebar-link route="admin.units.index" icon="academic" active="admin.units.*">Unit Akademik</x-sidebar-link>
+                                <x-sidebar-link route="admin.faculties.index" icon="academic" active="admin.faculties.*">{{ __('Manajemen Fakultas') }}</x-sidebar-link>
+                                <x-sidebar-link route="admin.rbac.index" icon="users" active="admin.rbac.*">{{ __('Peran dan hak akses') }}</x-sidebar-link>
+                                <x-sidebar-link route="admin.users.index" icon="users" active="admin.users.*">{{ __('Pengguna') }}</x-sidebar-link>
                             @endif
                         </ul>
                     </div>
                 @endif
             </nav>
 
-            {{-- Kartu bantuan. Link "Buka panduan" disembunyikan sampai halaman panduan tersedia. --}}
-            <div class="cs-sidebar-card">
-                <p class="cs-sidebar-card-title">Ruang untuk setiap kegiatan.</p>
-                <p class="mt-2">Periksa jadwal, ajukan peminjaman, dan catat penggunaan lewat QR ruangan.</p>
-            </div>
-
-            <div class="cs-sidebar-footer">
-                <p>Campus Space · FRI</p>
-                <p>Waktu aplikasi: {{ \App\Support\DateFormat::timezoneLabel() }}</p>
-            </div>
         </aside>
         <div class="cs-drawer-overlay" data-drawer-overlay hidden></div>
 
@@ -118,28 +97,75 @@
         <div class="cs-main-col">
             <header class="cs-topbar">
                 <button type="button" class="cs-icon-btn cs-drawer-toggle" data-drawer-open
-                        aria-controls="cs-sidebar" aria-expanded="false" aria-label="Buka menu">
+                        aria-controls="cs-sidebar" aria-expanded="false" aria-label="{{ __('Buka menu') }}">
                     <x-icon name="menu" />
                 </button>
-
+                @unless ($isLeader)
+                    <form class="cs-nav-search" action="{{ route('rooms.index') }}" method="GET" role="search">
+                        <x-icon name="search" />
+                        <input type="search" name="q" maxlength="100" placeholder="{{ __('Cari ruangan…') }}" aria-label="{{ __('Cari ruangan') }}">
+                    </form>
+                @endunless
                 {{-- Akun belum terhubung ke unit akademik: nama fakultas memakai teks tetap. --}}
-                <p class="cs-topbar-faculty">Fakultas Rekayasa Industri</p>
+                <a class="cs-topbar-brand" href="{{ route('dashboard') }}">Campus Space</a>
+                @if ($isLeader)
+                    <p class="cs-topbar-faculty">{{ __('Fakultas Rekayasa Industri') }}</p>
+                @endif
 
+                <div class="cs-navbar-tools">
+                    @include('layouts.partials.notifications')
+                    <x-theme-toggle />
+                    <details class="cs-profile-menu cs-language-menu" name="navbar-menu">
+                        <summary class="cs-nav-control" aria-label="{{ __('Bahasa') }}" title="{{ __('Bahasa') }}">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 5h12M9 3v2m3 0c-1 5-4 8-8 11m2-8c1 3 3 5 6 7m1 6 4.5-11L22 21m-7.5-3.5h6"/>
+                            </svg>
+                        </summary>
+                        <div class="cs-profile-panel">
+                            @foreach (['id' => 'Bahasa Indonesia', 'en' => 'English'] as $locale => $language)
+                                <form method="POST" action="{{ route('language.update', $locale) }}">
+                                    @csrf
+                                    <button class="cs-language-option" lang="{{ $locale }}" @if (app()->getLocale() === $locale) aria-current="true" @endif>
+                                        {{ $language }} @if (app()->getLocale() === $locale)<x-icon name="check" />@endif
+                                    </button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </details>
+                </div>
                 @auth
-                    <div class="cs-topbar-user">
-                        <span class="cs-avatar" aria-hidden="true">{{ $user->initials() }}</span>
-                        <span class="hidden sm:block">
-                            <span class="cs-user-name">{{ $user->name }}</span>
-                            <span class="cs-user-role">{{ $user->roleLabel() }}</span>
-                        </span>
+                    <details class="cs-profile-menu cs-account-menu" name="navbar-menu">
+                        <summary aria-label="{{ __('Menu profil') }} {{ $user->name }}">
+                            <span class="cs-avatar" aria-hidden="true">{{ $user->initials() }}</span>
+                            <span class="hidden sm:block">
+                                <span class="cs-user-name">{{ $user->name }}</span>
+                                <span class="cs-user-role">{{ $user->roleLabel() === 'Superadmin' ? 'Super Admin' : __($user->roleLabel()) }}</span>
+                            </span>
+                            <x-icon name="chevron-down" class="profile-chevron" />
+                        </summary>
+                        <div class="cs-profile-panel">
+                            @if ($user->isSuperadmin() || count($user->assignedRoles()) > 1)
+                                <form method="POST" action="{{ route('profile.role') }}">
+                                    @csrf
+                                    <label class="cs-form-label">{{ __('Ganti peran') }}
+                                        <select name="role" class="cs-form-control">
+                                            @foreach ($user->assignedRoles() as $role)
+                                                <option value="{{ $role }}" @selected($role === $user->activeRole())>{{ __($user::selectableRoles()[$role] ?? $user->roleLabel()) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <button class="cs-btn cs-btn-secondary mt-2">{{ __('Terapkan') }}</button>
+                                </form>
+                            @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="cs-btn cs-btn-primary cs-btn-sm" data-loading-text="Keluar...">
+                            <button type="submit" class="cs-btn cs-btn-primary cs-btn-sm" data-loading-text="{{ __('Keluar...') }}">
                                 <x-icon name="logout" class="h-4 w-4 sm:hidden" />
-                                <span class="sr-only sm:not-sr-only">Keluar</span>
+                                <span>{{ __('Keluar') }}</span>
                             </button>
                         </form>
-                    </div>
+                        </div>
+                    </details>
                 @endauth
             </header>
 
@@ -153,10 +179,6 @@
                 @yield('content')
             </main>
 
-            <footer class="cs-app-footer">
-                <p>Campus Space</p>
-                <p>Kelola ruang. Catat penggunaan. Temukan peluang.</p>
-            </footer>
         </div>
     </div>
 

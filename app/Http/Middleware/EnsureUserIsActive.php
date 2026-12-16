@@ -14,14 +14,16 @@ class EnsureUserIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && ! $request->user()->isActive()) {
+        $user = $request->user();
+        $roleBlocked = config('access.superadmin_only') && ! $user?->isSuperadmin();
+        if ($user && (! $user->isActive() || $roleBlocked)) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()
                 ->route('login')
-                ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi admin akademik.']);
+                ->withErrors(['email' => $roleBlocked ? 'Akses saat ini khusus Superadmin.' : 'Akun Anda dinonaktifkan. Hubungi admin akademik.']);
         }
 
         return $next($request);
